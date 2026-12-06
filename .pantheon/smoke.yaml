@@ -1,0 +1,36 @@
+# Smoke checks the Pantheon test bed runs after liveness on every NEW deploy of
+# Consus (never on rollback verification). Any failure rolls the deploy back.
+# Format: pantheon-v2 schemas/smoke.schema.json, docs/smoke-checks.md.
+#
+# Every check is a plain GET: read-only, no writes, nothing relayed to
+# core-api. (GET /api/decisions is left out on purpose: it backfills
+# decision_type on read, which is a write.)
+checks:
+  # Process up and SQLite answering (server/index.ts: SELECT 1). The body reads
+  # "sqlite":"unreachable" if the database is not usable.
+  - name: health
+    http:
+      path: /health
+      port: 8722
+      expect_status: 200
+      expect_contains: '"sqlite":"connected"'
+      timeout_s: 30
+  # Operational snapshot, computed from SQLite on each request (SELECTs over
+  # items, proposals, events, question_deliveries, doc_index). A missing table
+  # or broken migration answers 500.
+  - name: api-metrics
+    http:
+      path: /api/metrics
+      port: 8722
+      expect_status: 200
+      expect_contains: '"decisions":'
+      timeout_s: 30
+  # The built web UI is served (mdostal/consus#105). Without dist-web, GET /
+  # is a 404.
+  - name: web-ui
+    http:
+      path: /
+      port: 8722
+      expect_status: 200
+      expect_contains: '<div id="root">'
+      timeout_s: 30
