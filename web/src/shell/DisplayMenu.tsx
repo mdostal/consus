@@ -43,6 +43,7 @@ export function DisplayMenu() {
         ref={button}
         type="button"
         className="display-menu__button"
+        aria-label={client ? `View settings (${client})` : "View settings"}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}

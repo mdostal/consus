@@ -33,6 +33,10 @@ async function assignClients(request: APIRequestContext) {
   return { projects, alpha, beta, ungrouped: projects.at(-1)! };
 }
 
+async function openViewMenu(page: Page): Promise<void> {
+  await page.getByRole("button", { name: /^View settings/ }).click();
+}
+
 async function listedProjects(page: Page): Promise<string[]> {
   const buttons = page.getByTestId("project-nav").getByRole("button");
   const labels = await buttons.allTextContents();
@@ -50,6 +54,8 @@ test("switching clients changes the listed projects", async ({ page, request }) 
   await page.goto("/");
   await page.getByRole("button", { name: "Projects", exact: true }).click();
   const switcher = page.getByLabel("Select client");
+  // Client, theme and skin live in the masthead's View menu; the panel stays hidden until it is opened.
+  await openViewMenu(page);
 
   await expect(switcher).toHaveValue("");
   await expect.poll(() => listedProjects(page)).toEqual(projects);
@@ -63,6 +69,7 @@ test("switching clients changes the listed projects", async ({ page, request }) 
   // Remembered per browser.
   await page.reload();
   await page.getByRole("button", { name: "Projects", exact: true }).click();
+  await openViewMenu(page);
   await expect(page.getByLabel("Select client")).toHaveValue("Beta");
   await expect.poll(() => listedProjects(page)).toEqual(beta);
 
