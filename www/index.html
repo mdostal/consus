@@ -2,142 +2,641 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Consus — The architect tool for any repo</title>
-  <meta name="description" content="A local knowledgebase, graph, and doc editor for your repo's decisions, docs, and architecture — with an agent-facing API so any harness can read and write to it.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consus: the architect tool for any repo</title>
+  <meta name="description" content="Consus turns a repo's planning tree into a local decision queue, doc browser and editable diagrams. You decide, your agent applies the change. Open source, local-first, no outbound calls by default.">
+  <link rel="canonical" href="https://mdostal.github.io/consus/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Consus: the architect tool for any repo">
+  <meta property="og:description" content="A local decision queue, doc browser and diagram editor for your repo. You decide, your agent applies the change.">
+  <meta property="og:url" content="https://mdostal.github.io/consus/">
+  <meta name="theme-color" content="#362b6b">
+  <meta name="color-scheme" content="light dark">
 
-  <link rel="icon" type="image/svg+xml" href="assets/logo-mark.svg">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="alternate icon" href="assets/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <script type="module" src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs"></script>
-
+  <link rel="preload" href="fonts/ibm-plex-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script>
+    /* Set the theme before first paint: a saved choice wins, otherwise the system preference applies via CSS. */
+    try { var t = localStorage.getItem('consus-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <noscript><style>[role="tabpanel"][hidden] { display: block !important; } .js-only { display: none !important; }</style></noscript>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- ── Hero ──────────────────────────────────────────────────────────── -->
-  <header class="hero">
-    <div class="hero-inner">
-      <div class="hero-logo">
-        <img src="assets/logo-monogram.svg" alt="" width="48" height="48" aria-hidden="true">
-        <span class="hero-wordmark">Consus</span>
-      </div>
-      <h1 class="hero-tagline">The architect tool<br>for any repo.</h1>
-      <p class="hero-description">
-        A local knowledgebase, graph, and doc editor for your repo's decisions,
-        docs, and architecture — with an agent-facing API so any harness can
-        read and write to it.
-      </p>
-      <div class="hero-ctas">
-        <a href="https://github.com/mdostal/consus" class="btn-primary">View on GitHub</a>
-        <a href="#quickstart" class="btn-secondary">Quickstart ↓</a>
+  <!-- Icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h10"/><path d="m16 14 2.2 2.2L22 12.4"/></symbol>
+      <symbol id="i-ticket" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4v2h6V4M9 11h6M9 15h4"/></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+      <symbol id="i-diagram" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="5" rx="1"/><rect x="14" y="4" width="7" height="5" rx="1"/><rect x="8.5" y="15" width="7" height="5" rx="1"/><path d="M6.5 9v2.5h11V9M12 11.5V15"/></symbol>
+      <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v11M8 7l4-4 4 4"/><path d="M5 12v7h14v-7"/></symbol>
+      <symbol id="i-kb" viewBox="0 0 24 24"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5"/></symbol>
+      <symbol id="i-events" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+      <symbol id="i-harness" viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="14" rx="1.5"/><path d="M11 12h10M17 8l4 4-4 4"/></symbol>
+      <symbol id="i-thread" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+      <symbol id="i-agent" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+      <symbol id="i-command" viewBox="0 0 24 24"><path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9zM9 9h6M15 9V6.5A2.5 2.5 0 1 1 17.5 9zM9 9v6M15 9v6M9 15H6.5A2.5 2.5 0 1 0 9 17.5zM15 15h2.5A2.5 2.5 0 1 1 15 17.5z"/></symbol>
+      <symbol id="i-skins" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 3.5a8.5 8.5 0 0 1 0 17" fill="currentColor" stroke="none" opacity=".35"/></symbol>
+      <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15 10.4"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.5"/><circle cx="6" cy="18.5" r="2.5"/><circle cx="18" cy="8.5" r="2.5"/><path d="M6 8v8M18 11c0 4.500-12 2-12 5.500"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Consus, back to top">
+        <img src="assets/logo-mark.svg" class="mark-light" alt="" width="32" height="32">
+        <img src="assets/logo-mark-dark.svg" class="mark-dark" alt="" width="32" height="32">
+        <span>Consus</span>
+      </a>
+      <button type="button" class="menu-btn js-only" id="menu-btn" aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <a href="#preview">Preview</a>
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#trust">Trust</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="https://mdostal.github.io/consus/docs/">Docs</a>
+      </nav>
+      <div class="bar-actions">
+        <a class="icon-link" href="https://github.com/mdostal/consus">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
+        </a>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme">
+          <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="container">
-
-    <!-- ── Core loop ───────────────────────────────────────────────────── -->
-    <section class="section">
-      <h2>Index. Open. Interact. Propose.</h2>
-      <div class="loop-grid">
-        <div class="loop-item">
-          <h3>Index</h3>
-          <p>
-            An on-demand scan walks a repo's <code>.pHive/</code> planning tree
-            and populates a local SQLite doc index. Deliberate, never a background poll.
+  <main id="main">
+    <!-- ── Hero ─────────────────────────────────────────────────────────── -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <img src="assets/logo.svg" class="lockup lockup-light" alt="Consus" width="204" height="64">
+          <img src="assets/logo-dark.svg" class="lockup lockup-dark" alt="" width="204" height="64">
+          <p class="eyebrow">The architect tool for any repo</p>
+          <h1 id="hero-title">Answer your repo&rsquo;s open decisions. Let your agent apply them.</h1>
+          <p class="lead">
+            Consus reads the planning docs in your repo and puts every open question in one queue.
+            You answer decisions, edit docs and adjust diagrams. Your coding agent, such as Claude Code
+            or Codex CLI, applies each change. Consus itself never writes your repo.
           </p>
+          <p class="for">Built for developers and small teams who plan with coding agents and want one place to decide.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#quickstart">Quickstart in 60 seconds</a>
+            <a class="btn btn-secondary" href="https://github.com/mdostal/consus">View on GitHub</a>
+            <a class="link-cta" href="https://mdostal.github.io/consus/docs/">Read the docs</a>
+          </div>
+          <ul class="trust" aria-label="Trust facts">
+            <li>Binds to 127.0.0.1</li>
+            <li>No outbound calls unless you configure them</li>
+            <li>SQLite on your disk</li>
+            <li>MIT licensed</li>
+          </ul>
         </div>
-        <div class="loop-item">
-          <h3>Open</h3>
-          <p>
-            The per-project view brings together the diagram cascade, architecture
-            diagram, docs, and KB entries — everything a project has decided, in one place.
-          </p>
-        </div>
-        <div class="loop-item">
-          <h3>Interact</h3>
-          <p>
-            Read and edit docs in place. Drag, relabel, and rewire diagrams on a live
-            React Flow canvas with a running changeset of what's pending.
-          </p>
-        </div>
-        <div class="loop-item">
-          <h3>Propose</h3>
-          <p>
-            "Fire to harness" sends a <code>{diff, description}</code> to whatever
-            local harness is configured. It applies the change and reports back.
-          </p>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-disc"><img src="assets/logo-mark.svg" class="mark-light" alt="" width="220" height="220"><img src="assets/logo-mark-dark.svg" class="mark-dark" alt="" width="220" height="220"></div>
         </div>
       </div>
     </section>
 
-    <!-- ── Why ─────────────────────────────────────────────────────────── -->
-    <section class="section section-why">
-      <p class="why-text">
-        A repo accumulates decisions, briefs, PRDs, and architecture docs as files
-        on disk. Reading them cleanly from a shell session, or tracking which decisions
-        are still open, is tedious. Consus gives that planning tree a real interactive
-        surface — without coupling to any external system.
-      </p>
+    <!-- ── Interactive preview ──────────────────────────────────────────── -->
+    <section class="section" id="preview" aria-labelledby="preview-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Product preview</p>
+          <h2 id="preview-title">Try the loop. This mock really works.</h2>
+          <p class="section-lead">
+            Answer a decision, edit a doc section, rename a diagram node. The data is fictional
+            (repos <em>atlas</em>, <em>orbit</em> and <em>relay</em>, clients Juniper and Meadow) and nothing leaves your browser.
+            A <em>harness</em> is the tool your coding agent runs in.
+          </p>
+        </div>
+
+        <div class="app" role="group" aria-label="Consus app preview with fictional data">
+          <div class="app-top">
+            <div class="app-brand">
+              <img src="assets/logo-mark.svg" class="mark-light" alt="" width="22" height="22">
+              <img src="assets/logo-mark-dark.svg" class="mark-dark" alt="" width="22" height="22">
+              <span>Consus</span>
+            </div>
+            <label class="client-pick">
+              <span>Client</span>
+              <select id="client-select">
+                <option value="all">All clients</option>
+                <option value="juniper">Juniper</option>
+                <option value="meadow">Meadow</option>
+              </select>
+            </label>
+            <button type="button" class="link-btn js-only" id="demo-reset">Reset demo</button>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="App views">
+            <button role="tab" id="tab-inbox" aria-controls="panel-inbox" aria-selected="false" tabindex="-1">Inbox <span class="count" id="count-inbox">5</span></button>
+            <button role="tab" id="tab-decisions" aria-controls="panel-decisions" aria-selected="true">Decisions <span class="count" id="count-decisions">3</span></button>
+            <button role="tab" id="tab-docs" aria-controls="panel-docs" aria-selected="false" tabindex="-1">Docs</button>
+            <button role="tab" id="tab-diagrams" aria-controls="panel-diagrams" aria-selected="false" tabindex="-1">Diagrams</button>
+            <button role="tab" id="tab-kb" aria-controls="panel-kb" aria-selected="false" tabindex="-1">KB</button>
+          </div>
+
+          <!-- Inbox -->
+          <div role="tabpanel" id="panel-inbox" aria-labelledby="tab-inbox" hidden>
+            <p class="panel-note">Everything waiting on you, across every client. Pick one to jump to it.</p>
+            <ul class="inbox-list">
+              <li data-client="juniper"><button type="button" class="row" data-jump="decisions" data-select="d1">
+                <span class="row-kind">Question</span>
+                <span class="row-main">Where should relay keep its retry queue?</span>
+                <span class="row-meta">Juniper · relay</span></button></li>
+              <li data-client="juniper"><button type="button" class="row" data-jump="decisions" data-select="d2">
+                <span class="row-kind">Question</span>
+                <span class="row-main">How ready is atlas&rsquo;s public API for a v1 freeze?</span>
+                <span class="row-meta">Juniper · atlas</span></button></li>
+              <li data-client="meadow"><button type="button" class="row" data-jump="decisions" data-select="d3">
+                <span class="row-kind">Question</span>
+                <span class="row-main">Keep orbit&rsquo;s legacy /sync endpoint?</span>
+                <span class="row-meta">Meadow · orbit</span></button></li>
+              <li data-client="juniper"><button type="button" class="row" data-jump="diagrams">
+                <span class="row-kind kind-wait">Proposal waiting</span>
+                <span class="row-main">Rename a node in relay&rsquo;s architecture diagram</span>
+                <span class="row-meta">Juniper · relay</span></button></li>
+              <li data-client="juniper"><button type="button" class="row" data-jump="docs">
+                <span class="row-kind kind-reply">New reply</span>
+                <span class="row-main">Agent answered on &ldquo;Backoff&rdquo; in the retry queue PRD</span>
+                <span class="row-meta">Juniper · relay</span></button></li>
+            </ul>
+          </div>
+
+          <!-- Decisions -->
+          <div role="tabpanel" id="panel-decisions" aria-labelledby="tab-decisions">
+            <div class="split">
+              <ul class="queue" id="queue" aria-label="Open decisions">
+                <li data-client="juniper"><button type="button" class="q-item" data-decision="d1" aria-current="true">
+                  <span class="q-title">Where should relay keep its retry queue?</span>
+                  <span class="q-meta"><span class="tag">relay</span> Juniper <span class="state" data-state>Open</span></span></button></li>
+                <li data-client="juniper"><button type="button" class="q-item" data-decision="d2">
+                  <span class="q-title">How ready is atlas&rsquo;s public API for a v1 freeze?</span>
+                  <span class="q-meta"><span class="tag">atlas</span> Juniper <span class="state" data-state>Open</span></span></button></li>
+                <li data-client="meadow"><button type="button" class="q-item" data-decision="d3">
+                  <span class="q-title">Keep orbit&rsquo;s legacy /sync endpoint?</span>
+                  <span class="q-meta"><span class="tag">orbit</span> Meadow <span class="state" data-state>Open</span></span></button></li>
+              </ul>
+
+              <div class="detail">
+                <!-- d1: decision request -->
+                <article class="dcard" id="d1" data-decision-card="d1">
+                  <header>
+                    <p class="shape">Decision request · relay · Juniper</p>
+                    <h3>Where should relay keep its retry queue?</h3>
+                    <p class="ctx">Failed deliveries need to retry with backoff and survive a restart. Today they sit in memory.</p>
+                  </header>
+                  <form class="answer" data-form="d1" novalidate>
+                    <fieldset>
+                      <legend>Choose an option</legend>
+                      <label class="opt"><input type="radio" name="d1" value="A"><span class="opt-body"><span class="opt-title">A. A Postgres table <span class="rec">&#10003; Recommended</span></span><span class="opt-sub">No new service to run. Retries survive restarts and show up in your normal backups.</span></span></label>
+                      <label class="opt"><input type="radio" name="d1" value="B"><span class="opt-body"><span class="opt-title">B. Redis streams</span><span class="opt-sub">Fast, but one more thing to run, monitor and back up.</span></span></label>
+                      <label class="opt"><input type="radio" name="d1" value="C"><span class="opt-body"><span class="opt-title">C. A managed cloud queue</span><span class="opt-sub">Nothing to operate, but it adds an outbound dependency.</span></span></label>
+                    </fieldset>
+                    <p class="form-msg" role="alert" hidden>Pick an option first.</p>
+                    <button type="submit" class="btn btn-primary btn-sm">Submit answer</button>
+                  </form>
+                </article>
+
+                <!-- d2: rating -->
+                <article class="dcard" id="d2" data-decision-card="d2" hidden>
+                  <header>
+                    <p class="shape">Rating · atlas · Juniper</p>
+                    <h3>How ready is atlas&rsquo;s public API for a v1 freeze?</h3>
+                    <p class="ctx">Pagination and error shapes are settled. Rate limits are still moving.</p>
+                  </header>
+                  <form class="answer" data-form="d2" novalidate>
+                    <fieldset>
+                      <legend>Rate from 1 (not ready) to 5 (freeze it)</legend>
+                      <div class="rating">
+                        <label><input type="radio" name="d2" value="1"><span>1</span></label>
+                        <label><input type="radio" name="d2" value="2"><span>2</span></label>
+                        <label><input type="radio" name="d2" value="3"><span>3</span></label>
+                        <label><input type="radio" name="d2" value="4"><span>4</span></label>
+                        <label><input type="radio" name="d2" value="5"><span>5</span></label>
+                      </div>
+                    </fieldset>
+                    <p class="form-msg" role="alert" hidden>Pick a rating first.</p>
+                    <button type="submit" class="btn btn-primary btn-sm">Submit answer</button>
+                  </form>
+                </article>
+
+                <!-- d3: free text -->
+                <article class="dcard" id="d3" data-decision-card="d3" hidden>
+                  <header>
+                    <p class="shape">Free text · orbit · Meadow</p>
+                    <h3>Keep orbit&rsquo;s legacy /sync endpoint?</h3>
+                    <p class="ctx">The v2 client no longer calls it. Two partner integrations might.</p>
+                  </header>
+                  <form class="answer" data-form="d3" novalidate>
+                    <label for="d3-text" class="field-label">Your answer</label>
+                    <textarea id="d3-text" name="d3" rows="3" placeholder="Keep it until both partners confirm the cutover."></textarea>
+                    <p class="form-msg" role="alert" hidden>Write a short answer first.</p>
+                    <button type="submit" class="btn btn-primary btn-sm">Submit answer</button>
+                  </form>
+                </article>
+
+                <div class="verdict" id="verdict" role="status" aria-live="polite" hidden></div>
+              </div>
+            </div>
+            <p class="panel-note small">Eight answer shapes in the real app: decision request, CBA, feature selection, edit proposal, free text, rating, ranking and concept selection. Tip: the arrow keys move between views.</p>
+          </div>
+
+          <!-- Docs -->
+          <div role="tabpanel" id="panel-docs" aria-labelledby="tab-docs" hidden>
+            <div class="split">
+              <nav class="tree" aria-label="Docs in relay">
+                <p class="tree-h">Features</p>
+                <button type="button" class="tree-item" data-doc="prd" aria-current="true">Retry queue PRD</button>
+                <button type="button" class="tree-item" data-doc="brief">Pagination brief</button>
+                <p class="tree-h">Design</p>
+                <button type="button" class="tree-item" data-doc="wire">Onboarding wireframe</button>
+              </nav>
+              <div class="detail docview">
+                <!-- PRD -->
+                <article id="doc-prd" data-doc-view="prd">
+                  <header class="doc-head">
+                    <div><p class="shape">relay · Juniper · branch main</p><h3>Retry queue PRD</h3></div>
+                    <details class="send-out">
+                      <summary>Send out</summary>
+                      <ul>
+                        <li>Download .md</li><li>Self-contained HTML</li><li>.mmd or SVG</li><li>Copy as markdown</li><li>Open in Claude</li>
+                      </ul>
+                    </details>
+                  </header>
+                  <p>Deliveries that fail are retried instead of dropped. This PRD covers the queue, the schedule and the dead-letter rule.</p>
+                  <section class="doc-section" aria-labelledby="sec-backoff">
+                    <div class="sec-head"><h4 id="sec-backoff">Backoff</h4><button type="button" class="link-btn js-only" id="edit-section">Edit section</button></div>
+                    <p id="section-text">Retry after 30 seconds, then double each time, up to 6 attempts.</p>
+                    <form id="section-form" hidden>
+                      <label for="section-input" class="field-label">Section text</label>
+                      <textarea id="section-input" rows="3">Retry after 30 seconds, then double each time, up to 6 attempts.</textarea>
+                      <div class="btn-row">
+                        <button type="submit" class="btn btn-primary btn-sm">Propose change</button>
+                        <button type="button" class="btn btn-ghost btn-sm" id="section-cancel">Cancel</button>
+                      </div>
+                    </form>
+                  </section>
+                  <section class="proposal" id="proposal" hidden aria-live="polite">
+                    <p class="shape">Proposal p-14 · file transport</p>
+                    <pre class="diff" id="diff"></pre>
+                    <p class="prop-status" id="prop-status"><span class="chip chip-wait">Waiting for harness</span> Written to <code>.pHive/handoffs/p-14.json</code>. Consus does not edit the repo.</p>
+                    <div class="btn-row">
+                      <button type="button" class="btn btn-secondary btn-sm" id="report-applied">Play the harness: report applied</button>
+                    </div>
+                    <p class="small">In real use your agent runs <code>node bin/handoff.mjs result p-14 applied</code>.</p>
+                  </section>
+                </article>
+                <!-- Brief -->
+                <article id="doc-brief" data-doc-view="brief" hidden>
+                  <header class="doc-head"><div><p class="shape">atlas · Juniper · branch main</p><h3>Pagination brief</h3></div></header>
+                  <p>List endpoints return a cursor, never an offset. Pages hold 50 items by default and 200 at most.</p>
+                  <h4>Open question</h4>
+                  <p>Should the cursor expire? The answer is waiting in Decisions.</p>
+                </article>
+                <!-- Wireframe -->
+                <article id="doc-wire" data-doc-view="wire" hidden>
+                  <header class="doc-head"><div><p class="shape">orbit · Meadow · design</p><h3>Onboarding wireframe</h3></div></header>
+                  <div class="wire" role="img" aria-label="Wireframe: a header bar, a three-step progress strip and a form with a primary button">
+                    <div class="w-bar"></div><div class="w-steps"><i></i><i></i><i></i></div><div class="w-form"><b></b><b></b><b class="w-btn"></b></div>
+                  </div>
+                  <p class="small">Wireframes under <code>.pHive/design/</code> show up beside the docs that reference them.</p>
+                </article>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagrams -->
+          <div role="tabpanel" id="panel-diagrams" aria-labelledby="tab-diagrams" hidden>
+            <div class="diagram-grid">
+              <div class="canvas">
+                <p class="shape">relay · architecture · select a node, then rename it</p>
+                <svg viewBox="0 0 560 230" class="dia" role="group" aria-label="Relay architecture diagram. Four nodes you can select.">
+                  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="ah"/></marker></defs>
+                  <path class="edge" d="M118 60h42" marker-end="url(#ah)"/>
+                  <path class="edge" d="M280 60h42" marker-end="url(#ah)"/>
+                                    <path class="edge" d="M380 82v46" marker-end="url(#ah)"/>
+                  <g class="node" role="button" tabindex="0" data-node="api" aria-pressed="false" transform="translate(20 34)"><rect width="98" height="52" rx="8"/><text x="49" y="31" text-anchor="middle">Ingest API</text></g>
+                  <g class="node" role="button" tabindex="0" data-node="q" aria-pressed="false" transform="translate(160 34)"><rect width="120" height="52" rx="8"/><text x="60" y="31" text-anchor="middle">Retry queue</text></g>
+                  <g class="node is-selected" role="button" tabindex="0" data-node="worker" aria-pressed="true" transform="translate(322 34)"><rect width="116" height="52" rx="8"/><text x="58" y="31" text-anchor="middle">Worker</text></g>
+                  <g class="node" role="button" tabindex="0" data-node="db" aria-pressed="false" transform="translate(322 128)"><rect width="116" height="52" rx="8"/><text x="58" y="31" text-anchor="middle">Postgres</text></g>
+                </svg>
+                <form class="rename" id="rename-form">
+                  <label for="rename-input" class="field-label">Rename selected node</label>
+                  <div class="rename-row">
+                    <input id="rename-input" type="text" value="Worker" maxlength="24" autocomplete="off">
+                    <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+                  </div>
+                </form>
+              </div>
+              <div class="side">
+                <p class="shape">Source (derived, live)</p>
+                <pre class="source" id="source" tabindex="0" aria-label="Mermaid source, updates as you rename"></pre>
+                <p class="shape">Pending changeset</p>
+                <p class="small" id="changeset">No changes yet.</p>
+                <button type="button" class="btn btn-primary btn-sm" id="fire" disabled>Fire to harness</button>
+                <p class="prop-status" id="fire-status" role="status" aria-live="polite" hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- KB -->
+          <div role="tabpanel" id="panel-kb" aria-labelledby="tab-kb" hidden>
+            <p class="panel-note">What you decided, versioned and append-only. Answer a decision and watch it land here.</p>
+            <ul class="kb-list" id="kb-list">
+              <li><p class="shape">boundary-decisions</p><p class="kb-title">Public API versions live in the path</p><p class="small">atlas · v2 · v1 on Nov 12, v2 on Dec 3</p></li>
+              <li><p class="shape">plans</p><p class="kb-title">Relay hardening plan, Q1</p><p class="small">relay · v1 · Dec 9</p></li>
+              <li class="kb-new" id="kb-new" hidden><p class="shape">boundary-decisions <span class="chip chip-new">New</span></p><p class="kb-title" id="kb-new-title"></p><p class="small">v1 · just now, from your answer</p></li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- ── Architecture ────────────────────────────────────────────────── -->
-    <section class="section">
-      <h2>Architecture</h2>
-      <div class="mermaid-wrap">
-        <pre class="mermaid">
-%%{init: {'theme': 'dark', 'themeVariables': {'primaryColor': '#362B6B', 'primaryTextColor': '#FAF7F0', 'primaryBorderColor': '#9C6316', 'lineColor': '#9C6316', 'secondaryColor': '#241d4d', 'tertiaryColor': '#1a1530'}}}%%
-flowchart TB
-  subgraph Consus["Consus (this repo)"]
-    direction TB
-    Web["Web SPA\nVite + React"]
-    API["Fastify server :8722\n127.0.0.1 by default"]
-    DB[("SQLite\nbetter-sqlite3")]
-    Scanner["Doc Scanner"]
-    Harness["HarnessTransport\nno-op unless configured"]
-    Web -->|"/api proxy"| API
-    API --> DB
-    API --> Scanner
-    API --> Harness
-  end
-  Scanner -. "on-demand ingest" .-> Repo[(".pHive/\nplanning + epics")]
-  Harness -. "optional, opt-in" .-> LocalCmd["Local CLI command"]
-  Human["Human / agent harness"] -->|"reads · decides · proposes"| Web
-  Human -->|"GET / POST"| API
-        </pre>
+    <!-- ── Capabilities ─────────────────────────────────────────────────── -->
+    <section class="section section-tint" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Everything it does</p>
+          <h2 id="features-title">One local surface for a repo&rsquo;s decisions, docs and diagrams</h2>
+        </div>
+
+        <div class="fgrid">
+          <section class="fpanel reveal" aria-labelledby="fp0">
+            <h3 id="fp0">Decide</h3>
+            <ul class="flist">
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-queue"/></svg><div><h4>Decision queue</h4><p>Eight answer shapes, from A/B/C options to ratings and rankings, with tradeoffs, research and attachments on the card.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-ticket"/></svg><div><h4>Question tickets and surveys</h4><p>Outside systems push a ticket in. Consus turns it into a survey, one question per screen.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-inbox"/></svg><div><h4>Inbox across clients</h4><p>Group repos by client. One list shows open questions, waiting proposals and new replies.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-events"/></svg><div><h4>Events queue</h4><p>Doc changes and decisions that need review, found by an on-demand scan and never a background poll.</p></div></li>
+            </ul>
+          </section>
+          <section class="fpanel reveal" aria-labelledby="fp1">
+            <h3 id="fp1">Read and edit</h3>
+            <ul class="flist">
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-doc"/></svg><div><h4>Docs, PRDs and wireframes</h4><p>Browse by feature, overview, design and brand. Edit a section in place and diff it against the default branch.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-diagram"/></svg><div><h4>Editable diagrams</h4><p>Drag, relabel and rewire a canvas. Mermaid renders in docs, and <code>.mmd</code> files open in a split editor.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-export"/></svg><div><h4>Send out, import back</h4><p>Export markdown, HTML, <code>.mmd</code> or SVG, or copy a prompt for Claude. Edits return as proposals.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-kb"/></svg><div><h4>Knowledge base with versions</h4><p>Approved decisions become versioned, append-only entries grouped by collection.</p></div></li>
+            </ul>
+          </section>
+          <section class="fpanel reveal" aria-labelledby="fp2">
+            <h3 id="fp2">Hand off to an agent</h3>
+            <ul class="flist">
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-harness"/></svg><div><h4>Propose through your harness</h4><p>Fire a diff through a file, webhook or stdio transport. Results return with an optional PR link.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-thread"/></svg><div><h4>Agent threads</h4><p>Comment on any doc, node or decision. An outside agent answers and replies stream in live.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-agent"/></svg><div><h4>Agent skill and HTTP API</h4><p><code>npm run agent:init</code> installs the skill for Claude Code and Codex CLI. Every route is documented.</p></div></li>
+            </ul>
+          </section>
+          <section class="fpanel reveal" aria-labelledby="fp3">
+            <h3 id="fp3">Everywhere you work</h3>
+            <ul class="flist">
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-skins"/></svg><div><h4>Four skins, light and dark</h4><p>Granary, Drafting Table, Case Board and Harness, with a theme that follows your system.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-command"/></svg><div><h4>Command palette</h4><p><kbd>&#8984;K</kbd> opens diagram actions. Single keys never fire while you type.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-desktop"/></svg><div><h4>Desktop app</h4><p>A native macOS menu-bar shell with its own local data. Or run the Docker image.</p></div></li>
+            <li class="feat"><svg class="icon-lg" aria-hidden="true"><use href="#i-lock"/></svg><div><h4>Local-first by default</h4><p>Binds to <code>127.0.0.1</code>, stores to SQLite and makes no outbound calls until you configure one.</p></div></li>
+            </ul>
+          </section>
+        </div>
       </div>
-      <p class="arch-caption">Fastify · SQLite · Vite + React · zero external coupling</p>
+    </section>
+
+    <!-- ── How it works ─────────────────────────────────────────────────── -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">How it works</p>
+          <h2 id="how-title">Index, open, interact, propose, remember</h2>
+          <p class="section-lead">A deliberate loop, not a dashboard. Nothing scans in the background and nothing writes your repo.</p>
+        </div>
+
+        <figure class="flow">
+          <!-- Wide layout -->
+          <svg class="flow-svg flow-wide" viewBox="0 0 1000 330" role="img" aria-labelledby="flow-t1 flow-d1">
+            <title id="flow-t1">How Consus works</title>
+            <desc id="flow-d1">Your repo&rsquo;s planning tree is indexed on demand into SQLite. You open it in Consus, interact by deciding and editing, and propose a change. The proposal goes to your harness, which applies it and reports the result back. Approved decisions land in the versioned knowledge base.</desc>
+            <defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" class="f-head"/></marker></defs>
+            <g class="f-links">
+              <path class="f-line" d="M178 100H222" marker-end="url(#fa)"/>
+              <path class="f-line" d="M378 100H422" marker-end="url(#fa)"/>
+              <path class="f-line" d="M578 100H622" marker-end="url(#fa)"/>
+              <path class="f-line" d="M778 100H822" marker-end="url(#fa)"/>
+              <path class="f-line f-dash" d="M100 250V142" marker-end="url(#fa)"/>
+              <path class="f-line f-dash" d="M690 142V250" marker-end="url(#fa)"/>
+              <path class="f-line f-dash f-back" d="M730 250V142" marker-end="url(#fa)"/>
+            </g>
+            <g class="f-node" style="--s:0"><rect x="22" y="58" width="156" height="84" rx="12"/><text x="100" y="94" class="f-n">1 Index</text><text x="100" y="118" class="f-s">scan on demand</text></g>
+            <g class="f-node" style="--s:1"><rect x="222" y="58" width="156" height="84" rx="12"/><text x="300" y="94" class="f-n">2 Open</text><text x="300" y="118" class="f-s">docs, diagrams, KB</text></g>
+            <g class="f-node" style="--s:2"><rect x="422" y="58" width="156" height="84" rx="12"/><text x="500" y="94" class="f-n">3 Interact</text><text x="500" y="118" class="f-s">decide and edit</text></g>
+            <g class="f-node f-hot" style="--s:3"><rect x="622" y="58" width="156" height="84" rx="12"/><text x="700" y="94" class="f-n">4 Propose</text><text x="700" y="118" class="f-s">{diff, description}</text></g>
+            <g class="f-node" style="--s:4"><rect x="822" y="58" width="156" height="84" rx="12"/><text x="900" y="94" class="f-n">5 KB</text><text x="900" y="118" class="f-s">versioned truth</text></g>
+            <g class="f-ext"><rect x="22" y="250" width="156" height="60" rx="12"/><text x="100" y="276" class="f-n">Your repo</text><text x="100" y="296" class="f-s">.pHive/ planning tree</text></g>
+            <g class="f-ext"><rect x="622" y="250" width="156" height="60" rx="12"/><text x="700" y="276" class="f-n">Your harness</text><text x="700" y="296" class="f-s">file, webhook or stdio</text></g>
+            <text x="116" y="204" class="f-label">read only</text>
+            <text x="632" y="204" class="f-label" text-anchor="end">proposal</text>
+            <text x="742" y="204" class="f-label">result</text>
+            <rect class="f-pulse" x="0" y="-5" width="10" height="10" rx="5"/>
+          </svg>
+
+          <!-- Narrow layout -->
+          <svg class="flow-svg flow-tall" viewBox="0 0 340 640" role="img" aria-labelledby="flow-t2 flow-d2">
+            <title id="flow-t2">How Consus works</title>
+            <desc id="flow-d2">Your repo is indexed on demand, opened in Consus, then you interact and propose a change. The proposal goes to your harness, which applies it and reports back. Approved decisions land in the knowledge base.</desc>
+            <defs><marker id="fb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z" class="f-head"/></marker></defs>
+            <g class="f-links">
+              <path class="f-line f-dash" d="M110 62V90" marker-end="url(#fb)"/>
+              <path class="f-line" d="M110 166V196" marker-end="url(#fb)"/>
+              <path class="f-line" d="M110 272V302" marker-end="url(#fb)"/>
+              <path class="f-line" d="M110 378V408" marker-end="url(#fb)"/>
+              <path class="f-line" d="M110 484V514" marker-end="url(#fb)"/>
+              <path class="f-line f-dash" d="M200 436H262V348" marker-end="url(#fb)"/>
+              <path class="f-line f-dash f-back" d="M300 348V552H202" marker-end="url(#fb)"/>
+            </g>
+            <g class="f-ext"><rect x="20" y="6" width="180" height="56" rx="12"/><text x="110" y="30" class="f-n">Your repo</text><text x="110" y="49" class="f-s">.pHive/ planning tree</text></g>
+            <g class="f-node" style="--s:0"><rect x="20" y="90" width="180" height="76" rx="12"/><text x="110" y="122" class="f-n">1 Index</text><text x="110" y="144" class="f-s">scan on demand</text></g>
+            <g class="f-node" style="--s:1"><rect x="20" y="196" width="180" height="76" rx="12"/><text x="110" y="228" class="f-n">2 Open</text><text x="110" y="250" class="f-s">docs, diagrams, KB</text></g>
+            <g class="f-node" style="--s:2"><rect x="20" y="302" width="180" height="76" rx="12"/><text x="110" y="334" class="f-n">3 Interact</text><text x="110" y="356" class="f-s">decide and edit</text></g>
+            <g class="f-node f-hot" style="--s:3"><rect x="20" y="408" width="180" height="76" rx="12"/><text x="110" y="440" class="f-n">4 Propose</text><text x="110" y="462" class="f-s">{diff, description}</text></g>
+            <g class="f-node" style="--s:4"><rect x="20" y="514" width="180" height="76" rx="12"/><text x="110" y="546" class="f-n">5 KB</text><text x="110" y="568" class="f-s">versioned truth</text></g>
+            <g class="f-ext"><rect x="220" y="290" width="110" height="56" rx="12"/><text x="275" y="314" class="f-n">Harness</text><text x="275" y="332" class="f-s">applies it</text></g>
+          </svg>
+          
+        </figure>
+
+        <p class="flow-note">Read it left to right. Dashed lines are the only places anything crosses the boundary of Consus: a read-only scan in, a proposal out, a result back.</p>
+
+        <h3 class="gloss-h">Plain words</h3>
+        <dl class="gloss">
+          <div><dt>Harness</dt><dd>The tool your coding agent runs in, such as Claude Code or Codex CLI.</dd></div>
+          <div><dt>Proposal</dt><dd>A diff plus a description that Consus hands to your harness. Nothing changes until it applies it.</dd></div>
+          <div><dt>Transport</dt><dd>How a proposal travels: a folder of files, a webhook or a local command.</dd></div>
+          <div><dt>KB</dt><dd>The knowledge base: every decision you approved, versioned and searchable.</dd></div>
+          <div><dt>CBA</dt><dd>A cost-benefit analysis attached to a decision.</dd></div>
+          <div><dt><code>.pHive/</code></dt><dd>The folder in your repo where plans, PRDs and epics live.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ── Trust ────────────────────────────────────────────────────────── -->
+    <section class="section section-tint" id="trust" aria-labelledby="trust-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Trust</p>
+          <h2 id="trust-title">What Consus can touch, and what it sends</h2>
+          <p class="section-lead">Local-first by default. Nothing leaves your machine unless you point it somewhere.</p>
+        </div>
+        <div class="trust-grid">
+          <div class="trust-col"><h3>Reads</h3>
+            <ul><li>Docs in <code>.pHive/planning/</code> and <code>.pHive/epics/</code></li><li>Overview docs, wireframes and brand files</li><li>Local git history, for branch diffs</li></ul></div>
+          <div class="trust-col"><h3>Writes</h3>
+            <ul><li>Its own SQLite file and attachments folder</li><li><strong>Never your repo.</strong> A change is a proposal your agent applies</li><li>Files outside a project are refused, even through symlinks</li><li>A proposal changes nothing until your harness applies it</li></ul></div>
+          <div class="trust-col"><h3>Sends, only if you set it</h3>
+            <ul><li>Proposals to the transport you choose: a folder, a webhook or a local command</li><li>Answers and verdicts to one events webhook</li><li>Thread messages to one thread webhook</li></ul></div>
+        </div>
+        <p class="trust-foot">Listens on <code>127.0.0.1</code> unless you set <code>HOST</code>. Every failed delivery is retried by hand, never in a loop. <a href="https://mdostal.github.io/consus/docs/concepts/trust-and-security/">Trust and security in the docs</a> · <a href="https://github.com/mdostal/consus/blob/main/SECURITY.md">Security policy</a> · MIT license</p>
+      </div>
     </section>
 
     <!-- ── Quickstart ───────────────────────────────────────────────────── -->
-    <section class="section" id="quickstart">
-      <h2>Get started</h2>
-      <pre class="code-block"><code>npm install
-npm run dev
-curl localhost:8722/health   # → { "status": "ok" }
-npm run agent:init           # wire up Claude Code harness</code></pre>
-      <p>
-        Full API contract in
-        <a href="https://github.com/mdostal/consus/blob/main/docs/api-reference.md"><code>docs/api-reference.md</code></a>.
-      </p>
-      <a href="https://github.com/mdostal/consus" class="btn-outline">GitHub →</a>
-    </section>
+    <section class="section section-tint" id="quickstart" aria-labelledby="qs-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">Quickstart</p>
+          <h2 id="qs-title">Running in 60 seconds</h2>
+          <p class="section-lead">Needs Node.js 20 or later. Everything stays on <code>127.0.0.1</code>.</p>
+        </div>
 
+        <ol class="qs">
+          <li>
+            <h3>Install and run</h3>
+            <div class="code" data-code>
+              <button type="button" class="copy js-only" aria-label="Copy quickstart commands"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+              <pre><code>git clone https://github.com/mdostal/consus.git
+cd consus
+npm install
+npm run dev
+curl localhost:8722/health   <span class="c"># { "status": "ok" }</span></code></pre>
+            </div>
+            <p class="small">Open the address the dev server prints (usually <code>http://localhost:5173</code>). Register a repo on the onboarding screen and run an index.</p>
+          </li>
+          <li>
+            <h3>Connect your agent</h3>
+            <div class="code" data-code>
+              <button type="button" class="copy js-only" aria-label="Copy agent setup commands"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+              <pre><code>npm run agent:init     <span class="c"># install the Consus skill</span>
+npm run agent:status   <span class="c"># read-only check</span></code></pre>
+            </div>
+            <p class="small">Installs the skill for Claude Code and Codex CLI, so a session on this machine can read your queue and answer back. The app shows the same command in a banner.</p>
+          </li>
+          <li>
+            <h3>Choose how proposals reach your harness</h3>
+            <p class="small lead-in">Pick one. With none set, a proposal is recorded as failed and nothing leaves the machine.</p>
+            <div class="transport">
+              <div>
+                <h4>File (standalone)</h4>
+                <div class="code" data-code>
+                  <button type="button" class="copy js-only" aria-label="Copy file transport commands"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+                  <pre><code>CONSUS_HARNESS_FILE_DIR=.pHive/handoffs \
+  npm start
+
+<span class="c"># in your harness session</span>
+node bin/handoff.mjs list
+node bin/handoff.mjs result &lt;id&gt; applied</code></pre>
+                </div>
+              </div>
+              <div>
+                <h4>Webhook</h4>
+                <div class="code" data-code>
+                  <button type="button" class="copy js-only" aria-label="Copy webhook transport commands"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+                  <pre><code>URL=http://127.0.0.1:9000/hook
+CONSUS_HARNESS=webhook \
+CONSUS_HARNESS_WEBHOOK_URL=$URL \
+  npm start
+
+<span class="c"># your receiver reports back</span>
+POST /api/proposals/&lt;id&gt;/result</code></pre>
+                </div>
+              </div>
+              <div>
+                <h4>Docker</h4>
+                <div class="code" data-code>
+                  <button type="button" class="copy js-only" aria-label="Copy Docker commands"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+                  <pre><code>docker build -t consus .
+docker run --rm \
+  -p 127.0.0.1:8722:8722 \
+  -v consus-data:/data consus</code></pre>
+                </div>
+              </div>
+            </div>
+            <p class="small">A local command over stdio works too (<code>CONSUS_HARNESS_COMMAND</code>). Prefer a desktop app? Build the macOS shell with <code>cargo tauri build</code>. Every setting is in the <a href="https://mdostal.github.io/consus/docs/configuration/">configuration reference</a>.</p>
+          </li>
+        </ol>
+
+        <p class="small team-note">Rolling out to a team? Run the Docker image on a shared machine, mount your repos read-only and point your harness at it. The install guide covers volumes, ports and the health check.</p>
+        <p class="cta-row center">
+          <a class="btn btn-primary" href="https://mdostal.github.io/consus/docs/getting-started/installation/">Read the full install guide</a>
+          <a class="btn btn-secondary" href="https://mdostal.github.io/consus/docs/api-reference/">API reference</a>
+        </p>
+        <p class="live" id="copy-live" role="status" aria-live="polite"></p>
+      </div>
+    </section>
   </main>
 
-  <!-- ── Footer ────────────────────────────────────────────────────────── -->
-  <footer class="footer">
-    <nav class="footer-links" aria-label="Footer links">
-      <a href="https://github.com/mdostal/consus">GitHub</a>
-      <a href="https://www.buymeacoffee.com/mdostal">Buy me a coffee</a>
-      <a href="https://mdostal.com/contact">mdostal.com/contact</a>
-      <a href="https://tools.mdostal.com">tools.mdostal.com</a>
-    </nav>
+  <!-- ── Footer ───────────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="wrap foot-grid">
+      <div>
+        <a class="brand" href="#top" aria-label="Consus, back to top">
+          <img src="assets/logo-mark.svg" class="mark-light" alt="" width="28" height="28">
+          <img src="assets/logo-mark-dark.svg" class="mark-dark" alt="" width="28" height="28">
+          <span>Consus</span>
+        </a>
+        <p class="small">Free and open source under the MIT license. Local-first: it binds to 127.0.0.1 and makes no outbound calls unless you configure them.</p>
+      </div>
+      <nav aria-label="Project links">
+        <h2 class="foot-h">Project</h2>
+        <ul>
+          <li><a href="https://github.com/mdostal/consus">GitHub</a></li>
+          <li><a href="https://mdostal.github.io/consus/docs/">Documentation</a></li>
+          <li><a href="https://github.com/mdostal/consus/blob/main/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/mdostal/consus/blob/main/LICENSE">License (MIT)</a></li>
+          <li><a href="https://github.com/mdostal/consus/blob/main/SECURITY.md">Security policy</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="More from the maker">
+        <h2 class="foot-h">More</h2>
+        <ul>
+          <li><a href="https://github.com/mdostal/consus/issues">Report an issue</a></li>
+          <li><a href="#top">Back to top</a></li>
+          <li><a href="https://tools.mdostal.com">More tools</a></li>
+          <li><a href="https://mdostal.com/contact">Hire me</a></li>
+          <li><a href="https://www.buymeacoffee.com/mdostal">Buy me a coffee</a></li>
+        </ul>
+      </nav>
+    </div>
   </footer>
 
+  <script src="script.js" defer></script>
 </body>
 </html>
