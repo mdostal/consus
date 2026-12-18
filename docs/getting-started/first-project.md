@@ -94,5 +94,5 @@ See [Harness Transport](../agent-integration/harness-transport.md) for how to wi
 ## What's next
 
 - [Configuration reference](../configuration.md) — env vars, project config file, harness wiring
-- [API Reference](../api/index.md) — full HTTP contract for programmatic access
+- [API Reference](../api-reference.md) — full HTTP contract for programmatic access
 - [Agent Integration: Claude Code Skill](../agent-integration/skill.md) — one command to wire up a Claude Code harness

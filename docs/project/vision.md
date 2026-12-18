@@ -15,7 +15,7 @@ a fixed boundary, not an open question (see below).
 
 ---
 
-## ① Current — where it is now (v0.17.0)
+## ① Current — where it is now (v0.17.2)
 
 Consus runs as a **Fastify server on `:8722`**, bound to `127.0.0.1` by default, backed by a local
 **SQLite** file (`.pHive/consus.sqlite`), started with `npm run dev` (server + Vite web) or
@@ -35,7 +35,7 @@ Consus runs as a **Fastify server on `:8722`**, bound to `127.0.0.1` by default,
   diagrams, and docs); `GET /api/diagrams` (epic/story cascade) + `/api/diagrams/:repo/architecture`
   (real per-repo directory-structure diagram); `GET /api/events` + `/history` + `PATCH .../status` +
   `POST .../propose` (the pre-decision review queue); `GET /api/items/:id/audit-trail`; artifact
-  links. Full contract in the [API Reference](../api/index.md).
+  links. Full contract in the [API Reference](../api-reference.md).
 - **Store** — idempotent SQLite migration; `items`, `audit_log`, `doc_index`, `kb_entries`,
   `kb_versions`, `proposals`, `events` with append-only versioning (a decided item never loses
   history).
@@ -148,4 +148,4 @@ These are settled, not open questions:
   UI. Keep this doc's own claim ("a harness author should be able to use Consus from this doc
   alone") true as new routes ship — it drifted behind real code more than once already.
 
-New here? Read `.pHive/planning/vision-and-way-of-working.md` and `.pHive/planning/backlog.md` in the repo for the fuller current-state picture, then see the [API Reference](../api/index.md) for the HTTP contract. Land a test with your change.
+New here? Read `.pHive/planning/vision-and-way-of-working.md` and `.pHive/planning/backlog.md` in the repo for the fuller current-state picture, then see the [API Reference](../api-reference.md) for the HTTP contract. Land a test with your change.

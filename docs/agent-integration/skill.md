@@ -92,7 +92,7 @@ Useful if your harness wants to show the operator *why* a decision exists (its s
 
 ### What this skill does NOT cover yet
 
-This skill is deliberately scoped to the decision queue (read/verdict/push). Real capabilities that exist but aren't documented here yet: comment threads (`GET`/`POST /api/items/:id/comments`), proposing a change to a doc or diagram (`POST /api/proposals`), and the multi-repo event review queue (`GET /api/events`). See the full [API Reference](../api/index.md) for the current contract.
+This skill is deliberately scoped to the decision queue (read/verdict/push). Real capabilities that exist but aren't documented here yet: comment threads (`GET`/`POST /api/items/:id/comments`), proposing a change to a doc or diagram (`POST /api/proposals`), and the multi-repo event review queue (`GET /api/events`). See the full [API Reference](../api-reference.md) for the current contract.
 
 ### Standalone vs. Pantheon-plugin mode
 

@@ -12,9 +12,7 @@ Consus supports three **themes** that control light/dark mode:
 
 ## Switching themes
 
-**UI:** click the theme control in the masthead (sun/moon icon, or a theme toggle label).
-
-**Command palette:** open `⌘K`, type `theme`, and choose light / dark / system.
+Open the display menu in the masthead and choose light, dark or system. System follows your OS appearance and is the default.
 
 The selected theme is stored in the browser and persists across sessions.
 
@@ -28,20 +26,4 @@ The four skins × three themes give twelve combinations. The Granary skin in sys
 
 ---
 
-## Command palette
-
-The `⌘K` command palette gives keyboard access to every UI action including skin and theme switching. Open it from anywhere in the app.
-
-Common commands:
-
-| Command | What it does |
-|---------|-------------|
-| `skin granary` | Switch to Granary skin |
-| `skin drafting` | Switch to Drafting Table skin |
-| `skin case` | Switch to Case Board skin |
-| `skin harness` | Switch to Harness skin |
-| `theme light` | Force light mode |
-| `theme dark` | Force dark mode |
-| `theme system` | Follow OS appearance |
-| `ingest` | Trigger a doc scan for the current project |
-| `scan all` | Scan all configured projects |
+The `⌘K` command palette covers diagram actions, not display settings: see [Command palette and shortcuts](../guides/command-palette.md).

@@ -1,6 +1,6 @@
 # Skins
 
-Consus ships four visual skins — genuine per-skin decoration, not just recolored chrome. Switch between them from the masthead or via the `⌘K` command palette.
+Consus ships four visual skins — genuine per-skin decoration, not just recolored chrome. Switch between them from the masthead's display menu.
 
 ---
 
@@ -44,9 +44,7 @@ The **Granary** skin is the real Consus brand and the default for fresh installs
 
 ## Switching skins
 
-**UI:** click the skin selector in the masthead (top right area).
-
-**Command palette:** open `⌘K`, type `skin`, and choose from the list.
+Open the display menu in the masthead and pick a skin. Skins are four different looks over the same interactions, not a recolor, and the skin you pick is stored in the browser.
 
 The selected skin persists across sessions (stored in the browser).
 

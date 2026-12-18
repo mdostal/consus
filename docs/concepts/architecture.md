@@ -6,11 +6,11 @@ Consus is a **Fastify HTTP server** bound to `127.0.0.1:8722` by default, backed
 flowchart TB
   subgraph Consus["Consus (this repo)"]
     direction TB
-    Web["Web SPA — Vite + React<br/>Decisions · DocRenderer · editable Diagrams (React Flow)<br/>KB Browser · ProjectView · 3 skins × light/dark"]
+    Web["Web SPA — Vite + React<br/>Decisions · DocRenderer · editable Diagrams (React Flow)<br/>KB Browser · ProjectView · 4 skins × light/dark"]
     API["Fastify server :8722<br/>(127.0.0.1 by default, HOST-configurable)"]
     DB[("SQLite<br/>better-sqlite3<br/>items · audit_log · doc_index · kb_entries · proposals")]
     Scanner["Doc Scanner<br/>(server/adapters/doc-scanner)"]
-    Harness["HarnessTransport<br/>generic invoke(method, params)<br/>no-op unless a local command is configured"]
+    Harness["HarnessTransport<br/>generic invoke(method, params)<br/>no-op unless a transport is configured"]
     Web -->|/api proxy| API
     API --> DB
     API --> Scanner
@@ -18,7 +18,8 @@ flowchart TB
   end
 
   Scanner -.on-demand ingest.-> Repo[("This repo's own .pHive/<br/>planning/ + epics/ (.md/.html/.yaml)")]
-  Harness -.optional, opt-in.-> LocalCmd["A locally configured CLI command<br/>(CONSUS_HARNESS_COMMAND)"]
+  Harness -.optional, opt-in.-> LocalCmd["File dir · local command (stdio)<br/>(CONSUS_HARNESS_FILE_DIR / _COMMAND)"]
+  Harness -.optional, opt-in.-> Webhook["Any webhook receiver<br/>(CONSUS_HARNESS=webhook)"]
 
   Human["Human / agent harness"] -->|reads docs · decides · proposes changes| Web
   Human -->|GET/POST| API
@@ -36,7 +37,7 @@ The HTTP backbone. Binds to `127.0.0.1:8722` by default — override with `HOST`
 
 - All routes are relative to `/api/` (except `/health`)
 - File uploads via `@fastify/multipart`
-- No auth layer — local-only by default; add your own in front if you expose via `HOST=0.0.0.0`
+- No auth layer of its own in standalone mode: it is local-only by default, so put your own in front if you expose it via `HOST=0.0.0.0`. Under Pantheon, write routes require the operator token (see [Trust and security](trust-and-security.md)).
 
 ### SQLite store (`server/db/`)
 
@@ -60,7 +61,7 @@ The only adapter in the codebase. On demand — never in the background — it w
 
 ### HarnessTransport (`server/harness/transport.ts`)
 
-The sole integration seam for "propose a change and let something apply it." A generic `invoke(method, params)` call to whatever local command is configured via `CONSUS_HARNESS_COMMAND`. It defaults to a no-op and has no knowledge of what's on the other end.
+The sole integration seam for "propose a change and let something apply it." A generic `invoke(method, params)` call to whatever you configure: a directory of JSON files read with `consus handoff` (`CONSUS_HARNESS_FILE_DIR`), a webhook (`CONSUS_HARNESS=webhook`) or a local stdio command (`CONSUS_HARNESS_COMMAND`). It defaults to a no-op and has no knowledge of what's on the other end. See [Harness Transport](../agent-integration/harness-transport.md).
 
 ### Web SPA (`web/src/App.tsx`)
 
@@ -77,11 +78,14 @@ A Vite + React single-page application. Key components:
 
 ## Zero external coupling
 
-Consus's server has zero live network coupling to any other system. It reads and writes only:
+Consus's server makes no outbound network calls by default. It reads and writes only:
 
 1. Local SQLite (`server/db/`)
 2. Local filesystem (doc scanner, file attachments)
-3. Whatever local command is configured in `CONSUS_HARNESS_COMMAND` (optional, opt-in)
+3. Whatever harness transport you configure (optional, opt-in): a file directory, a local command, or a webhook
+4. The events and thread webhooks, only when `CONSUS_EVENTS_WEBHOOK_URL` / `CONSUS_THREAD_WEBHOOK_URL` are set
+
+See [Trust and security](trust-and-security.md) for what leaves the machine and when.
 
 `server/adapters/` contains only `doc-scanner/`. This is a fixed boundary — if Consus ever needs to talk to another system, that integration lives one layer up and reaches Consus over the same generic HTTP seams any other caller would use.
 
