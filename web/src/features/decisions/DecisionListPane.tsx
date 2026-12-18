@@ -160,7 +160,9 @@ export function DecisionListPane({
   const pinnedSurveyIds = new Set(questionSurveys.map((s) => s.id));
   const openUnpinned = open.filter((d) => !(d.survey_id && pinnedSurveyIds.has(d.survey_id)));
 
-  const needsYouCount = incompleteSurveys.length + open.length;
+  // A question ticket's survey row only groups its questions (which are already in `open`), so it
+  // is not counted twice: the heading, the summary strip and the nav badge all agree.
+  const needsYouCount = otherSurveys.length + open.length;
 
   // The selected row is the one Tab stop; with nothing selected, the first row is.
   const firstRowId = questionSurveys[0]?.id ?? otherSurveys[0]?.id ?? openUnpinned[0]?.id ?? completeSurveys[0]?.id ?? decided[0]?.id ?? null;

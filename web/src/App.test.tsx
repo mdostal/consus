@@ -1696,7 +1696,8 @@ describe("App — operator question surveys: pinned, ?survey= and ?selected= dee
       "Decision Two",
     ]);
     expect(within(group).getAllByRole("option")).toHaveLength(3);
-    expect(screen.getByText("Needs you (6)")).toBeInTheDocument();
+    // 6 rows, but the ticket row only groups its two questions, so they are not counted twice.
+    expect(screen.getByText("Needs you (5)")).toBeInTheDocument();
   });
 
   it("opens the survey named by ?survey= on mount", async () => {
