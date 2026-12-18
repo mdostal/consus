@@ -1,0 +1,16 @@
+direction: 1
+candidate: 0
+notes: |
+  Picked direction-1 candidate 0 (Gemini Nano Banana 3): a broad open C in indigo around one gold grain.
+  It is the only candidate that keeps the recorded Monogram decision (open C, "the granary door left ajar")
+  and still reads at 16px. The others fail the favicon test: the seal and gear rings (direction-2, direction-3)
+  turn to noise under 32px, and the eye mark (direction-2 candidate 2) drops the C that the operator chose.
+  The raster was not traced. The shipped mark is a hand-built SVG (logo/mark.svg):
+    - the C is one stroked arc (r 48, width 15, flat terminals), open 42 degrees either side of the horizontal;
+    - the grain is one pointed ellipse with a Y-shaped crease cut out with a mask, so the crease shows
+      whatever the background is. The fork reads as a decision branching, the product's core loop;
+    - gold #b87a1e on light and #e8ae44 on dark (graphics only; text gold is #7a4a0d);
+    - the favicon is a separate indigo tile with no crease, because the crease disappears under 32px.
+  Wordmark: "Consus" in Fraunces 650, converted to outlines from the bundled OFL font so the lockup renders
+  without the font (logo/logo.svg, logo/logo-dark.svg).
+  Not chosen, kept as options for the operator: direction-3 candidate 3 (gold inner ring around the C).
