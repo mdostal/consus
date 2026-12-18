@@ -37,8 +37,10 @@ const FOCUSABLE_SELECTOR = [
  * learned the shortcuts yet can still use every one of them, including the
  * palette's own trigger button below.
  */
-export function CommandPalette() {
-  const { isOpen, open, close, actions } = useGlobalShortcuts();
+export function CommandPalette({ extraActions = [] }: { extraActions?: CommandPaletteAction[] } = {}) {
+  const { isOpen, open, close, actions: diagramActions } = useGlobalShortcuts();
+  // App-level actions (go to a section) come after the diagram actions, so the palette is useful on every tab.
+  const actions = useMemo(() => [...diagramActions, ...extraActions], [diagramActions, extraActions]);
   const [query, setQuery] = useState("");
   const [highlighted, setHighlighted] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);

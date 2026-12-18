@@ -773,9 +773,9 @@ describe("App — Events tab (p14-5)", () => {
     const rowTwo = screen.getByTestId("event-row-evt-2");
     expect(within(rowOne).getByText("consus")).toBeInTheDocument();
     expect(within(rowTwo).getByText("other-repo")).toBeInTheDocument();
-    expect(within(rowOne).getByText("doc_changed")).toBeInTheDocument();
-    expect(within(rowTwo).getByText("decision_needed")).toBeInTheDocument();
-    expect(within(rowOne).getByText("2026-08-10T00:00:00Z")).toBeInTheDocument();
+    expect(within(rowOne).getByText("Doc changed")).toBeInTheDocument();
+    expect(within(rowTwo).getByText("Decision needed")).toBeInTheDocument();
+    expect(within(rowOne).getByTitle("2026-08-10T00:00:00Z")).toBeInTheDocument();
 
     const initialLoad = calls.find((c) => c.method === "GET" && c.url === "/api/events");
     expect(initialLoad).toBeTruthy();

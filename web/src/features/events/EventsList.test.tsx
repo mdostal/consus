@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { EventsList, type EventRow } from "./EventsList";
+import { formatDetected, EventsList, type EventRow } from "./EventsList";
 
 function makeEvent(overrides: Partial<EventRow> = {}): EventRow {
   return {
@@ -28,9 +28,9 @@ describe("EventsList", () => {
     render(<EventsList events={[makeEvent()]} viewMode="active" onStatusChange={vi.fn()} onPropose={vi.fn()} />);
 
     expect(screen.getByText("consus")).toBeInTheDocument();
-    expect(screen.getByText("doc_changed")).toBeInTheDocument();
+    expect(screen.getByText("Doc changed")).toBeInTheDocument();
     expect(screen.getByText("docs/architecture.md")).toBeInTheDocument();
-    expect(screen.getByText("2026-08-01T00:00:00Z")).toBeInTheDocument();
+    expect(screen.getByTitle("2026-08-01T00:00:00Z")).toHaveAttribute("datetime", "2026-08-01T00:00:00Z");
     expect(screen.getByRole("combobox", { name: /status for docs\/architecture\.md/i })).toHaveValue("new");
   });
 
@@ -98,5 +98,18 @@ describe("EventsList", () => {
   it("shows an archived-view empty state when there are no archived events", () => {
     render(<EventsList events={[]} viewMode="archived" onStatusChange={vi.fn()} onPropose={vi.fn()} />);
     expect(screen.getByText("No archived events")).toBeInTheDocument();
+  });
+});
+
+describe("formatDetected", () => {
+  const now = Date.parse("2026-08-01T12:00:00Z");
+  it("says how long ago for the last week", () => {
+    expect(formatDetected("2026-08-01T11:00:00Z", now)).toBe("1 hour ago");
+    expect(formatDetected("2026-08-01T11:55:00Z", now)).toBe("5 minutes ago");
+    expect(formatDetected("2026-07-30T12:00:00Z", now)).toBe("2 days ago");
+  });
+  it("falls back to a date for older events and echoes unparseable input", () => {
+    expect(formatDetected("2026-06-01T00:00:00Z", now)).toMatch(/2026/);
+    expect(formatDetected("not a date", now)).toBe("not a date");
   });
 });

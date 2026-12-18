@@ -68,9 +68,13 @@ export function EventsList({ events, viewMode, onStatusChange, onPropose }: Even
         {events.map((event) => (
           <tr key={event.id} data-testid={`event-row-${event.id}`}>
             <td data-label="Project">{event.project}</td>
-            <td data-label="Trigger">{event.trigger_kind}</td>
+            <td data-label="Trigger">{TRIGGER_LABELS[event.trigger_kind] ?? event.trigger_kind}</td>
             <td data-label="Source" className="events-list__path">{event.source_path}</td>
-            <td data-label="Detected">{event.detected_at}</td>
+            <td data-label="Detected">
+              <time dateTime={event.detected_at} title={event.detected_at}>
+                {formatDetected(event.detected_at)}
+              </time>
+            </td>
             <td data-label="Status">
               <select
                 aria-label={`Status for ${event.source_path}`}
@@ -86,7 +90,7 @@ export function EventsList({ events, viewMode, onStatusChange, onPropose }: Even
             </td>
             <td className="events-list__actions">
               {event.diff !== null ? (
-                <button type="button" onClick={() => onPropose(event)}>
+                <button type="button" aria-label={`Propose a change for ${event.source_path}`} onClick={() => onPropose(event)}>
                   Propose a change
                 </button>
               ) : null}
@@ -98,3 +102,22 @@ export function EventsList({ events, viewMode, onStatusChange, onPropose }: Even
     </table>
   );
 }
+
+const RTF = typeof Intl !== "undefined" && "RelativeTimeFormat" in Intl ? new Intl.RelativeTimeFormat("en", { numeric: "auto" }) : null;
+
+/** "3 hours ago" for the last week, then "Aug 1, 2026"; the exact ISO time stays in the title. */
+export function formatDetected(iso: string, now: number = Date.now()): string {
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return iso;
+  const diffSec = Math.round((t - now) / 1000);
+  const abs = Math.abs(diffSec);
+  if (RTF && abs < 7 * 86400) {
+    if (abs < 60) return RTF.format(0, "second");
+    if (abs < 3600) return RTF.format(Math.round(diffSec / 60), "minute");
+    if (abs < 86400) return RTF.format(Math.round(diffSec / 3600), "hour");
+    return RTF.format(Math.round(diffSec / 86400), "day");
+  }
+  return new Date(t).toLocaleDateString("en", { year: "numeric", month: "short", day: "numeric" });
+}
+
+const TRIGGER_LABELS: Record<string, string> = { doc_changed: "Doc changed", decision_needed: "Decision needed" };

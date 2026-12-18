@@ -171,6 +171,19 @@ function RecordedCheck() {
 }
 
 /** A decision's secondary material, folded away so the question and the answer stay in view. */
+/**
+ * On a phone the list stacks above the detail; after a pick (or "Back to the list") bring the other pane into view.
+ * Wide screens keep both panes on screen, so nothing moves there.
+ */
+function revealPane(selector: string): void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+  if (!window.matchMedia("(max-width: 860px)").matches) return;
+  const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  window.setTimeout(() => {
+    document.querySelector(selector)?.scrollIntoView?.({ behavior, block: "start" });
+  }, 0);
+}
+
 function Fold({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
     <details className="dv__fold">
@@ -403,6 +416,7 @@ function DecisionsSection({
   const selected = effectiveId !== null ? (decisions.find((d) => d.id === effectiveId) ?? null) : null;
 
   function handleSelectSurvey(id: string) {
+    revealPane(".decisions-two-pane__detail");
     setJustCreatedSurveyId(null);
     // Also drops ?selected=, so the right pane shows SurveyView and not a
     // stale DecisionView, and the URL names just this survey.
@@ -410,6 +424,7 @@ function DecisionsSection({
   }
 
   function handleSelectDecision(id: string) {
+    revealPane(".decisions-two-pane__detail");
     setJustCreatedSurveyId(null);
     setSelectedSurveyId(null);
     select(id);
@@ -461,6 +476,9 @@ function DecisionsSection({
           />
         </div>
         <div className="decisions-two-pane__detail">
+          <button type="button" className="decisions-two-pane__back" onClick={() => revealPane(".decisions-two-pane__list")}>
+            ← Back to the list
+          </button>
           {showSurveyView ? (
             <SurveyView
               key={selectedSurveyId}
@@ -717,7 +735,12 @@ function ProjectsSection({
         <p>Every registered project — scope to one to see its diagrams, docs, and KB entries, or see the shape of things across all.</p>
       </div>
 
-      <AddProjectForm onSubmit={registerProject} submitting={addingProject} error={addProjectError} />
+      <details className="add-project-fold" open={projects.length === 0 || Boolean(addProjectError) || undefined}>
+        <summary>
+          <span aria-hidden="true">+</span> Add a project
+        </summary>
+        <AddProjectForm onSubmit={registerProject} submitting={addingProject} error={addProjectError} />
+      </details>
 
       {projects.length === 0 ? (
         <div className="empty">
@@ -2154,6 +2177,18 @@ function AppContent() {
     onboardingCheck.kbEmpty &&
     decisions.length === 0;
 
+  const navActions = useMemo(
+    () =>
+      TABS.map((t) => ({
+        id: `go:${t.id}`,
+        label: `Go to ${t.label}`,
+        run: () => {
+          setProjectFocus(null);
+          setTab(t.id);
+        },
+      })),
+    [setTab],
+  );
   const booting = !error && (onboardingCheck === null || decisions === null);
 
   if (!booting && isFirstRun) {
@@ -2216,7 +2251,7 @@ function AppContent() {
         <div className="consus__tools">
           {/* s4 (consus-phase18): universal across all skins, mounted once here so ⌘K/Ctrl+K works
               regardless of which tab or skin is active. */}
-          <CommandPalette />
+          <CommandPalette extraActions={navActions} />
           <DisplayMenu />
         </div>
       </header>
