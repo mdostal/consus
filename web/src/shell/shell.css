@@ -802,3 +802,7 @@ kbd {
 .consus__main pre {
   overflow-x: auto;
 }
+
+/* Docs lists: show which repo a doc belongs to (several repos share README.md). */
+.feature-browser li > button { display: flex; align-items: baseline; justify-content: space-between; gap: var(--consus-space-3, 12px); width: 100%; text-align: left; }
+.feature-browser__repo { color: var(--consus-muted); font-size: 0.8125rem; white-space: nowrap; }

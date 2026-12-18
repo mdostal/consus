@@ -113,6 +113,7 @@ export function FeatureBrowser({
               <li key={`${doc.repo} ${doc.file_path}`}>
                 <button type="button" onClick={() => onOpenDoc(doc.repo, doc.file_path)}>
                   {doc.file_path}
+                  <span className="feature-browser__repo">{doc.repo}</span>
                 </button>
               </li>
             ))}
@@ -130,6 +131,7 @@ export function FeatureBrowser({
               <li key={`${doc.repo} ${doc.file_path}`}>
                 <button type="button" onClick={() => onOpenDoc(doc.repo, doc.file_path)}>
                   {doc.file_path}
+                  <span className="feature-browser__repo">{doc.repo}</span>
                 </button>
               </li>
             ))}
@@ -149,6 +151,7 @@ export function FeatureBrowser({
               <li key={`${doc.repo} ${doc.file_path}`}>
                 <button type="button" onClick={() => onOpenDoc(doc.repo, doc.file_path)}>
                   {doc.file_path}
+                  <span className="feature-browser__repo">{doc.repo}</span>
                 </button>
               </li>
             ))}

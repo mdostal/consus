@@ -247,4 +247,37 @@ describe("DecisionListPane — surveys", () => {
     expect(screen.getAllByText("Ship v1?").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Pick a DAG engine").length).toBeGreaterThan(0);
   });
+  describe("keyboard navigation", () => {
+    it("keeps one Tab stop: the selected row, else the first row", () => {
+      const { unmount } = render(<DecisionListPane items={[OPEN_ITEM, OPEN_ITEM_2]} selectedId={null} onSelect={vi.fn()} />);
+      const rows = screen.getAllByRole("option");
+      expect(rows.map((r) => r.getAttribute("tabindex"))).toEqual(["0", "-1"]);
+      unmount();
+      render(<DecisionListPane items={[OPEN_ITEM, OPEN_ITEM_2]} selectedId="item-2" onSelect={vi.fn()} />);
+      expect(screen.getAllByRole("option").map((r) => r.getAttribute("tabindex"))).toEqual(["-1", "0"]);
+    });
+
+    it("moves and selects with ArrowDown / j and ArrowUp / k", () => {
+      const onSelect = vi.fn();
+      render(<DecisionListPane items={[OPEN_ITEM, OPEN_ITEM_2]} selectedId={null} onSelect={onSelect} />);
+      const [first, second] = screen.getAllByRole("option");
+      first.focus();
+      fireEvent.keyDown(first, { key: "ArrowDown" });
+      expect(onSelect).toHaveBeenLastCalledWith("item-2");
+      expect(second).toHaveFocus();
+      fireEvent.keyDown(second, { key: "k" });
+      expect(onSelect).toHaveBeenLastCalledWith("item-1");
+      fireEvent.keyDown(first, { key: "j" });
+      expect(onSelect).toHaveBeenLastCalledWith("item-2");
+    });
+
+    it("does nothing at the ends of the list", () => {
+      const onSelect = vi.fn();
+      render(<DecisionListPane items={[OPEN_ITEM]} selectedId={null} onSelect={onSelect} />);
+      const [only] = screen.getAllByRole("option");
+      fireEvent.keyDown(only, { key: "ArrowDown" });
+      fireEvent.keyDown(only, { key: "ArrowUp" });
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -49,6 +49,7 @@ import "./theme/tokens.css";
 import "./app.css";
 import "./features/decisions/decisions-two-pane.css";
 import "./shell/shell.css";
+import "./shell/motion.css";
 
 /* ---------------------------------------------------------------- */
 /* Types + shared helpers                                           */
@@ -158,6 +159,16 @@ async function postVerdict(itemId: string, verdict: Verdict): Promise<void> {
 /* verdict + discussion). This is the CADEX admin-layout decision's */
 /* home, restyled entirely in Consus's own warm theme.              */
 /* ---------------------------------------------------------------- */
+
+/** The tick that confirms a verdict: a ring settles, then the tick draws itself. */
+function RecordedCheck() {
+  return (
+    <svg className="recorded-check" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <circle className="recorded-check__ring" cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path className="recorded-check__tick" d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 /** A decision's secondary material, folded away so the question and the answer stay in view. */
 function Fold({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
@@ -294,7 +305,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
               )}
             </p>
             {recorded ? (
-              <div className="dv__recorded">✓ Recorded: {verdictLabel(recorded)}</div>
+              <div className="dv__recorded" role="status"><RecordedCheck />Recorded: {verdictLabel(recorded)}</div>
             ) : (
               <AnswerControl payload={payload} onVerdict={submitVerdict} />
             )}
@@ -305,7 +316,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
               No structured decision-request on this item. Accept to mark it reviewed, or use Discussion below.
             </p>
             {recorded ? (
-              <div className="dv__recorded">✓ Recorded: {verdictLabel(recorded)}</div>
+              <div className="dv__recorded" role="status"><RecordedCheck />Recorded: {verdictLabel(recorded)}</div>
             ) : (
               <button type="button" onClick={() => submitVerdict({ kind: "accepted" })}>
                 Accept
@@ -2195,7 +2206,7 @@ function AppContent() {
               <Icon name={t.id} />
               <span className="consus__nav-label">{t.label}</span>
               {t.id === "decisions" && openCount > 0 ? (
-                <span className="consus__nav-count" aria-label={`${openCount} open`}>
+                <span key={openCount} className="consus__nav-count" aria-label={`${openCount} open`}>
                   {openCount}
                 </span>
               ) : null}
@@ -2225,14 +2236,18 @@ function AppContent() {
           </div>
         ) : null}
         {booting ? <ShellSkeleton /> : null}
-        {!booting && tab === "decisions" ? <DecisionsSection decisions={decisions} reload={reload} /> : null}
-        {!booting && tab === "inbox" ? <InboxSection onOpen={openInboxEntry} /> : null}
-        {!booting && tab === "projects" ? (
-          <ProjectsSection key={projectFocus ?? ""} initialProject={projectFocus} decisions={decisions} />
+        {!booting ? (
+          <div key={tab} className="view-enter">
+            {tab === "decisions" ? <DecisionsSection decisions={decisions} reload={reload} /> : null}
+            {tab === "inbox" ? <InboxSection onOpen={openInboxEntry} /> : null}
+            {tab === "projects" ? (
+              <ProjectsSection key={projectFocus ?? ""} initialProject={projectFocus} decisions={decisions} />
+            ) : null}
+            {tab === "kb" ? <KbSection /> : null}
+            {tab === "docs" ? <DocsSection /> : null}
+            {tab === "events" ? <EventsSection /> : null}
+          </div>
         ) : null}
-        {!booting && tab === "kb" ? <KbSection /> : null}
-        {!booting && tab === "docs" ? <DocsSection /> : null}
-        {!booting && tab === "events" ? <EventsSection /> : null}
       </main>
     </div>
   );
