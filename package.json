@@ -34,7 +34,9 @@
     "smoke:startup": "node scripts/smoke-startup.mjs",
     "agent:init": "node scripts/agent-init.mjs init",
     "agent:status": "node scripts/agent-init.mjs status",
-    "handoff": "node bin/handoff.mjs"
+    "handoff": "node bin/handoff.mjs",
+    "tokens": "node scripts/sync-brand-tokens.mjs",
+    "tokens:check": "node scripts/sync-brand-tokens.mjs --check"
   },
   "dependencies": {
     "@fastify/multipart": "^10.1.1",

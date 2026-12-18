@@ -1,107 +1,102 @@
-/* Consus brand — Granary Indigo + Threshing Gold on Parchment */
+/* Consus docs: Granary brand on Material for MkDocs.
+   Tokens come from .pHive/brand/tokens.json (Granary light + dark). No third-party requests:
+   fonts are self-hosted from docs/assets/fonts (OFL texts sit beside them). */
 
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+@font-face {
+  font-family: "Fraunces Variable";
+  src: url("../assets/fonts/fraunces-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans Variable";
+  src: url("../assets/fonts/ibm-plex-sans-variable.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+}
 
-/* Custom color tokens for Material theme */
 :root {
-  --md-primary-fg-color:        #362B6B; /* Granary Indigo */
+  --md-text-font: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --md-code-font: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --consus-display: "Fraunces Variable", Fraunces, Georgia, serif;
+  --consus-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---- Light: Parchment ------------------------------------------------ */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color:        #362b6b;
   --md-primary-fg-color--light: #4d4090;
   --md-primary-fg-color--dark:  #241d4d;
-  --md-accent-fg-color:         #9C6316; /* Threshing Gold */
-  --md-default-bg-color:        #FAF7F0; /* Parchment */
-}
-
-[data-md-color-scheme="default"] {
-  --md-default-fg-color:        #46414F; /* Quern Charcoal */
-  --md-default-fg-color--light: #6b6575;
-  --md-default-bg-color:        #FAF7F0;
+  --md-primary-bg-color:        #faf7f0;
+  --md-primary-bg-color--light: #e6dfef;
+  --md-accent-fg-color:         #7a4a0d;
+  --md-accent-fg-color--transparent: rgba(122, 74, 13, 0.1);
+  --md-default-bg-color:        #faf7f0;
+  --md-default-fg-color:        #3f3948;
+  --md-default-fg-color--light: #564f63;
+  --md-default-fg-color--lighter: #80788f;
+  --md-default-fg-color--lightest: #d9cfb6;
+  --md-typeset-color:           #3f3948;
+  --md-typeset-a-color:         #362b6b;
+  --md-footer-bg-color:         #241d4d;
+  --md-footer-bg-color--dark:   #1a1530;
+  --md-footer-fg-color:         #faf7f0;
+  --md-footer-fg-color--light:  #d9d2e8;
+  --md-footer-fg-color--lighter: #c4bbd6;
   --md-code-bg-color:           #241d4d;
-  --md-code-fg-color:           #FAF7F0;
+  --md-code-fg-color:           #faf7f0;
+  --md-mermaid-node-bg-color:   #ece8f6;
+  --md-mermaid-node-fg-color:   #362b6b;
+  --md-mermaid-label-bg-color:  #faf7f0;
+  --md-mermaid-label-fg-color:  #241d4d;
+  --md-mermaid-edge-color:      #564f63;
 }
 
+/* ---- Dark: lifted indigo on #1A1530 ------------------------------------ */
 [data-md-color-scheme="slate"] {
+  --md-hue: 252;
+  --md-primary-fg-color:        #241d4d;
+  --md-primary-fg-color--light: #362b6b;
+  --md-primary-fg-color--dark:  #1a1530;
+  --md-primary-bg-color:        #f2ede0;
+  --md-primary-bg-color--light: #c4bbd6;
+  --md-accent-fg-color:         #dca24a;
+  --md-accent-fg-color--transparent: rgba(220, 162, 74, 0.1);
   --md-default-bg-color:        #1a1530;
-  --md-accent-fg-color:         #c4882b;
+  --md-default-fg-color:        #f2ede0;
+  --md-default-fg-color--light: #c4bbd6;
+  --md-default-fg-color--lighter: #7a70a0;
+  --md-default-fg-color--lightest: #3e3562;
+  --md-typeset-color:           #f2ede0;
+  --md-typeset-a-color:         #aba1e6;
+  --md-footer-bg-color:         #1a1530;
+  --md-footer-bg-color--dark:   #140f26;
+  --md-footer-fg-color:         #f2ede0;
+  --md-footer-fg-color--light:  #c4bbd6;
+  --md-footer-fg-color--lighter: #c4bbd6;
+  --md-code-bg-color:           #221c3d;
+  --md-code-fg-color:           #f2ede0;
+  --md-mermaid-node-bg-color:   #2a2250;
+  --md-mermaid-node-fg-color:   #c9beff;
+  --md-mermaid-label-bg-color:  #1a1530;
+  --md-mermaid-label-fg-color:  #f2ede0;
+  --md-mermaid-edge-color:      #c4bbd6;
 }
 
-/* Fraunces for all headings */
-h1, h2, h3,
-.md-typeset h1,
-.md-typeset h2,
-.md-typeset h3 {
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 700;
-}
-
-/* Warm body background */
-.md-main {
-  background-color: var(--md-default-bg-color);
-}
-
-/* Code blocks — dark surface with parchment text */
-.md-typeset code,
-.md-typeset pre {
-  background-color: #241d4d;
-  color: #FAF7F0;
-}
-
-/* Accent links in Threshing Gold */
-.md-typeset a {
-  color: #9C6316;
-}
-
-.md-typeset a:hover {
-  color: #7a4d10;
-}
-
-/* Nav header */
-.md-header {
-  background-color: #362B6B;
-}
-
-/* Site title font */
-.md-header__title {
-  font-family: 'Fraunces', Georgia, serif;
-  font-weight: 700;
-}
-
-/* Admonition accent */
-.md-typeset .admonition {
-  border-left-color: #9C6316;
-}
-
-/* Mermaid diagrams — Material derives label text from --md-code-fg-color
-   (parchment here), which made every label unreadable. Set them explicitly. */
-[data-md-color-scheme="default"] {
-  --md-mermaid-node-bg-color:  #ECE8F6;
-  --md-mermaid-node-fg-color:  #362B6B;
-  --md-mermaid-label-bg-color: #FAF7F0;
-  --md-mermaid-label-fg-color: #241d4d;
-  --md-mermaid-edge-color:     #6b6575;
-}
-
-[data-md-color-scheme="slate"] {
-  --md-mermaid-node-bg-color:  #2a2250;
-  --md-mermaid-node-fg-color:  #c9bfff;
-  --md-mermaid-label-bg-color: #1a1530;
-  --md-mermaid-label-fg-color: #ECE8F5;
-  --md-mermaid-edge-color:     #a59fb3;
-}
-
-/* Code blocks are always the dark indigo surface, so syntax colours must be
-   tuned for a dark background in BOTH schemes (Material's light defaults failed contrast). */
+/* Syntax colours, tuned once for the dark code surface in both schemes. */
 :root,
 [data-md-color-scheme="default"],
 [data-md-color-scheme="slate"] {
-  --md-code-fg-color:                #FAF7F0;
-  --md-code-hl-color:                rgba(196, 136, 43, 0.25);
+  --md-code-hl-color:                rgba(232, 174, 68, 0.22);
   --md-code-hl-number-color:         #ff9a8a;
   --md-code-hl-special-color:        #ff9ec0;
   --md-code-hl-function-color:       #e6a8f5;
   --md-code-hl-constant-color:       #c2b8ff;
   --md-code-hl-keyword-color:        #9fbcff;
   --md-code-hl-string-color:         #7ee0ad;
-  --md-code-hl-name-color:           #FAF7F0;
+  --md-code-hl-name-color:           #f2ede0;
   --md-code-hl-operator-color:       #ddd7ec;
   --md-code-hl-punctuation-color:    #ddd7ec;
   --md-code-hl-comment-color:        #bdb5d6;
@@ -109,15 +104,139 @@ h1, h2, h3,
   --md-code-hl-variable-color:       #ffd59a;
 }
 
-/* Inline code inside a link keeps a readable gold on the dark pill */
-.md-typeset a code {
-  color: #f0c27a;
+/* ---- Type ---------------------------------------------------------------- */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: var(--consus-display);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--md-default-fg-color);
+}
+.md-typeset h1 { font-size: 2.2em; line-height: 1.12; margin-bottom: 0.8em; }
+.md-typeset h2 { font-size: 1.55em; margin-top: 2em; }
+.md-typeset h3 { font-size: 1.2em; }
+.md-typeset { font-size: 0.82rem; line-height: 1.7; }
+.md-header__title,
+.md-header__topic {
+  font-family: var(--consus-display);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.md-typeset hr { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
+
+/* ---- Chrome ------------------------------------------------------------- */
+.md-header {
+  background-color: var(--md-primary-fg-color);
+  box-shadow: none;
+  border-bottom: 1px solid rgba(250, 247, 240, 0.12);
+}
+.md-header__button.md-logo img { height: 1.6rem; width: auto; }
+.md-main { background-color: var(--md-default-bg-color); }
+.md-tabs { background-color: var(--md-primary-fg-color); }
+
+/* ---- Links ---------------------------------------------------------------- */
+.md-typeset a {
+  color: var(--md-typeset-a-color);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: color 160ms var(--consus-ease), text-decoration-color 160ms var(--consus-ease);
+}
+.md-typeset a:hover,
+.md-typeset a:focus-visible {
+  color: var(--md-accent-fg-color);
+  text-decoration-color: currentColor;
+}
+.md-typeset a.md-button,
+.md-typeset a.headerlink,
+.md-typeset .md-nav__link { text-decoration: none; }
+.md-typeset a code { color: inherit; }
+
+/* Focus is always visible. */
+:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 2px;
+}
+[data-md-color-scheme="slate"] :focus-visible { outline-color: #dca24a; }
+
+/* ---- Buttons ----------------------------------------------------------------- */
+.md-typeset .md-button {
+  border-radius: 8px;
+  font-weight: 600;
+  border-width: 1.5px;
+  transition: transform 120ms var(--consus-ease), background-color 160ms var(--consus-ease),
+    color 160ms var(--consus-ease), border-color 160ms var(--consus-ease);
+}
+.md-typeset .md-button:active { transform: translateY(1px); }
+[data-md-color-scheme="default"] .md-typeset .md-button { color: #362b6b; border-color: #362b6b; }
+[data-md-color-scheme="default"] .md-typeset .md-button--primary {
+  background-color: #362b6b; border-color: #362b6b; color: #faf7f0;
+}
+[data-md-color-scheme="default"] .md-typeset .md-button:hover,
+[data-md-color-scheme="default"] .md-typeset .md-button:focus-visible {
+  background-color: #241d4d; border-color: #241d4d; color: #faf7f0;
+}
+[data-md-color-scheme="slate"] .md-typeset .md-button { color: #aba1e6; border-color: #aba1e6; }
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary {
+  background-color: #aba1e6; border-color: #aba1e6; color: #1a1530;
+}
+[data-md-color-scheme="slate"] .md-typeset .md-button:hover,
+[data-md-color-scheme="slate"] .md-typeset .md-button:focus-visible {
+  background-color: #c9beff; border-color: #c9beff; color: #1a1530;
 }
 
-/* Dark mode: the hard-coded gold link colour is too dark on #1a1530 */
-[data-md-color-scheme="slate"] .md-typeset a {
-  color: #e0a94e;
+/* ---- Code ---------------------------------------------------------------------- */
+.md-typeset code,
+.md-typeset pre {
+  background-color: var(--md-code-bg-color);
+  color: var(--md-code-fg-color);
 }
-[data-md-color-scheme="slate"] .md-typeset a:hover {
-  color: #f0c27a;
+[data-md-color-scheme="default"] .md-typeset :not(pre) > code {
+  background-color: #efe8f7;
+  color: #241d4d;
+}
+.md-typeset pre > code { border-radius: 8px; }
+.md-typeset .md-code__content { border-radius: 8px; }
+[data-md-color-scheme="default"] .md-typeset a code { color: #362b6b; }
+[data-md-color-scheme="slate"] .md-typeset a code { color: #c9beff; }
+
+/* ---- Tables, admonitions -------------------------------------------------------------- */
+.md-typeset table:not([class]) {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+  font-size: 0.78rem;
+}
+.md-typeset table:not([class]) th {
+  background-color: color-mix(in srgb, var(--md-default-fg-color--lightest) 45%, transparent);
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+}
+.md-typeset .admonition,
+.md-typeset details {
+  border-width: 0 0 0 4px;
+  border-radius: 8px;
+  border-color: #b87a1e;
+  box-shadow: none;
+  background-color: color-mix(in srgb, var(--md-default-fg-color--lightest) 35%, transparent);
+}
+.md-typeset .admonition-title,
+.md-typeset summary { background-color: transparent; font-weight: 600; }
+
+/* ---- Nav ---------------------------------------------------------------------------------- */
+.md-nav__link { transition: color 160ms var(--consus-ease); }
+.md-nav__item .md-nav__link--active { font-weight: 600; }
+[data-md-color-scheme="default"] .md-nav__link--active { color: #362b6b; }
+[data-md-color-scheme="slate"] .md-nav__link--active { color: #aba1e6; }
+.md-search__input { font-family: var(--md-text-font); }
+
+/* ---- Landing page ------------------------------------------------------------------------- */
+.md-typeset .grid.cards > ul { gap: 0.8rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset a,
+  .md-typeset .md-button,
+  .md-nav__link { transition: none; }
+  .md-typeset .md-button:active { transform: none; }
 }

@@ -28,6 +28,7 @@ export function FreeTextResponse({ payload, onVerdict }: FreeTextResponseProps) 
       <textarea
         id={inputId}
         value={text}
+        aria-describedby={`${inputId}-hint`}
         onChange={(e) => setText(e.target.value)}
       />
 
@@ -39,6 +40,15 @@ export function FreeTextResponse({ payload, onVerdict }: FreeTextResponseProps) 
         >
           Submit
         </button>
+        {!text.trim() ? (
+          <span className="dv__submit-hint" id={`${inputId}-hint`}>
+            Write an answer to enable Submit.
+          </span>
+        ) : (
+          <span className="visually-hidden" id={`${inputId}-hint`}>
+            Ready to submit.
+          </span>
+        )}
       </div>
     </div>
   );

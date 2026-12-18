@@ -57,11 +57,11 @@
   --consus-bg: #eef2f6;
   --consus-bg-subtle: #e4eaf1;
   --consus-ink: #172333;
-  --consus-ink-muted: #4d6178;
-  --consus-accent: #1f56c9;
-  --consus-good: #1f7a43;
-  --consus-warn: #8f5f00;
-  --consus-bad: #c23b2e;
+  --consus-ink-muted: #4a5d73;
+  --consus-accent: #1e54c5;
+  --consus-good: #1b693a;
+  --consus-warn: #7b5200;
+  --consus-bad: #a73328;
   --consus-line: #c3d1e0;
 
   --consus-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Georgia", ui-serif, serif;
@@ -83,7 +83,7 @@
     --consus-accent: #6fa4ff;
     --consus-good: #4fbf7a;
     --consus-warn: #e0a83f;
-    --consus-bad: #e2685c;
+    --consus-bad: #e67d73;
     --consus-line: #263346;
   }
 }
@@ -96,7 +96,7 @@
   --consus-accent: #6fa4ff;
   --consus-good: #4fbf7a;
   --consus-warn: #e0a83f;
-  --consus-bad: #e2685c;
+  --consus-bad: #e67d73;
   --consus-line: #263346;
 }
 
@@ -109,11 +109,11 @@
   --consus-bg: #eef2f6;
   --consus-bg-subtle: #e4eaf1;
   --consus-ink: #172333;
-  --consus-ink-muted: #4d6178;
-  --consus-accent: #1f56c9;
-  --consus-good: #1f7a43;
-  --consus-warn: #8f5f00;
-  --consus-bad: #c23b2e;
+  --consus-ink-muted: #4a5d73;
+  --consus-accent: #1e54c5;
+  --consus-good: #1b693a;
+  --consus-warn: #7b5200;
+  --consus-bad: #a73328;
   --consus-line: #c3d1e0;
 
   --consus-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Georgia", ui-serif, serif;
@@ -133,7 +133,7 @@
     --consus-accent: #6fa4ff;
     --consus-good: #4fbf7a;
     --consus-warn: #e0a83f;
-    --consus-bad: #e2685c;
+    --consus-bad: #e67d73;
     --consus-line: #263346;
   }
 }
@@ -146,7 +146,7 @@
   --consus-accent: #6fa4ff;
   --consus-good: #4fbf7a;
   --consus-warn: #e0a83f;
-  --consus-bad: #e2685c;
+  --consus-bad: #e67d73;
   --consus-line: #263346;
 }
 
@@ -160,11 +160,11 @@
   --consus-bg: #f3ead8;
   --consus-bg-subtle: #ece0c8;
   --consus-ink: #2b2013;
-  --consus-ink-muted: #6b5a3e;
-  --consus-accent: #b23b2e;
-  --consus-good: #2f6b2a;
-  --consus-warn: #7c5b0a;
-  --consus-bad: #a5433b;
+  --consus-ink-muted: #65553a;
+  --consus-accent: #993328;
+  --consus-good: #2b6227;
+  --consus-warn: #705209;
+  --consus-bad: #913b34;
   --consus-line: #d9c7a1;
 
   --consus-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Georgia", ui-serif, serif;
@@ -182,7 +182,7 @@
     --consus-bg-subtle: #241b10;
     --consus-ink: #f1e6d2;
     --consus-ink-muted: #cdb996;
-    --consus-accent: #e0725a;
+    --consus-accent: #e1755d;
     --consus-good: #79b072;
     --consus-warn: #d8a24a;
     --consus-bad: #e2897d;
@@ -195,7 +195,7 @@
   --consus-bg-subtle: #241b10;
   --consus-ink: #f1e6d2;
   --consus-ink-muted: #cdb996;
-  --consus-accent: #e0725a;
+  --consus-accent: #e1755d;
   --consus-good: #79b072;
   --consus-warn: #d8a24a;
   --consus-bad: #e2897d;
@@ -213,10 +213,10 @@
   --consus-bg-subtle: #e7ebe9;
   --consus-ink: #12201b;
   --consus-ink-muted: #46564f;
-  --consus-accent: #0a6b48;
+  --consus-accent: #0a6947;
   --consus-good: #146b30;
-  --consus-warn: #7c5f00;
-  --consus-bad: #b23b2e;
+  --consus-warn: #725700;
+  --consus-bad: #a4362a;
   --consus-line: #cdd6d2;
 
   --consus-font-body: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -275,25 +275,27 @@
 /* design-discussion.md for the computed ratios.                       */
 /* ================================================================ */
 
+/* @generated:granary-start — edit .pHive/brand/tokens.json, then `npm run tokens` */
 [data-skin="granary"] {
   --consus-bg: #faf7f0;
   --consus-bg-subtle: #f1ead9;
-  --consus-ink: #46414f;
-  --consus-ink-muted: #6b6577;
+  --consus-ink: #3f3948;
+  --consus-ink-muted: #564f63;
   --consus-accent: #362b6b;
-  --consus-accent-secondary: #9c6316;
-  --consus-good: #4b7443;
-  --consus-warn: #a6551c;
-  --consus-bad: #9c3b30;
-  --consus-line: #e3d9c2;
+  --consus-accent-secondary: #7a4a0d;
+  --consus-good: #305629;
+  --consus-warn: #8a4513;
+  --consus-bad: #8f3328;
+  --consus-line: #d9cfb6;
+  --consus-control-border: #80788f;
+  --consus-grain: #b87a1e;
 
-  --consus-font-body: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --consus-font-display: "Fraunces Variable", "Fraunces", Georgia, ui-serif, serif;
-  --consus-font-ui: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --consus-font-body: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
+  --consus-font-display: "Fraunces Variable", Fraunces, Georgia, serif;
+  --consus-font-ui: var(--consus-font-body);
   --consus-font-mono: ui-monospace, "SFMono-Regular", "IBM Plex Mono", Menlo, Consolas, monospace;
 
-  /* A considered, moderate radius — not Drafting's sharp 0.2, not Case
-   * Board's organic 1.3. Precise, trustworthy, unshowy. */
+  /* A considered, moderate radius: not Drafting's sharp 0.2, not Case Board's organic 1.3. */
   --consus-radius-scale: 0.75;
   --consus-edge-style: straight;
 }
@@ -303,13 +305,15 @@
     --consus-bg: #1a1530;
     --consus-bg-subtle: #221c3d;
     --consus-ink: #f2ede0;
-    --consus-ink-muted: #b8afc9;
-    --consus-accent: #9c90d9;
-    --consus-accent-secondary: #c98a34;
-    --consus-good: #7fb56e;
-    --consus-warn: #e0a15c;
-    --consus-bad: #e2867a;
-    --consus-line: #332b52;
+    --consus-ink-muted: #c4bbd6;
+    --consus-accent: #aba1e6;
+    --consus-accent-secondary: #dca24a;
+    --consus-good: #8fc47e;
+    --consus-warn: #e8ab63;
+    --consus-bad: #ee9a8f;
+    --consus-line: #3e3562;
+    --consus-control-border: #7a70a0;
+    --consus-grain: #e8ae44;
   }
 }
 
@@ -317,16 +321,29 @@
   --consus-bg: #1a1530;
   --consus-bg-subtle: #221c3d;
   --consus-ink: #f2ede0;
-  --consus-ink-muted: #b8afc9;
-  --consus-accent: #9c90d9;
-  --consus-accent-secondary: #c98a34;
-  --consus-good: #7fb56e;
-  --consus-warn: #e0a15c;
-  --consus-bad: #e2867a;
-  --consus-line: #332b52;
+  --consus-ink-muted: #c4bbd6;
+  --consus-accent: #aba1e6;
+  --consus-accent-secondary: #dca24a;
+  --consus-good: #8fc47e;
+  --consus-warn: #e8ab63;
+  --consus-bad: #ee9a8f;
+  --consus-line: #3e3562;
+  --consus-control-border: #7a70a0;
+  --consus-grain: #e8ae44;
 }
+/* @generated:granary-end */
 
 body {
   background: var(--consus-bg);
   color: var(--consus-ink);
 }
+
+/* @generated:motion-start */
+:root {
+  --consus-dur-fast: 120ms;
+  --consus-dur-base: 200ms;
+  --consus-dur-slow: 360ms;
+  --consus-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --consus-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+/* @generated:motion-end */

@@ -53,9 +53,16 @@ Both modes converge at the same "Fire to harness" action — a pending change be
 
 ## 4. Propose
 
-"Fire to harness" sends a `{diff, description}` through the generic `HarnessTransport` (`server/harness/transport.ts`) to whatever local command is configured via `CONSUS_HARNESS_COMMAND`. The harness applies the change and reports back.
+"Fire to harness" sends a `{diff, description}` through the generic `HarnessTransport` (`server/harness/transport.ts`) to whichever transport you configured. The harness applies the change and reports back through `POST /api/proposals/:id/result`, optionally with a PR link that the UI shows next to the applied change.
 
-Without a configured harness, the proposal is recorded but not applied — it's a no-op on the output side, but the proposal record persists in the DB. A future harness can pick it up.
+| Transport | Selected by | How a harness gets the proposal |
+|---|---|---|
+| File (standalone) | `CONSUS_HARNESS_FILE_DIR` | JSON files; read them with `consus handoff list`, report with `consus handoff result` |
+| Webhook | `CONSUS_HARNESS=webhook` + `CONSUS_HARNESS_WEBHOOK_URL` | One POST per proposal; retry by hand with **Retry delivery** |
+| Stdio | `CONSUS_HARNESS_COMMAND` | One JSON object per line over stdin/stdout |
+| None | _(nothing set)_ | The proposal is recorded as `failed`; nothing leaves the machine |
+
+Consus never writes your repo itself, whichever transport you pick.
 
 See [Harness Transport](../agent-integration/harness-transport.md) for how to wire a real command.
 

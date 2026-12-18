@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent } from "react";
 import { SurveyCreateForm, type CreatedSurvey, type SurveyCreateCandidate } from "./surveys/SurveyCreateForm";
 
 /** Structurally compatible with App.tsx's DecisionItem — duck-typed on
@@ -27,10 +27,13 @@ function Row({
   selected,
   onSelect,
   nested = false,
+  tabStop = true,
 }: {
   item: DecisionListItem;
   selected: boolean;
   onSelect: (id: string) => void;
+  /** Roving tabindex: only one row of the list is a Tab stop; arrow keys move between rows. */
+  tabStop?: boolean;
   /** A question listed under its ticket's survey row. */
   nested?: boolean;
 }) {
@@ -48,7 +51,7 @@ function Row({
     <li
       role="option"
       aria-selected={selected}
-      tabIndex={0}
+      tabIndex={tabStop ? 0 : -1}
       className={`decision-list__row ${nested ? "decision-list__row--question" : ""} ${selected ? "decision-list__row--selected" : ""}`}
       onClick={() => onSelect(item.id)}
       onKeyDown={handleKeyDown}
@@ -66,10 +69,12 @@ function SurveyRow({
   survey,
   selected,
   onSelect,
+  tabStop = true,
 }: {
   survey: SurveyListItem;
   selected: boolean;
   onSelect: (id: string) => void;
+  tabStop?: boolean;
 }) {
   function handleKeyDown(e: KeyboardEvent<HTMLLIElement>) {
     if (e.key === "Enter" || e.key === " ") {
@@ -84,7 +89,7 @@ function SurveyRow({
     <li
       role="option"
       aria-selected={selected}
-      tabIndex={0}
+      tabIndex={tabStop ? 0 : -1}
       className={`decision-list__row decision-list__row--survey ${selected ? "decision-list__row--selected" : ""}`}
       onClick={() => onSelect(survey.id)}
       onKeyDown={handleKeyDown}
@@ -155,11 +160,32 @@ export function DecisionListPane({
   const pinnedSurveyIds = new Set(questionSurveys.map((s) => s.id));
   const openUnpinned = open.filter((d) => !(d.survey_id && pinnedSurveyIds.has(d.survey_id)));
 
-  const needsYouCount = incompleteSurveys.length + open.length;
+  // A question ticket's survey row only groups its questions (which are already in `open`), so it
+  // is not counted twice: the heading, the summary strip and the nav badge all agree.
+  const needsYouCount = otherSurveys.length + open.length;
+
+  // The selected row is the one Tab stop; with nothing selected, the first row is.
+  const firstRowId = questionSurveys[0]?.id ?? otherSurveys[0]?.id ?? openUnpinned[0]?.id ?? completeSurveys[0]?.id ?? decided[0]?.id ?? null;
+  const tabStopId = selectedId ?? selectedSurveyId ?? firstRowId;
+  const listRef = useRef<HTMLDivElement>(null);
+
+  function handleListKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const target = e.target as HTMLElement;
+    if (target.getAttribute("role") !== "option" || e.metaKey || e.ctrlKey || e.altKey) return;
+    const step = e.key === "ArrowDown" || e.key === "j" ? 1 : e.key === "ArrowUp" || e.key === "k" ? -1 : 0;
+    if (step === 0) return;
+    const rows = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[role="option"]') ?? []);
+    const next = rows[rows.indexOf(target) + step];
+    if (next) {
+      e.preventDefault();
+      next.focus();
+      next.click();
+    }
+  }
   const availableDecisions: SurveyCreateCandidate[] = items.map((d) => ({ id: d.id, title: d.title }));
 
   return (
-    <div className="decision-list">
+    <div className="decision-list" ref={listRef} onKeyDown={handleListKeyDown}>
       {onSurveyCreated ? (
         <div className="decision-list__survey-create">
           <SurveyCreateForm availableDecisions={availableDecisions} onCreated={onSurveyCreated} />
@@ -177,13 +203,13 @@ export function DecisionListPane({
           {questionSurveys.map((s) => (
             <li key={s.id} role="presentation" className="decision-list__ticket-group">
               <ul role="group" aria-label={s.title} data-testid={`question-group-${s.id}`}>
-                <SurveyRow survey={s} selected={s.id === selectedSurveyId} onSelect={onSelectSurvey ?? (() => {})} />
+                <SurveyRow survey={s} selected={s.id === selectedSurveyId} onSelect={onSelectSurvey ?? (() => {})} tabStop={s.id === tabStopId} />
                 {open
                   .filter((d) => d.survey_id === s.id)
                   // The ticket's question order, not last activity.
                   .sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? ""))
                   .map((d) => (
-                    <Row key={d.id} item={d} selected={d.id === selectedId} onSelect={onSelect} nested />
+                    <Row key={d.id} item={d} selected={d.id === selectedId} onSelect={onSelect} nested tabStop={d.id === tabStopId} />
                   ))}
               </ul>
             </li>
@@ -194,10 +220,11 @@ export function DecisionListPane({
               survey={s}
               selected={s.id === selectedSurveyId}
               onSelect={onSelectSurvey ?? (() => {})}
+              tabStop={s.id === tabStopId}
             />
           ))}
           {openUnpinned.map((d) => (
-            <Row key={d.id} item={d} selected={d.id === selectedId} onSelect={onSelect} />
+            <Row key={d.id} item={d} selected={d.id === selectedId} onSelect={onSelect} tabStop={d.id === tabStopId} />
           ))}
         </ul>
       )}
@@ -212,13 +239,19 @@ export function DecisionListPane({
                 survey={s}
                 selected={s.id === selectedSurveyId}
                 onSelect={onSelectSurvey ?? (() => {})}
+                tabStop={s.id === tabStopId}
               />
             ))}
             {decided.map((d) => (
-              <Row key={d.id} item={d} selected={d.id === selectedId} onSelect={onSelect} />
+              <Row key={d.id} item={d} selected={d.id === selectedId} onSelect={onSelect} tabStop={d.id === tabStopId} />
             ))}
           </ul>
         </>
+      ) : null}
+      {items.length > 1 || surveys.length > 0 ? (
+        <p className="decisions-keys">
+          <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>j</kbd> <kbd>k</kbd> to move, <kbd>Enter</kbd> to open
+        </p>
       ) : null}
     </div>
   );
