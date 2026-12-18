@@ -67,11 +67,11 @@ export function EventsList({ events, viewMode, onStatusChange, onPropose }: Even
       <tbody>
         {events.map((event) => (
           <tr key={event.id} data-testid={`event-row-${event.id}`}>
-            <td>{event.project}</td>
-            <td>{event.trigger_kind}</td>
-            <td>{event.source_path}</td>
-            <td>{event.detected_at}</td>
-            <td>
+            <td data-label="Project">{event.project}</td>
+            <td data-label="Trigger">{event.trigger_kind}</td>
+            <td data-label="Source" className="events-list__path">{event.source_path}</td>
+            <td data-label="Detected">{event.detected_at}</td>
+            <td data-label="Status">
               <select
                 aria-label={`Status for ${event.source_path}`}
                 value={event.status}

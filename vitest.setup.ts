@@ -32,6 +32,10 @@ process.env.PANTHEON_API_URL = "";
 // wired up explicitly here.
 afterEach(() => {
   cleanup();
+  // The app keeps its tab in the URL, and jsdom's location outlives a test: start the next one at "/".
+  if (typeof window !== "undefined" && window.location.pathname !== "/") {
+    window.history.replaceState(null, "", "/");
+  }
 });
 
 // jsdom has no ResizeObserver. @xyflow/react (s2, consus-phase18) guards

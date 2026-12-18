@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { marked } from "marked";
 import { AnswerControl } from "./features/decisions/answer-shapes/AnswerControl";
 import { CommentsPanel } from "./features/comments/CommentsPanel";
@@ -34,19 +34,21 @@ import { ArtifactLinksPanel } from "./features/artifact-links/ArtifactLinksPanel
 import { SendOutPanel } from "./features/send-out/SendOutPanel";
 import { NoContextWarning } from "./features/decisions/NoContextWarning";
 import { useSkinPreference } from "./theme/useSkinPreference";
-import { ThemeSkinPicker } from "./theme/ThemeSkinPicker";
 import { SkinBackdrop } from "./theme/skins/SkinBackdrop";
 import { HarnessWindowDots } from "./theme/skins/HarnessWindowDots";
 import { MastheadMark } from "./theme/BrandMark";
+import { TABS, useTabRoute, pathForTab, type Tab } from "./shell/routes";
+import { Icon } from "./shell/icons";
+import { DisplayMenu } from "./shell/DisplayMenu";
 import { CommandPalette } from "./features/command-palette/CommandPalette";
 import { HarnessConnectBanner } from "./features/harness-connect/HarnessConnectBanner";
 import { ClientScopeProvider, useClientScope } from "./features/clients/ClientScope";
-import { ClientSwitcher } from "./features/clients/ClientSwitcher";
 import { ProjectClientField } from "./features/clients/ProjectClientField";
 import { InboxSection, type InboxEntry } from "./features/clients/InboxSection";
 import "./theme/tokens.css";
 import "./app.css";
 import "./features/decisions/decisions-two-pane.css";
+import "./shell/shell.css";
 
 /* ---------------------------------------------------------------- */
 /* Types + shared helpers                                           */
@@ -157,6 +159,19 @@ async function postVerdict(itemId: string, verdict: Verdict): Promise<void> {
 /* home, restyled entirely in Consus's own warm theme.              */
 /* ---------------------------------------------------------------- */
 
+/** A decision's secondary material, folded away so the question and the answer stay in view. */
+function Fold({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <details className="dv__fold">
+      <summary>
+        <h3 className="dv__section-title">{title}</h3>
+        {hint ? <span className="dv__fold-count">{hint}</span> : null}
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () => void }) {
   const payload = item.decision_payload;
   const contextHtml = useMemo(
@@ -217,7 +232,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
 
       <NoContextWarning count={item.supporting_material_count} requestedAt={item.needs_context_requested_at} />
 
-      {payload ? (
+      {payload && payload.version === "dostal:free-text/v1" ? null : payload ? (
         <div className="dv__context" dangerouslySetInnerHTML={{ __html: contextHtml }} />
       ) : item.source_body ? (
         <p className="dv__context">{item.source_body}</p>
@@ -301,27 +316,22 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
         {err ? <p className="dv__err">{err}</p> : null}
       </section>
 
-      <section>
-        <h3 className="dv__section-title">Discussion</h3>
+      <Fold title="Discussion" hint="notes and agent replies">
         <CommentsPanel itemId={item.id} />
-      </section>
+        <AgentThreadsSection itemType="decision" itemId={item.id} />
+      </Fold>
 
-      <AgentThreadsSection itemType="decision" itemId={item.id} />
-
-      <section>
-        <h3 className="dv__section-title">Attachments</h3>
+      <Fold title="Attachments" hint="files and wireframes">
         <AttachmentsPanel itemId={item.id} />
-      </section>
+      </Fold>
 
-      <section>
-        <h3 className="dv__section-title">Artifact links</h3>
+      <Fold title="Artifact links" hint="sources and references">
         <ArtifactLinksPanel itemId={item.id} />
-      </section>
+      </Fold>
 
-      <section>
-        <h3 className="dv__section-title">History</h3>
+      <Fold title="History" hint={`${auditEntries.length} ${auditEntries.length === 1 ? "change" : "changes"}`}>
         <AuditPanel entries={auditEntries} />
-      </section>
+      </Fold>
     </article>
   );
 }
@@ -411,6 +421,20 @@ function DecisionsSection({
       <div className="consus__section-lead">
         <h1>Decisions</h1>
         <p>The go / no-go queue — a question, a recommendation, and a real verdict for each.</p>
+        <ul className="summary-strip" aria-label="Queue summary">
+          <li>
+            <b>{open.length}</b>
+            waiting on you
+          </li>
+          <li>
+            <b>{decided.length}</b>
+            decided
+          </li>
+          <li>
+            <b>{new Set(decisions.map((d) => d.source_repo).filter(Boolean)).size}</b>
+            projects
+          </li>
+        </ul>
       </div>
 
       <div className="decisions-two-pane">
@@ -535,7 +559,28 @@ function ProjectBranchDecisions({ repo, branch }: { repo: string; branch: string
 /* Section: Projects (cross-project + per-project KB views)         */
 /* ---------------------------------------------------------------- */
 
-function ProjectsSection({ initialProject = null }: { initialProject?: string | null }) {
+function ProjectsSection({
+  initialProject = null,
+  decisions = null,
+}: {
+  initialProject?: string | null;
+  decisions?: DecisionItem[] | null;
+}) {
+  const [docCounts, setDocCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    fetch("/api/docs")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((grouped: Record<string, Record<string, unknown[]>>) => {
+        const counts: Record<string, number> = {};
+        for (const [name, phases] of Object.entries(grouped ?? {})) {
+          counts[name] = Object.values(phases ?? {}).reduce((n, docs) => n + (Array.isArray(docs) ? docs.length : 0), 0);
+        }
+        setDocCounts(counts);
+      })
+      .catch(() => {
+        /* the cards just omit the doc count */
+      });
+  }, []);
   const [entries, setEntries] = useState<KbEntrySummary[] | null>(null);
   const [allProjects, setProjects] = useState<string[] | null>(null);
   // PANT-960: the header client switcher scopes which projects are listed.
@@ -695,6 +740,19 @@ function ProjectsSection({ initialProject = null }: { initialProject?: string | 
             ))}
           </div>
           {project === null ? (
+            <ProjectCards
+              projects={projects}
+              clients={projectClients}
+              decisions={decisions ?? []}
+              entries={entries}
+              docCounts={docCounts}
+              onOpen={(p) => {
+                setProject(p);
+                setBranch(null);
+              }}
+            />
+          ) : null}
+          {project === null ? (
             entries.length === 0 ? (
               <div className="empty">
                 <strong>No KB entries yet</strong>
@@ -738,6 +796,53 @@ function ProjectsSection({ initialProject = null }: { initialProject?: string | 
         </>
       )}
     </div>
+  );
+}
+
+/** The overview of every in-scope project: who it is for, and what is waiting in it. */
+function ProjectCards({
+  projects,
+  clients,
+  decisions,
+  entries,
+  docCounts,
+  onOpen,
+}: {
+  projects: string[];
+  clients: Record<string, string | null>;
+  decisions: DecisionItem[];
+  entries: KbEntrySummary[];
+  docCounts: Record<string, number>;
+  onOpen: (project: string) => void;
+}) {
+  return (
+    <ul className="project-cards" aria-label="Projects">
+      {projects.map((p) => {
+        const open = decisions.filter((d) => d.source_repo === p && !d.decided_at).length;
+        const kb = entries.filter((e) => e.source_repo === p).length;
+        return (
+          <li key={p}>
+            <button type="button" className="project-card" onClick={() => onOpen(p)}>
+              <span className="project-card__name">{p}</span>
+              <span className="project-card__client">{clients[p] ?? "No client"}</span>
+              <span className="project-card__stats">
+                <span>
+                  <b>{open}</b> open {open === 1 ? "decision" : "decisions"}
+                </span>
+                {docCounts[p] !== undefined ? (
+                  <span>
+                    <b>{docCounts[p]}</b> docs
+                  </span>
+                ) : null}
+                <span>
+                  <b>{kb}</b> KB
+                </span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -1143,11 +1248,59 @@ function ProjectDocs({
 /* Section: KB backlog (search across all entries)                  */
 /* ---------------------------------------------------------------- */
 
+interface KbVersion {
+  id: number;
+  content: string;
+  author: string;
+  created_at: string;
+  state: string;
+}
+
+/** One KB entry: its current published text, rendered, and the version trail beneath it. */
+function KbEntryDetail({ entry }: { entry: BacklogEntry }) {
+  const [versions, setVersions] = useState<KbVersion[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setVersions(null);
+    setFailed(false);
+    fetch(`/api/kb-entries/${encodeURIComponent(entry.id)}/versions`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(setVersions)
+      .catch(() => setFailed(true));
+  }, [entry.id]);
+
+  const current = versions && versions.length > 0 ? versions[versions.length - 1] : null;
+  const html = useMemo(() => (current ? (marked.parse(current.content, { async: false }) as string) : ""), [current]);
+
+  return (
+    <section className="kb-detail" aria-labelledby="kb-detail-title" aria-live="polite">
+      <h2 id="kb-detail-title">{entry.title}</h2>
+      <p className="kb-detail__meta">
+        {[entry.collection, entry.source_repo, entry.created_at?.slice(0, 10)].filter(Boolean).join(" · ")}
+      </p>
+      {failed ? <p className="state state--err">Could not load this entry's versions.</p> : null}
+      {!failed && versions === null ? <p className="state">Loading…</p> : null}
+      {current ? <div className="kb-detail__body doc-renderer" dangerouslySetInnerHTML={{ __html: html }} /> : null}
+      {versions && versions.length > 1 ? (
+        <ol className="kb-detail__versions" aria-label="Version history">
+          {[...versions].reverse().map((v, i) => (
+            <li key={v.id}>
+              {i === 0 ? "Current" : `v${versions.length - i}`} · {v.author} · {v.created_at.slice(0, 10)}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </section>
+  );
+}
+
 function KbSection() {
   const [entries, setEntries] = useState<BacklogEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [collection, setCollection] = useState<KbCollection | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const load = useCallback((nextQuery: string, nextCollection: KbCollection | null) => {
     const params = new URLSearchParams();
@@ -1164,6 +1317,8 @@ function KbSection() {
     load(query, collection);
   }, [load, query, collection]);
 
+  const selected = entries?.find((e) => e.id === selectedId) ?? null;
+
   return (
     <div>
       <div className="consus__section-lead">
@@ -1171,19 +1326,34 @@ function KbSection() {
         <p>Browse and search every KB entry — the durable, versioned record of what's been decided.</p>
       </div>
       {error ? <p className="state state--err">Could not load the KB: {error}</p> : null}
-      <BacklogBrowser
-        entries={entries ?? []}
-        onSearch={setQuery}
-        onSelect={() => {}}
-        activeCollection={collection}
-        onSelectCollection={setCollection}
-      />
-      {entries && entries.length === 0 ? (
-        <div className="empty">
-          <strong>The backlog is empty</strong>
-          Once decisions are promoted to the KB store, they're searchable here with full version history.
+      <div className="kb-layout">
+        <div>
+          <BacklogBrowser
+            entries={entries ?? []}
+            onSearch={setQuery}
+            onSelect={setSelectedId}
+            activeCollection={collection}
+            onSelectCollection={setCollection}
+            selectedId={selectedId}
+          />
+          {entries && entries.length === 0 ? (
+            <div className="empty">
+              <strong>{query || collection ? "Nothing matches" : "The backlog is empty"}</strong>
+              {query || collection
+                ? "Try a different word, or clear the collection filter."
+                : "Once decisions are promoted to the KB store, they're searchable here with full version history."}
+            </div>
+          ) : null}
         </div>
-      ) : null}
+        {selected ? (
+          <KbEntryDetail key={selected.id} entry={selected} />
+        ) : (
+          <div className="empty">
+            <strong>Pick an entry to read it</strong>
+            Each entry keeps every published version, newest first.
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -1876,17 +2046,6 @@ function OnboardingScreen({
 /* App shell                                                        */
 /* ---------------------------------------------------------------- */
 
-type Tab = "inbox" | "decisions" | "projects" | "kb" | "docs" | "events";
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: "inbox", label: "Inbox" },
-  { id: "decisions", label: "Decisions" },
-  { id: "projects", label: "Projects" },
-  { id: "kb", label: "KB" },
-  { id: "docs", label: "Docs" },
-  { id: "events", label: "Events" },
-];
-
 /** PANT-960: the client scope (header switcher) wraps the whole app so every
  *  section reads the same selected client. */
 export function App() {
@@ -1908,7 +2067,7 @@ function selectDecisionInUrl(id: string): void {
 }
 
 function AppContent() {
-  const [tab, setTab] = useState<Tab>("decisions");
+  const [tab, setTab] = useTabRoute();
   // PANT-960: the project an inbox entry jumped to, opened by ProjectsSection.
   const [projectFocus, setProjectFocus] = useState<string | null>(null);
   const { inScope, setClient } = useClientScope();
@@ -1984,16 +2143,9 @@ function AppContent() {
     onboardingCheck.kbEmpty &&
     decisions.length === 0;
 
-  if (!error && (onboardingCheck === null || decisions === null)) {
-    return (
-      <div className="consus">
-        <SkinBackdrop skin={skin} />
-        <p className="state">Loading…</p>
-      </div>
-    );
-  }
+  const booting = !error && (onboardingCheck === null || decisions === null);
 
-  if (isFirstRun) {
+  if (!booting && isFirstRun) {
     return (
       <div className="consus">
         <SkinBackdrop skin={skin} />
@@ -2011,48 +2163,92 @@ function AppContent() {
   return (
     <div className="consus">
       <SkinBackdrop skin={skin} />
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <header className="consus__masthead">
-        <div className="consus__brand">
+        <a
+          className="consus__brand"
+          href={pathForTab("decisions")}
+          aria-label="Consus, go to Decisions"
+          onClick={(e) => {
+            e.preventDefault();
+            selectTab("decisions");
+          }}
+        >
           {skin === "harness" ? <HarnessWindowDots /> : null}
           <span className="consus__brand-mark">
-            <MastheadMark />
+            <MastheadMark size={30} />
           </span>
-          Consus
-          <span className="consus__brand-sub">decision &amp; knowledge surface</span>
-        </div>
-        <nav className="consus__nav">
+          <span className="consus__brand-name">Consus</span>
+          <span className="consus__brand-sub">decisions &amp; knowledge</span>
+        </a>
+        <nav className="consus__nav" aria-label="Sections">
           {TABS.map((t) => (
             <button
               key={t.id}
+              type="button"
               className={`consus__nav-btn ${tab === t.id ? "consus__nav-btn--active" : ""}`}
+              aria-current={tab === t.id ? "page" : undefined}
               onClick={() => selectTab(t.id)}
             >
-              {t.label}
-              {t.id === "decisions" && openCount > 0 ? <span className="consus__nav-count">{openCount}</span> : null}
+              <Icon name={t.id} />
+              <span className="consus__nav-label">{t.label}</span>
+              {t.id === "decisions" && openCount > 0 ? (
+                <span className="consus__nav-count" aria-label={`${openCount} open`}>
+                  {openCount}
+                </span>
+              ) : null}
             </button>
           ))}
         </nav>
-        <ClientSwitcher />
-        <ThemeSkinPicker />
-        {/* s4 (consus-phase18): universal across all 3 skins, not decoration
-            exclusive to Harness — mounted once, here, so ⌘K/Ctrl+K works
-            regardless of which tab or skin is active. */}
-        <CommandPalette />
+        <div className="consus__tools">
+          {/* s4 (consus-phase18): universal across all skins, mounted once here so ⌘K/Ctrl+K works
+              regardless of which tab or skin is active. */}
+          <CommandPalette />
+          <DisplayMenu />
+        </div>
       </header>
 
-      {/* s1 (consus-phase19): visible on every tab regardless of which is
-          active, same as the masthead itself — see design-discussion.md. */}
+      {/* s1 (consus-phase19): visible on every tab regardless of which is active. */}
       <HarnessConnectBanner />
 
-      <main className="consus__main">
-        {error ? <p className="state state--err">Could not load decisions: {error}</p> : null}
-        {tab === "decisions" ? <DecisionsSection decisions={decisions} reload={reload} /> : null}
-        {tab === "inbox" ? <InboxSection onOpen={openInboxEntry} /> : null}
-        {tab === "projects" ? <ProjectsSection key={projectFocus ?? ""} initialProject={projectFocus} /> : null}
-        {tab === "kb" ? <KbSection /> : null}
-        {tab === "docs" ? <DocsSection /> : null}
-        {tab === "events" ? <EventsSection /> : null}
+      <main id="main" tabIndex={-1} className="consus__main">
+        {error ? (
+          <div className="empty empty--error" role="alert">
+            <strong>Could not load decisions</strong>
+            {error}. Check that the Consus server is running, then{" "}
+            <button type="button" onClick={() => window.location.reload()}>
+              try again
+            </button>
+            .
+          </div>
+        ) : null}
+        {booting ? <ShellSkeleton /> : null}
+        {!booting && tab === "decisions" ? <DecisionsSection decisions={decisions} reload={reload} /> : null}
+        {!booting && tab === "inbox" ? <InboxSection onOpen={openInboxEntry} /> : null}
+        {!booting && tab === "projects" ? (
+          <ProjectsSection key={projectFocus ?? ""} initialProject={projectFocus} decisions={decisions} />
+        ) : null}
+        {!booting && tab === "kb" ? <KbSection /> : null}
+        {!booting && tab === "docs" ? <DocsSection /> : null}
+        {!booting && tab === "events" ? <EventsSection /> : null}
       </main>
+    </div>
+  );
+}
+
+/** Painted instead of a bare "Loading…" so the masthead and nav are there from the first frame. */
+function ShellSkeleton() {
+  return (
+    <div className="skeleton" role="status" aria-live="polite" aria-busy="true">
+      <span className="visually-hidden">Loading Consus…</span>
+      <div className="skeleton__bar skeleton__bar--title" />
+      <div className="skeleton__bar skeleton__bar--line" />
+      <div className="skeleton__grid">
+        <div className="skeleton__card" />
+        <div className="skeleton__card skeleton__card--wide" />
+      </div>
     </div>
   );
 }

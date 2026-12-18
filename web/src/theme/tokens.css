@@ -57,11 +57,11 @@
   --consus-bg: #eef2f6;
   --consus-bg-subtle: #e4eaf1;
   --consus-ink: #172333;
-  --consus-ink-muted: #4d6178;
-  --consus-accent: #1f56c9;
-  --consus-good: #1f7a43;
-  --consus-warn: #8f5f00;
-  --consus-bad: #c23b2e;
+  --consus-ink-muted: #4a5d73;
+  --consus-accent: #1e54c5;
+  --consus-good: #1b693a;
+  --consus-warn: #7b5200;
+  --consus-bad: #a73328;
   --consus-line: #c3d1e0;
 
   --consus-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Georgia", ui-serif, serif;
@@ -83,7 +83,7 @@
     --consus-accent: #6fa4ff;
     --consus-good: #4fbf7a;
     --consus-warn: #e0a83f;
-    --consus-bad: #e2685c;
+    --consus-bad: #e67d73;
     --consus-line: #263346;
   }
 }
@@ -96,7 +96,7 @@
   --consus-accent: #6fa4ff;
   --consus-good: #4fbf7a;
   --consus-warn: #e0a83f;
-  --consus-bad: #e2685c;
+  --consus-bad: #e67d73;
   --consus-line: #263346;
 }
 
@@ -109,11 +109,11 @@
   --consus-bg: #eef2f6;
   --consus-bg-subtle: #e4eaf1;
   --consus-ink: #172333;
-  --consus-ink-muted: #4d6178;
-  --consus-accent: #1f56c9;
-  --consus-good: #1f7a43;
-  --consus-warn: #8f5f00;
-  --consus-bad: #c23b2e;
+  --consus-ink-muted: #4a5d73;
+  --consus-accent: #1e54c5;
+  --consus-good: #1b693a;
+  --consus-warn: #7b5200;
+  --consus-bad: #a73328;
   --consus-line: #c3d1e0;
 
   --consus-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Georgia", ui-serif, serif;
@@ -133,7 +133,7 @@
     --consus-accent: #6fa4ff;
     --consus-good: #4fbf7a;
     --consus-warn: #e0a83f;
-    --consus-bad: #e2685c;
+    --consus-bad: #e67d73;
     --consus-line: #263346;
   }
 }
@@ -146,7 +146,7 @@
   --consus-accent: #6fa4ff;
   --consus-good: #4fbf7a;
   --consus-warn: #e0a83f;
-  --consus-bad: #e2685c;
+  --consus-bad: #e67d73;
   --consus-line: #263346;
 }
 
@@ -160,11 +160,11 @@
   --consus-bg: #f3ead8;
   --consus-bg-subtle: #ece0c8;
   --consus-ink: #2b2013;
-  --consus-ink-muted: #6b5a3e;
-  --consus-accent: #b23b2e;
-  --consus-good: #2f6b2a;
-  --consus-warn: #7c5b0a;
-  --consus-bad: #a5433b;
+  --consus-ink-muted: #65553a;
+  --consus-accent: #993328;
+  --consus-good: #2b6227;
+  --consus-warn: #705209;
+  --consus-bad: #913b34;
   --consus-line: #d9c7a1;
 
   --consus-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, "Georgia", ui-serif, serif;
@@ -182,7 +182,7 @@
     --consus-bg-subtle: #241b10;
     --consus-ink: #f1e6d2;
     --consus-ink-muted: #cdb996;
-    --consus-accent: #e0725a;
+    --consus-accent: #e1755d;
     --consus-good: #79b072;
     --consus-warn: #d8a24a;
     --consus-bad: #e2897d;
@@ -195,7 +195,7 @@
   --consus-bg-subtle: #241b10;
   --consus-ink: #f1e6d2;
   --consus-ink-muted: #cdb996;
-  --consus-accent: #e0725a;
+  --consus-accent: #e1755d;
   --consus-good: #79b072;
   --consus-warn: #d8a24a;
   --consus-bad: #e2897d;
@@ -213,10 +213,10 @@
   --consus-bg-subtle: #e7ebe9;
   --consus-ink: #12201b;
   --consus-ink-muted: #46564f;
-  --consus-accent: #0a6b48;
+  --consus-accent: #0a6947;
   --consus-good: #146b30;
-  --consus-warn: #7c5f00;
-  --consus-bad: #b23b2e;
+  --consus-warn: #725700;
+  --consus-bad: #a4362a;
   --consus-line: #cdd6d2;
 
   --consus-font-body: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
