@@ -362,8 +362,20 @@
 
   <!-- 4. Logo Concepts (inline-SVG fallback path) -->
   <section class="logos">
-    <h2>Logo Concepts</h2>
-    <p class="fallback-notice">Inline SVG fallback — install the <code>openai-image</code> MCP and re-run <code>/brand-system</code> for image-backed exploration via <code>/logo-exploration</code>.</p>
+    <h2>Logo</h2>
+    <p style="font-size:14px; color:#555; max-width:760px; margin:-8px 0 24px;">
+      <strong>Shipped.</strong> The approved monogram direction, drawn as real SVG: an open &ldquo;C&rdquo; (the granary door standing ajar)
+      around a gold grain with a forked crease. Light and dark variants use the same geometry; the favicon is the mark knocked out of an indigo tile.
+      Files live in <code>logo/</code> next to this guide (<code>mark.svg</code>, <code>mark-dark.svg</code>, <code>logo.svg</code>, <code>logo-dark.svg</code>, <code>favicon.svg</code>, <code>icon-512.png</code>).
+      Minimum size 16px for the mark, 96px wide for the lockup; keep clear space equal to the stroke width of the C.
+    </p>
+    <div class="logo-bg-grid" style="margin-bottom:36px;">
+      <div class="logo-bg-card"><div class="logo-bg-display" style="background:#FAF7F0;"><img src="logo/logo.svg" alt="Consus logo, light" width="220"></div><div class="logo-bg-caption"><span>Lockup &middot; light</span></div></div>
+      <div class="logo-bg-card"><div class="logo-bg-display" style="background:#1A1530;"><img src="logo/logo-dark.svg" alt="Consus logo, dark" width="220"></div><div class="logo-bg-caption"><span>Lockup &middot; dark</span></div></div>
+      <div class="logo-bg-card"><div class="logo-bg-display" style="background:#FAF7F0;"><img src="logo/mark.svg" alt="Consus mark" width="96"><img src="logo/favicon.svg" alt="Consus favicon tile" width="48" style="margin-left:24px"><img src="logo/mark.svg" alt="" width="16" style="margin-left:24px"></div><div class="logo-bg-caption"><span>Mark &middot; favicon &middot; 16px</span></div></div>
+    </div>
+    <h2 style="font-size:18px;">Earlier concepts</h2>
+    <p class="fallback-notice">The five inline-SVG concepts below were the starting directions (concept 3, the monogram, was approved). Kept for the record; the shipped files above supersede them.</p>
     <p style="font-size:14px; color:#555; max-width:760px; margin:-8px 0 28px;">
       Every concept below shares one glyph: a vertical kernel of grain with a natural crease down its
       spine and a small punched "eye" near its base — the seed a granary stores, and the aperture
@@ -435,7 +447,7 @@
           </svg>
         </div>
         <div class="logo-meta">
-          <span class="selected-tag">Selected &middot; app icon</span>
+          <span class="selected-tag">Earlier pick &middot; superseded</span>
           <h4>4 &middot; Abstract Mark</h4>
           <p class="concept-description">The kernel alone — its crease and punched "eye" are the whole story. Holds up at 16px, which makes it the candidate for the dock icon, tray icon, and favicon.</p>
         </div>
