@@ -32,7 +32,7 @@ function operatorMsg(id: number, body: string, status: "pending" | "delivered" |
     id,
     threadId: "t1",
     role: "operator" as const,
-    author: "Mathew",
+    author: "operator",
     body,
     proposalId: null,
     proposalUrl: null,
@@ -159,7 +159,7 @@ describe("ThreadsPanel", () => {
 
     expect(await screen.findByText("Explain usage")).toBeTruthy();
     const post = calls.find((c) => c.method === "POST" && c.url === "/api/threads")!;
-    expect(post.body).toEqual({ itemType: "doc", itemId: "doc-1", body: "Explain usage", author: "Mathew", anchor: { section: "Usage", line: 10 } });
+    expect(post.body).toEqual({ itemType: "doc", itemId: "doc-1", body: "Explain usage", author: "operator", anchor: { section: "Usage", line: 10 } });
   });
 
   it("shows a delivery failure and retries by hand", async () => {

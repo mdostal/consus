@@ -211,7 +211,7 @@ describe("FeatureDetailView — approve/deny/request-change (s4)", () => {
       targetType: "doc",
       diff: expect.any(String),
       description: expect.any(String),
-      requestedBy: "Mathew",
+      requestedBy: "operator",
     });
   });
 
@@ -262,7 +262,7 @@ describe("FeatureDetailView — approve/deny/request-change (s4)", () => {
     expect(body.itemId).toBe("doc:consus:.pHive/epics/sample-epic/docs/prd.md");
     expect(body.targetType).toBe("doc");
     expect(body.description).toContain("This doc is stale and describes a design we abandoned");
-    expect(body.requestedBy).toBe("Mathew");
+    expect(body.requestedBy).toBe("operator");
   });
 
   it("Deny's Cancel closes the composer without firing anything", async () => {
@@ -314,7 +314,7 @@ describe("FeatureDetailView — approve/deny/request-change (s4)", () => {
     expect(body.targetType).toBe("doc");
     expect(body.diff).toContain("+ Extra line");
     expect(body.description).toBe("add a clarifying line");
-    expect(body.requestedBy).toBe("Mathew");
+    expect(body.requestedBy).toBe("operator");
   });
 
   it("shows the proposal's pending/applied/failed status when the same doc is viewed again, via its audit history", async () => {
@@ -332,7 +332,7 @@ describe("FeatureDetailView — approve/deny/request-change (s4)", () => {
                 target_type: "doc",
                 description: "Approved",
                 status: "pending",
-                requested_by: "Mathew",
+                requested_by: "operator",
                 timestamp: "2026-08-01T00:00:00Z",
                 applied_diff: null,
                 failure_reason: null,
@@ -367,7 +367,7 @@ describe("FeatureDetailView — approve/deny/request-change (s4)", () => {
                 target_type: "doc",
                 description: "Approved",
                 status: "applied",
-                requested_by: "Mathew",
+                requested_by: "operator",
                 timestamp: "2026-08-01T00:00:00Z",
                 applied_diff: "+ line",
                 failure_reason: null,
@@ -405,7 +405,7 @@ describe("FeatureDetailView — approve/deny/request-change (s4)", () => {
                 target_type: "doc",
                 description: "Denied: stale",
                 status: "failed",
-                requested_by: "Mathew",
+                requested_by: "operator",
                 timestamp: "2026-08-01T00:00:00Z",
                 applied_diff: null,
                 failure_reason: "TIMEOUT",

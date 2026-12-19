@@ -1018,7 +1018,7 @@ describe("App — Events tab (p14-5)", () => {
 
     await waitFor(() => {
       const proposeCall = calls.find((c) => c.method === "POST" && c.url === "/api/events/evt-1/propose");
-      expect(proposeCall?.body).toEqual({ description: "please review this doc change", requestedBy: "Mathew" });
+      expect(proposeCall?.body).toEqual({ description: "please review this doc change", requestedBy: "operator" });
     });
 
     await waitFor(() => {
@@ -1573,7 +1573,7 @@ describe("App — diagram editor global pending count (s2, consus-phase18)", () 
       ([u, i]) => u === "/api/proposals" && (i as RequestInit | undefined)?.method === "POST",
     )!;
     const body = JSON.parse((postInit as RequestInit).body as string);
-    expect(body).toMatchObject({ itemId: "diagram:consus", targetType: "diagram", requestedBy: "Mathew" });
+    expect(body).toMatchObject({ itemId: "diagram:consus", targetType: "diagram", requestedBy: "operator" });
     expect(body.diff).toContain("+ node New node 1");
     expect(body.description).toMatch(/1 change/);
   });

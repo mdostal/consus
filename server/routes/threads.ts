@@ -3,6 +3,7 @@ import type { ServerResponse } from "node:http";
 import type Database from "better-sqlite3";
 import { ThreadBus } from "../threads/bus.js";
 import type { ThreadNotifier } from "../threads/notifier.js";
+import { DEFAULT_ACTOR } from "../lib/actor.js";
 import {
   addMessage,
   anchorError,
@@ -25,8 +26,8 @@ export interface ThreadRoutesOptions {
   bus?: ThreadBus;
 }
 
-// Matches every other write path: no auth layer, one local operator.
-const DEFAULT_OPERATOR = "Mathew";
+// Matches every other write path: one local operator.
+const DEFAULT_OPERATOR = DEFAULT_ACTOR;
 
 interface CreateThreadBody {
   itemType?: string;

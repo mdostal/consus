@@ -160,12 +160,12 @@ describe("send-out routes", () => {
       const set = await app.inject({
         method: "PUT",
         url,
-        payload: { url: "https://claude.ai/artifact/abc", actor: "Mathew" },
+        payload: { url: "https://claude.ai/artifact/abc", actor: "operator" },
       });
       expect(set.statusCode).toBe(200);
       expect((await app.inject({ method: "GET", url })).json().url).toBe("https://claude.ai/artifact/abc");
 
-      await app.inject({ method: "PUT", url, payload: { url: null, actor: "Mathew" } });
+      await app.inject({ method: "PUT", url, payload: { url: null, actor: "operator" } });
       expect((await app.inject({ method: "GET", url })).json().url).toBeNull();
 
       const audit = db.prepare("SELECT old_value, new_value FROM audit_log WHERE field = 'claude_artifact_url' ORDER BY id").all();
@@ -195,7 +195,7 @@ describe("send-out routes", () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/items/doc%3Arepo%3Adocs%2Farch.md/import",
-        payload: { content: edited.replace(/\n/g, "\r\n"), filename: "arch.md", description: "add cache", requestedBy: "Mathew" },
+        payload: { content: edited.replace(/\n/g, "\r\n"), filename: "arch.md", description: "add cache", requestedBy: "operator" },
       });
       expect(res.statusCode).toBe(201);
       const proposal = res.json();
@@ -203,7 +203,7 @@ describe("send-out routes", () => {
         item_id: "doc:repo:docs/arch.md",
         target_type: "doc",
         status: "pending",
-        requested_by: "Mathew",
+        requested_by: "operator",
         description: "Imported from outside Consus (arch.md): add cache",
       });
       const changed = proposal.diff.split("\n").filter((l: string) => !l.startsWith("  "));
@@ -221,7 +221,7 @@ describe("send-out routes", () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/items/diagram%3Arepo/import",
-        payload: { content: edited, filename: "repo-cascade.mmd", requestedBy: "Mathew", kind: "cascade" },
+        payload: { content: edited, filename: "repo-cascade.mmd", requestedBy: "operator", kind: "cascade" },
       });
       expect(res.statusCode).toBe(201);
       const changed = res
@@ -238,7 +238,7 @@ describe("send-out routes", () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/items/diagram%3Arepo/import",
-        payload: { content: md, requestedBy: "Mathew", kind: "architecture" },
+        payload: { content: md, requestedBy: "operator", kind: "architecture" },
       });
       expect(res.statusCode).toBe(201);
       expect(res.json().diff).toContain('+   root --> extra["extra"]');
@@ -250,7 +250,7 @@ describe("send-out routes", () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/items/doc%3Arepo%3Adocs%2Farch.md/import",
-        payload: { content: DOC, requestedBy: "Mathew" },
+        payload: { content: DOC, requestedBy: "operator" },
       });
       expect(res.statusCode).toBe(422);
       expect(dispatched).toHaveLength(0);

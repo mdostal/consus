@@ -103,7 +103,7 @@ describe("thread routes — webhook out, agent reply in, live stream", () => {
     expect(created.json).toMatchObject({ state: "awaiting_agent", anchor: { section: "Getting started", line: 4, lineEnd: 9 } });
     expect(created.json.messages[0]).toMatchObject({
       role: "operator",
-      author: "Mathew",
+      author: "operator",
       body: "Can you tighten this section?",
       delivery: { status: "delivered", target: "webhook", error: null },
     });

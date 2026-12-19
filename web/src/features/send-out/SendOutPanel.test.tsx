@@ -108,7 +108,7 @@ describe("SendOutPanel", () => {
     expect(link).toHaveAttribute("href", "https://claude.ai/artifact/abc");
     expect(calls.find((c) => c.method === "PUT")).toMatchObject({
       url: "/api/items/doc%3Ar%3Adocs%2Fx.md/claude-artifact",
-      body: { url: "https://claude.ai/artifact/abc", actor: "Mathew" },
+      body: { url: "https://claude.ai/artifact/abc", actor: "operator" },
     });
   });
 
@@ -131,7 +131,7 @@ describe("SendOutPanel", () => {
     expect(onProposalCreated).toHaveBeenCalledTimes(1);
     expect(calls.find((c) => c.method === "POST")).toMatchObject({
       url: "/api/items/diagram%3Ar/import",
-      body: { content: "graph LR\n  a --> b", description: "add edge", requestedBy: "Mathew", kind: "cascade" },
+      body: { content: "graph LR\n  a --> b", description: "add edge", requestedBy: "operator", kind: "cascade" },
     });
   });
 

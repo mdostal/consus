@@ -1,5 +1,5 @@
 import type { FastifyInstance, onRouteHookHandler, preHandlerHookHandler } from "fastify";
-import { operatorTokenGuard, type OperatorTokenResolver } from "./operator-token-guard.js";
+import { operatorTokenGuard, type OperatorTokenGuardOptions, type OperatorTokenResolver } from "./operator-token-guard.js";
 
 /**
  * The routes only the operator may call when Consus runs under Pantheon
@@ -15,9 +15,10 @@ import { operatorTokenGuard, type OperatorTokenResolver } from "./operator-token
  * operatorTokenGuard: 401 without or with a wrong one, 503 when Consus can't
  * resolve it itself. A standalone install (no Pantheon) keeps them open.
  *
- * The browser UI sends no token, so under Pantheon these answer 401 there:
- * the operator answers in Janus, which goes through core-api with the
- * operator token (docs/api-reference.md, "Operator routes").
+ * Callers present the token itself (core-api, Janus, a shell). Consus's own
+ * web UI signs in once with it instead (`POST /api/session`) and then sends
+ * an HMAC session cookie with a CSRF header (server/auth/operator-session.ts,
+ * docs/api-reference.md "Operator routes").
  *
  * Every other write route is listed in OPEN_WRITE_ROUTES with why it stays
  * open; server/routes/operator-routes.test.ts fails on a write route in
@@ -71,6 +72,8 @@ export const OPEN_WRITE_ROUTES: Readonly<Record<string, string>> = {
   "PATCH /api/projects/:project": "sets a registered project's client label",
   "POST /api/projects/:project/ingest": "rescans a registered project",
   "POST /api/projects/scan-all": "rescans every registered project",
+  "POST /api/session": "signs the web UI in: checks the operator token itself before it mints a session",
+  "DELETE /api/session": "signs the web UI out: clears this browser's session cookie",
 };
 
 const key = (method: string, url: string) => `${method.toUpperCase()} ${url}`;
@@ -86,8 +89,12 @@ export function isOperatorRoute(method: string, url: string): boolean {
  * registered on `app` after this call. A no-op guard when `resolveToken` is
  * undefined (standalone).
  */
-export function guardOperatorRoutes(app: FastifyInstance, resolveToken: OperatorTokenResolver | undefined): void {
-  const guard = operatorTokenGuard(resolveToken) as preHandlerHookHandler;
+export function guardOperatorRoutes(
+  app: FastifyInstance,
+  resolveToken: OperatorTokenResolver | undefined,
+  options: OperatorTokenGuardOptions = {},
+): void {
+  const guard = operatorTokenGuard(resolveToken, options) as preHandlerHookHandler;
   const onRoute: onRouteHookHandler = (route) => {
     const methods = Array.isArray(route.method) ? route.method : [route.method];
     if (!methods.some((m) => isOperatorRoute(m, route.url))) return;

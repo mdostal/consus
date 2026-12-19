@@ -97,7 +97,7 @@ describe("postQuestionVerdict", () => {
 
     setDecidedAt(q1Item.id);
 
-    await postQuestionVerdict(db, q1Item.id, { kind: "option_chosen", optionId: "A" }, "Mathew", opts);
+    await postQuestionVerdict(db, q1Item.id, { kind: "option_chosen", optionId: "A" }, "operator", opts);
 
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(HOOK);
@@ -107,7 +107,7 @@ describe("postQuestionVerdict", () => {
       ticketId: "ticket-1",
       qid: "q1",
       answer: "A",
-      actor: "Mathew",
+      actor: "operator",
     });
   });
 
@@ -131,12 +131,12 @@ describe("postQuestionVerdict", () => {
     // q2 is the last item — decided now
     setDecidedAt(q2Item.id);
 
-    await postQuestionVerdict(db, q2Item.id, { kind: "text_response", text: "Because reasons" }, "Mathew", opts);
+    await postQuestionVerdict(db, q2Item.id, { kind: "text_response", text: "Because reasons" }, "operator", opts);
 
     expect(calls).toHaveLength(2);
     expect(sent(calls[0]).type).toBe("consus.question.answered");
     expect(calls[1].url).toBe(HOOK);
-    expect(sent(calls[1])).toEqual({ type: "consus.questions.submitted", version: 1, ticketId: "ticket-1", actor: "Mathew" });
+    expect(sent(calls[1])).toEqual({ type: "consus.questions.submitted", version: 1, ticketId: "ticket-1", actor: "operator" });
   });
 
   it("posts text_response as the answer string", async () => {
@@ -150,7 +150,7 @@ describe("postQuestionVerdict", () => {
     const q2Item = items.find((i) => i.qid === "q2")!;
     setDecidedAt(q2Item.id);
 
-    await postQuestionVerdict(db, q2Item.id, { kind: "text_response", text: "My answer" }, "Mathew", opts);
+    await postQuestionVerdict(db, q2Item.id, { kind: "text_response", text: "My answer" }, "operator", opts);
 
     const body = JSON.parse(calls[0].init.body as string);
     expect(body.answer).toBe("My answer");
@@ -163,7 +163,7 @@ describe("postQuestionVerdict", () => {
       fetch: makeFakeFetch([], calls),
     };
 
-    await postQuestionVerdict(db, "no-such-item", { kind: "accepted" }, "Mathew", opts);
+    await postQuestionVerdict(db, "no-such-item", { kind: "accepted" }, "operator", opts);
     expect(calls).toHaveLength(0);
   });
 });
@@ -214,7 +214,7 @@ describe("PANT-807: question delivery outbox", () => {
     const calls: CapturedCall[] = [];
     decide("q1");
 
-    const r1 = await postQuestionVerdict(db, itemFor("q1"), { kind: "option_chosen", optionId: "B" }, "Mathew", {
+    const r1 = await postQuestionVerdict(db, itemFor("q1"), { kind: "option_chosen", optionId: "B" }, "operator", {
       webhookUrl: HOOK,
       fetch: makeFakeFetch([{ status: 500 }], calls),
     });
@@ -245,7 +245,7 @@ describe("PANT-807: question delivery outbox", () => {
   it("records a thrown network error as failed", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     decide("q1");
-    await postQuestionVerdict(db, itemFor("q1"), { kind: "option_chosen", optionId: "A" }, "Mathew", {
+    await postQuestionVerdict(db, itemFor("q1"), { kind: "option_chosen", optionId: "A" }, "operator", {
       webhookUrl: HOOK,
       fetch: () => Promise.reject(new Error("ECONNREFUSED")),
     });
@@ -259,9 +259,9 @@ describe("PANT-807: question delivery outbox", () => {
     decide("q1");
     decide("q2");
 
-    await postQuestionVerdict(db, itemFor("q2"), { kind: "text_response", text: "first" }, "Mathew", opts);
+    await postQuestionVerdict(db, itemFor("q2"), { kind: "text_response", text: "first" }, "operator", opts);
     // Re-decide (e.g. after a reopen) — the survey is still fully answered.
-    await postQuestionVerdict(db, itemFor("q2"), { kind: "text_response", text: "second" }, "Mathew", opts);
+    await postQuestionVerdict(db, itemFor("q2"), { kind: "text_response", text: "second" }, "operator", opts);
 
     expect(calls.filter((c) => sent(c).type === "consus.questions.submitted")).toHaveLength(1);
     expect(calls.filter((c) => sent(c).type === "consus.question.answered")).toHaveLength(2);
@@ -273,7 +273,7 @@ describe("PANT-807: question delivery outbox", () => {
     decide("q1");
     decide("q2");
     const calls: CapturedCall[] = [];
-    const r1 = await postQuestionVerdict(db, itemFor("q2"), { kind: "text_response", text: "x" }, "Mathew", {
+    const r1 = await postQuestionVerdict(db, itemFor("q2"), { kind: "text_response", text: "x" }, "operator", {
       webhookUrl: HOOK,
       fetch: makeFakeFetch([{ status: 503 }], calls),
     });
@@ -290,11 +290,11 @@ describe("PANT-807: question delivery outbox", () => {
   it("a newer verdict overwrites an undelivered partial so redelivery never sends a stale answer", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     decide("q1");
-    await postQuestionVerdict(db, itemFor("q1"), { kind: "option_chosen", optionId: "A" }, "Mathew", {
+    await postQuestionVerdict(db, itemFor("q1"), { kind: "option_chosen", optionId: "A" }, "operator", {
       webhookUrl: HOOK,
       fetch: makeFakeFetch([{ status: 500 }], []),
     });
-    await postQuestionVerdict(db, itemFor("q1"), { kind: "option_chosen", optionId: "B" }, "Mathew", {
+    await postQuestionVerdict(db, itemFor("q1"), { kind: "option_chosen", optionId: "B" }, "operator", {
       webhookUrl: HOOK,
       fetch: makeFakeFetch([{ status: 500 }], []),
     });
@@ -312,14 +312,14 @@ describe("PANT-807: question delivery outbox", () => {
       `INSERT INTO question_deliveries (item_id, ticket_id, qid, kind, body, status, attempts, created_at, updated_at)
        VALUES (?, 'ticket-2', ?, ?, ?, 'failed', 1, ?, ?)`,
     );
-    insert.run(itemFor("f1"), "f1", "partial", JSON.stringify({ qid: "f1", answer: "X", actor: "Mathew" }), now, now);
-    insert.run(itemFor("f1"), null, "submit", JSON.stringify({ actor: "Mathew" }), now, now);
+    insert.run(itemFor("f1"), "f1", "partial", JSON.stringify({ qid: "f1", answer: "X", actor: "operator" }), now, now);
+    insert.run(itemFor("f1"), null, "submit", JSON.stringify({ actor: "operator" }), now, now);
 
     const calls: CapturedCall[] = [];
     await redeliverQuestionDeliveries(db, { webhookUrl: HOOK, fetch: makeFakeFetch([], calls) });
     expect(calls.map(sent)).toEqual([
-      { type: "consus.question.answered", version: 1, ticketId: "ticket-2", qid: "f1", answer: "X", actor: "Mathew" },
-      { type: "consus.questions.submitted", version: 1, ticketId: "ticket-2", actor: "Mathew" },
+      { type: "consus.question.answered", version: 1, ticketId: "ticket-2", qid: "f1", answer: "X", actor: "operator" },
+      { type: "consus.questions.submitted", version: 1, ticketId: "ticket-2", actor: "operator" },
     ]);
   });
 

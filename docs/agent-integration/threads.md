@@ -43,12 +43,12 @@ Sent once for every operator message, to:
   "message": {
     "id": 17,
     "role": "operator",
-    "author": "Mathew",
+    "author": "operator",
     "body": "Can you tighten this section?",
     "createdAt": "2026-10-10T21:40:00.000Z"
   },
   "context": [
-    { "id": 15, "role": "operator", "author": "Mathew", "body": "…", "proposalId": null, "createdAt": "…" },
+    { "id": 15, "role": "operator", "author": "operator", "body": "…", "proposalId": null, "createdAt": "…" },
     { "id": 16, "role": "agent", "author": "pantheon:auriga", "body": "…", "proposalId": "p-1", "createdAt": "…" }
   ],
   "replyUrl": "http://127.0.0.1:8722/api/threads/2f1c…/replies"

@@ -177,7 +177,7 @@ docker run --rm -p 8722:8722 -v consus-data:/data \
 
 With no projects config, Consus registers one project, `consus`, at the working directory (`/app`). The image ships this repo's `.pHive/planning` and `.pHive/epics` there, so a fresh container has docs to show.
 
-Under Pantheon (`PANTHEON_API_URL` or `PANTHEON_OPERATOR_TOKEN` set), every route that answers, decides, closes or relays to core-api needs Pantheon's operator token ([operator routes](docs/api-reference.md#operator-routes-under-pantheon)), and a project path must sit inside `CONSUS_DISCOVERY_ROOTS`. The web UI sends no token: browse in it, but answer and decide in Janus (its Consus surface goes through core-api with the operator token). Register a project from a shell:
+Under Pantheon (`PANTHEON_API_URL` or `PANTHEON_OPERATOR_TOKEN` set), every route that answers, decides, closes or relays to core-api needs Pantheon's operator token ([operator routes](docs/api-reference.md#operator-routes-under-pantheon)), and a project path must sit inside `CONSUS_DISCOVERY_ROOTS`. The web UI asks for the operator token once, on the first action that needs it (or from **Sign in** in the masthead), and keeps a signed session cookie for 12 hours (`CONSUS_OPERATOR_SESSION_HOURS`); the token itself is never stored. Janus works too: its Consus surface goes through core-api with the operator token. A shell works with the token:
 
 ```bash
 curl -X POST http://127.0.0.1:8722/api/projects -H 'Content-Type: application/json' \

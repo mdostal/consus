@@ -216,7 +216,7 @@ describe("SurveyView", () => {
             ok: true,
             json: () =>
               Promise.resolve([
-                { id: "att-1", item_id: "m-1", file_name: "m1-only.png", mime_type: "image/png", size: 10, actor: "Mathew", created_at: "2026-08-12T00:00:00Z" },
+                { id: "att-1", item_id: "m-1", file_name: "m1-only.png", mime_type: "image/png", size: 10, actor: "operator", created_at: "2026-08-12T00:00:00Z" },
               ]),
           });
         }
@@ -250,7 +250,7 @@ describe("SurveyView", () => {
       if (url === "/api/items/m-1/comments") {
         return Promise.resolve({
           ok: true,
-          json: () => Promise.resolve([{ id: 1, author: "Mathew", body: "m1-only comment", createdAt: "2026-08-01T00:00:00Z" }]),
+          json: () => Promise.resolve([{ id: 1, author: "operator", body: "m1-only comment", createdAt: "2026-08-01T00:00:00Z" }]),
         });
       }
       if (url === "/api/items/m-2/comments") {

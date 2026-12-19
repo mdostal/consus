@@ -30,7 +30,7 @@ function panelsFetchMock(members: SurveyDecisionItem[] = []) {
     const url = typeof input === "string" ? input : input.toString();
     if (url.startsWith("/api/decisions?survey=")) return jsonRes(200, members);
     if (url.endsWith("/comments")) {
-      return jsonRes(200, [{ id: 1, author: "Mathew", body: "Looks right", createdAt: "2026-09-01T00:00:00Z" }]);
+      return jsonRes(200, [{ id: 1, author: "operator", body: "Looks right", createdAt: "2026-09-01T00:00:00Z" }]);
     }
     if (url.endsWith("/artifact-links")) return jsonRes(200, [{ id: 1, url: "https://claude.ai/artifact/abc", label: "CBA" }]);
     if (url.endsWith("/attachments")) {
@@ -41,7 +41,7 @@ function panelsFetchMock(members: SurveyDecisionItem[] = []) {
           file_name: "notes.txt",
           mime_type: "text/plain",
           size: 12,
-          actor: "Mathew",
+          actor: "operator",
           created_at: "2026-09-01T00:00:00Z",
         },
       ]);

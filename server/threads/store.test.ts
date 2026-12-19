@@ -31,7 +31,7 @@ describe("thread store", () => {
       itemType: "doc",
       itemId: "doc:consus:README.md",
       anchor: { section: "Install", line: 12 },
-      author: "Mathew",
+      author: "operator",
       body: "Is this step still right?",
     });
     const thread = getThread(db, threadId)!;

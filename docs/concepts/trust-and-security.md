@@ -27,7 +27,7 @@ Consus is a local tool. This page says what it can reach, what it sends and when
 
 ## Under Pantheon
 
-When `PANTHEON_API_URL` or `PANTHEON_OPERATOR_TOKEN` is set, every route that answers, decides, closes, proposes or relays something needs the operator token (`X-Pantheon-Operator-Token` or `Authorization: Bearer`). One table, `server/auth/operator-routes.ts`, lists them, and a test fails on any write route it does not classify. Project registration also needs a path inside `CONSUS_DISCOVERY_ROOTS`. The built-in web UI sends no token, so under Pantheon you browse in it and answer in Pantheon's own surface. Details are in the [API reference](../api-reference.md#operator-routes-under-pantheon).
+When `PANTHEON_API_URL` or `PANTHEON_OPERATOR_TOKEN` is set, every route that answers, decides, closes, proposes or relays something needs the operator token (`X-Pantheon-Operator-Token` or `Authorization: Bearer`). One table, `server/auth/operator-routes.ts`, lists them, and a test fails on any write route it does not classify. Project registration also needs a path inside `CONSUS_DISCOVERY_ROOTS`. The built-in web UI asks for the operator token once, on the first action that needs it, and trades it for a signed, HttpOnly, SameSite=Strict session cookie that only works on same-origin requests carrying Consus's CSRF header. The token itself is never stored, and rotating it ends every session. Janus keeps working as before. Details are in the [API reference](../api-reference.md#operator-routes-under-pantheon).
 
 ## Reporting a problem
 

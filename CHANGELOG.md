@@ -14,10 +14,19 @@
   `/api/proposals/:id/redeliver`, `/api/events/:id/propose`, `/api/docs/new`,
   `/api/items/:id/import`, `/api/threads`, `/api/threads/:id/messages`, `/api/threads/:id/redeliver`
   (and `/api/projects`, as before). One table, `server/auth/operator-routes.ts`, guards them; a test
-  fails on any write route it doesn't classify. **Breaking under Pantheon:** Consus's own web UI
-  sends no token, so those actions show `HTTP 401` there: answer and decide in Janus. Pantheon's
-  core-api has to forward the operator token on its `/api/consus/*` writes and on its question-close
-  push. Standalone installs are unchanged.
+  fails on any write route it doesn't classify. Consus's own web UI keeps working: it signs in once
+  with the operator token (below). Pantheon's core-api has to forward the operator token on its
+  `/api/consus/*` writes and on its question-close push (pantheon-v2 `555b32ec`, on its `dev`).
+  Standalone installs are unchanged.
+- **The web UI signs in once under Pantheon** (consus#179 follow-up). The first action that needs
+  the operator token, or **Sign in** in the masthead, asks for it; `POST /api/session` checks it and
+  sets `consus_operator_session`, an HMAC-SHA256 keyed by the operator token over an expiry and a
+  nonce: HttpOnly, SameSite=Strict, Secure over https, `CONSUS_OPERATOR_SESSION_HOURS` long (default
+  12). The token itself is never stored, only its holder can mint a session, and rotating it ends
+  every session. The operator routes accept the cookie only with `X-Consus-CSRF: 1` and, when sent,
+  `Sec-Fetch-Site: same-origin` (403 otherwise); the UI adds the header to its own requests and
+  resends the refused action once signed in. `GET /api/session` tells the UI whether to sign in;
+  `DELETE /api/session` signs out. Standalone installs never ask.
 - **Consus's own token toward core-api** (pantheon-v2 t2 follow-up). `CONSUS_CALLER_TOKEN_TAGS`
   (Pantheon: `provider=pantheon,kind=caller-token,caller=consus`) makes every webhook to core-api
   carry Consus's caller token, injected into `PANTHEON_SECRETS_SHARED_DIR`
@@ -37,9 +46,10 @@
   symlink inside a project that points outside it is refused (400) or skipped; those working-tree
   reads also serve only `.md`, `.html` and `.mmd` files, so a registered checkout's `.env` is never
   returned. Closes the chain
-  where an agent registered `/pantheon-secrets` and read the operator token back. **Breaking under
-  Pantheon:** the web UI's "Add project" sends no token, so it now shows the 401; register with the
-  token from a shell instead. Standalone installs keep token-free registration of any path.
+  where an agent registered `/pantheon-secrets` and read the operator token back. Under Pantheon the
+  web UI's "Add project" asks for the operator sign-in first, and the path has to sit inside
+  `CONSUS_DISCOVERY_ROOTS` (Pantheon's compose sets `/repos`). Standalone installs keep token-free
+  registration of any path.
 
 ### Added
 
@@ -64,6 +74,10 @@
   (imported questions are stamped 1 ms apart so that order is the ticket's).
 
 ### Changed
+
+- **The default author and actor is `operator`**, not a personal name. Comments, thread messages
+  and verdicts posted without `author`/`actor` are recorded as `operator`, and the web UI sends
+  `operator`. Existing rows keep whatever name they were stored with.
 
 - **Answers, verdicts and needs-context leave on a generic events webhook** (PANT-998). Set
   `CONSUS_EVENTS_WEBHOOK_URL` and Consus POSTs `consus.question.answered`,

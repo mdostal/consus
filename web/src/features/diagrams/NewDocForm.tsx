@@ -89,7 +89,7 @@ export function NewDocForm({ repo, kind, onCreated, onCancel }: NewDocFormProps)
         template: template.id,
         content,
         description: description.trim() || undefined,
-        requestedBy: "Mathew",
+        requestedBy: "operator",
       }),
     })
       .then(async (r) => {

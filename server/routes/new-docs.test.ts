@@ -51,7 +51,7 @@ describe("new-file proposals (PANT-965)", () => {
     const res = await app.inject({
       method: "POST",
       url: "/api/docs/new",
-      payload: { repo: "demo", path: "docs/adr/0001-use-sqlite.md", template: "adr", requestedBy: "Mathew" },
+      payload: { repo: "demo", path: "docs/adr/0001-use-sqlite.md", template: "adr", requestedBy: "operator" },
     });
 
     expect(res.statusCode).toBe(201);

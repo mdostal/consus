@@ -43,7 +43,7 @@ export function useDocProposal(itemId: string | null): DocProposalState {
       fetch("/api/proposals", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ itemId, targetType: "doc", diff, description, requestedBy: "Mathew" }),
+        body: JSON.stringify({ itemId, targetType: "doc", diff, description, requestedBy: "operator" }),
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
         .then((proposal) => {

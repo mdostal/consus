@@ -22,10 +22,10 @@ import { useDiagramRevisionCount } from "./diagramRevisionCounter";
  * No new identity system: there is no session/auth mechanism in this app to
  * source a real "operator" from (confirmed against App.tsx — every
  * propose-a-change/comment/verdict call already hardcodes the same literal
- * "Mathew" as requestedBy/actor/author). OPERATOR_NAME below reuses that
+ * "operator" as requestedBy/actor/author). OPERATOR_NAME below reuses that
  * exact existing convention rather than inventing a new one.
  */
-export const OPERATOR_NAME = "Mathew";
+export const OPERATOR_NAME = "operator";
 
 export interface DiagramMetadataStripProps {
   repo: string;
