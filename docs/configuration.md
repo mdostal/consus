@@ -29,7 +29,8 @@ Consus is configured via environment variables and a JSON config file for regist
 | `CONSUS_HARNESS_COMMAND` | _(none)_ | Selects the stdio transport: the executable to spawn per proposal |
 | `CONSUS_HARNESS_ARGS` | _(none)_ | Comma-separated list of arguments to pass to `CONSUS_HARNESS_COMMAND` |
 | `CONSUS_THREAD_WEBHOOK_URL` | _(none)_ | Where agent-thread messages are POSTed (one `consus.thread.message` event per operator message). Unset: they go through the harness transport instead. See [Agent threads](#agent-threads). Startup fails if set to an invalid URL. |
-| `CONSUS_PUBLIC_URL` | _(request host)_ | Base URL Consus is reachable at, used for the `replyUrl` in outbound thread events. Set it when the agent reaches Consus at a different address than the browser does (container, proxy). |
+| `CONSUS_DECISION_NOTIFY_WEBHOOK_URL` | _(none)_ | Tells the operator a decision is waiting (PANT-2953): one JSON POST per decision created through `POST /api/decisions` and one per newly imported question ticket, with a link back to it. Point it at a Slack incoming webhook (the body carries `text`), ntfy or your own endpoint. Separate from `CONSUS_EVENTS_WEBHOOK_URL`. Contract in [Decision notifications](api-reference.md#decision-notifications-consus_decision_notify_webhook_url). Startup fails on an invalid URL. |
+| `CONSUS_PUBLIC_URL` | _(request host)_ | Base URL Consus is reachable at, used for the `replyUrl` in outbound thread events and the link in decision notifications. Set it when the agent reaches Consus at a different address than the browser does (container, proxy). |
 
 With no harness transport selected, "Fire to harness" records every proposal as `failed` immediately.
 
