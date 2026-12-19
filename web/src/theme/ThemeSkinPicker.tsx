@@ -1,5 +1,5 @@
 import { applyThemeToDocument, useThemePreference, type ThemePreference } from "./useThemePreference";
-import { crossfade } from "../shell/motion";
+import { themeWipe } from "../shell/motion-kit.js";
 import { useSkinPreference, type SkinPreference } from "./useSkinPreference";
 
 const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
@@ -35,9 +35,9 @@ export function ThemeSkinPicker() {
           value={theme}
           onChange={(e) => {
             const next = e.target.value as ThemePreference;
-            // Apply the attribute inside the transition so the cross-fade has a before and an after;
-            // the hook re-applies the same value in its effect.
-            crossfade(() => applyThemeToDocument(next));
+            // Apply the attribute inside the transition so the wipe has a before and an after; it spreads
+            // from this control (the motion kit's themeWipe), and the hook re-applies the same value in its effect.
+            void themeWipe(() => applyThemeToDocument(next), { from: e.currentTarget });
             setTheme(next);
           }}
         >

@@ -10,6 +10,10 @@
   <meta property="og:title" content="Consus: the architect tool for any repo">
   <meta property="og:description" content="A local decision queue, doc browser and diagram editor for your repo. You decide, your agent applies the change.">
   <meta property="og:url" content="https://mdostal.github.io/consus/">
+  <meta property="og:site_name" content="Consus">
+  <meta property="og:image" content="https://mdostal.github.io/consus/assets/icon-192.png">
+  <meta property="og:image:alt" content="The Consus mark.">
+  <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#362b6b">
   <meta name="color-scheme" content="light dark">
 
@@ -21,6 +25,7 @@
   <link rel="preload" href="fonts/ibm-plex-sans-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="motion-kit.css">
   <script>
     /* Set the theme before first paint: a saved choice wins, otherwise the system preference applies via CSS. */
     try { var t = localStorage.getItem('consus-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
@@ -74,7 +79,7 @@
         <a href="https://mdostal.github.io/consus/docs/">Docs</a>
       </nav>
       <div class="bar-actions">
-        <a class="icon-link" href="https://github.com/mdostal/consus">
+        <a class="icon-link" href="https://github.com/mdostal/consus" aria-label="Consus on GitHub">
           <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
         </a>
         <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark theme">
@@ -638,5 +643,6 @@ docker run --rm \
   </footer>
 
   <script src="script.js" defer></script>
+  <script type="module" src="motion.js"></script>
 </body>
 </html>

@@ -111,7 +111,8 @@
 
 /* ── Base ───────────────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+html { scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion="reduce"]) { scroll-behavior: smooth; } }
 body {
   margin: 0;
   background: var(--bg);
@@ -536,11 +537,9 @@ textarea { resize: vertical; }
   .chip-ok { animation: pop var(--t-base) var(--ease); }
   .copy.is-done svg { animation: pop var(--t-base) var(--ease); }
 
-  /* Theme toggle: the icon turns, the page wipes (View Transitions where supported). */
+  /* Theme toggle: the icon turns; the page wipe is the motion kit's (motion-kit.css, motion.js). */
   .theme-toggle svg { transition: transform var(--t-slow) var(--ease); }
   .theme-toggle:hover svg { transform: rotate(18deg); }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-  ::view-transition-new(root) { z-index: 9999; }
 
   /* How it works: the dashes flow along each link and the five steps light up in turn. */
   .f-line { stroke-dasharray: 7 7; animation: dashflow 900ms linear infinite; }
@@ -566,3 +565,9 @@ textarea { resize: vertical; }
   .js-reveal .reveal { opacity: 1; transform: none; }
   .f-line { animation: none; }
 }
+
+/* <html data-motion="reduce"> forces the same end state as the media query, whatever the OS says. */
+html[data-motion="reduce"] { scroll-behavior: auto; }
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation: none !important; transition: none !important; }
+html[data-motion="reduce"] .js-reveal .reveal { opacity: 1; transform: none; }
+html[data-motion="reduce"] .tick { width: 28px; height: 28px; flex: none; fill: none; stroke: var(--good); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
