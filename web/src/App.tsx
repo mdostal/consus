@@ -51,6 +51,7 @@ import "./app.css";
 import "./features/decisions/decisions-two-pane.css";
 import "./shell/shell.css";
 import "./shell/motion.css";
+import "./shell/motion-kit.css";
 
 /* ---------------------------------------------------------------- */
 /* Types + shared helpers                                           */
