@@ -20,23 +20,16 @@
   const dark = matchMedia('(prefers-color-scheme: dark)');
   const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : dark.matches);
   const syncToggle = () => toggle.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const applyTheme = (next) => {
     root.dataset.theme = next;
     try { localStorage.setItem('consus-theme', next); } catch (e) { /* private mode */ }
     syncToggle();
   };
-  toggle.addEventListener('click', () => {
+  toggle.addEventListener('click', (event) => {
     const next = isDark() ? 'light' : 'dark';
-    if (!document.startViewTransition || reduce.matches) { applyTheme(next); return; }
-    const r = toggle.getBoundingClientRect();
-    const x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const t = document.startViewTransition(() => applyTheme(next));
-    t.ready.then(() => root.animate(
-      { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + rad + 'px at ' + x + 'px ' + y + 'px)'] },
-      { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)', pseudoElement: '::view-transition-new(root)' }
-    )).catch(() => {});
+    /* motion.js (the dostal-tools motion kit) spreads the new theme from the button; without it the theme just changes. */
+    if (window.consusThemeWipe) window.consusThemeWipe(() => applyTheme(next), event);
+    else applyTheme(next);
   });
   dark.addEventListener('change', syncToggle);
   syncToggle();
@@ -333,9 +326,10 @@
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || root.dataset.motion === 'reduce';
   if ('IntersectionObserver' in window && !reduced) {
-    const targets = $$('.section-head, .app, .flow, .fpanel, .gloss > div, .trust-col, .qs > li, .transport > div, .foot-grid > *');
+    /* Only what starts below the fold: nothing on the first screen ever blinks out. */
+    const targets = $$('.section-head, .app, .flow, .fpanel, .gloss > div, .trust-col, .qs > li, .transport > div, .foot-grid > *').filter((n) => n.getBoundingClientRect().top > innerHeight);
     targets.forEach((n) => {
       n.classList.add('reveal');
       const sibs = [...n.parentElement.children].filter((c) => c.classList.contains('reveal'));

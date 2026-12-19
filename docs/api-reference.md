@@ -389,6 +389,11 @@ retry loop or timer; a failed delivery is recorded as `needs_context_push` in
 `GET /api/metrics`' sync status and is not resent. Standalone mode (no `CONSUS_EVENTS_WEBHOOK_URL`)
 sends nothing. The 201 response carries `supporting_material_count` and `needs_context_requested_at`.
 
+**Operator notification (PANT-2953).** When `CONSUS_DECISION_NOTIFY_WEBHOOK_URL` is set, every
+201 also sends one fire-and-forget `consus.decision.created` POST to it (see
+[Decision notifications](#decision-notifications-consus_decision_notify_webhook_url)). A 400 or
+409 sends nothing, and a failed delivery never changes the response.
+
 ### `PATCH /api/decisions/:id/context`
 Fixes or fills a decision's context after it was created (PANT-937). Replaces whichever of
 `research`, `doc` and `context` the body carries in `decision_payload`; omitted fields are left
@@ -1324,6 +1329,26 @@ core-api's receiver for these events (`?origin=consus` names the sender, as on t
   failing one sets `/health`'s `degraded`.
 
 Startup fails if the URL is not a valid URL. Unset, Consus sends nothing.
+
+### Decision notifications (`CONSUS_DECISION_NOTIFY_WEBHOOK_URL`)
+
+Tells a person that something in the Decisions queue is waiting on them (PANT-2953), so the queue
+is not pull-only. When set, Consus POSTs one JSON body per event to that URL
+(`server/webhooks/decision-notify.ts`). It is separate from the events webhook above: point it at a
+Slack incoming webhook, ntfy, or any endpoint of your own. Unset, Consus sends nothing.
+
+| `type` | When | Body (besides `type`, `version: 1`) |
+|---|---|---|
+| `consus.decision.created` | `POST /api/decisions` returns 201 | `decisionId`, `title`, `sourceRepo`, `surveyId`, `url` (`<base>/?selected=<id>`), `text` |
+| `consus.questions.imported` | `POST /api/questions/import` creates a survey (201); one per ticket, not per question, and none on a re-import | `ticketId`, `identifier`, `surveyId`, `decisionIds`, `url` (`<base>/?survey=<id>`), `text` |
+
+- `<base>` is `CONSUS_PUBLIC_URL`, else the protocol and host of the request that created it.
+- `text` is a one-line summary plus the link, the field Slack incoming webhooks post.
+- One attempt, 10-second timeout, never retried and never on a timer. A failure is logged and does
+  not affect the response or `/health`.
+- A webhook on `PANTHEON_API_URL`'s origin carries the Pantheon token, as the other webhooks do.
+
+Startup fails if the URL is not a valid URL.
 
 ### `PANTHEON_API_URL`
 

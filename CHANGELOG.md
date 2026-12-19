@@ -53,6 +53,11 @@
 
 ### Added
 
+- **Decision notifications** (PANT-2953, consus#143). Set `CONSUS_DECISION_NOTIFY_WEBHOOK_URL`
+  and every decision created through `POST /api/decisions` sends one `consus.decision.created`
+  POST, and every newly imported question ticket one `consus.questions.imported`, each with a link
+  back to the Consus UI and a Slack-ready `text` line. Before this an operator learned a decision
+  was waiting only by opening Consus. Unset, nothing is sent.
 - **Webhooks to Pantheon carry the operator token** (consus#213, PANT-1085). With
   `PANTHEON_API_URL` set, every harness, events and thread webhook whose URL is on that origin is
   sent with `X-Pantheon-Operator-Token`, resolved through Pantheon's `POST /api/secrets/inject`

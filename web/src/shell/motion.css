@@ -240,7 +240,7 @@
   animation: consus-draw 320ms var(--consus-ease-out, ease-out) 160ms forwards;
 }
 
-/* Theme and skin changes cross-fade (View Transitions API, where it exists). */
+/* Theme changes wipe in from the control (motion-kit.css, via themeWipe); this is the fallback timing. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--consus-dur-slow, 360ms);

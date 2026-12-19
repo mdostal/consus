@@ -18,7 +18,7 @@ Working across several clients? Give each project an optional **client** (set it
 
 Pick a visual skin (Granary — the default — Drafting Table, Case Board, or Harness) and a light/dark/system theme from the masthead — four genuinely different looks over the same interactions, not just a recolor. A `⌘K` command palette covers the keyboard-shortcut floor for everything above.
 
-Consus is standalone by default: out of the box it reads and writes only local SQLite and the local filesystem, and makes no outbound network calls. Outbound calls happen only when you configure them: a harness transport that calls out (`CONSUS_HARNESS=webhook`, see **Harness transports** below), the agent-thread webhook, or the events webhook (`CONSUS_EVENTS_WEBHOOK_URL`) for answers, verdicts and needs-context requests. It binds to `127.0.0.1` by default — no network exposure unless you explicitly opt in via `HOST` (e.g. for a containerized deploy).
+Consus is standalone by default: out of the box it reads and writes only local SQLite and the local filesystem, and makes no outbound network calls. Outbound calls happen only when you configure them: a harness transport that calls out (`CONSUS_HARNESS=webhook`, see **Harness transports** below), the agent-thread webhook, the events webhook (`CONSUS_EVENTS_WEBHOOK_URL`) for answers, verdicts and needs-context requests, or the decision-notification webhook (`CONSUS_DECISION_NOTIFY_WEBHOOK_URL`) that tells the operator a decision is waiting. It binds to `127.0.0.1` by default — no network exposure unless you explicitly opt in via `HOST` (e.g. for a containerized deploy).
 
 ## Brand
 
