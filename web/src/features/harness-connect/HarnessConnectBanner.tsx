@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useHarnessBannerCollapsed } from "./useHarnessBannerCollapsed";
+import { Icon } from "../../shell/icons";
 
 /**
  * A prominent, collapsible panel surfacing `npm run agent:init` — the real
@@ -26,8 +28,23 @@ import { useHarnessBannerCollapsed } from "./useHarnessBannerCollapsed";
  * built or implied here — this is the same skill-file install s1 shipped,
  * just extended to a second harness.
  */
+const AGENT_INIT = "npm run agent:init";
+
 export function HarnessConnectBanner() {
   const { collapsed, setCollapsed } = useHarnessBannerCollapsed();
+  const [copied, setCopied] = useState(false);
+
+  function copyCommand() {
+    void navigator.clipboard?.writeText(AGENT_INIT).then(
+      () => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1800);
+      },
+      () => {
+        /* clipboard blocked: the command is selectable text right next to the button */
+      },
+    );
+  }
 
   if (collapsed) {
     return (
@@ -49,14 +66,22 @@ export function HarnessConnectBanner() {
     <div className="harness-connect-banner" role="region" aria-label="Connect a Claude Code or Codex CLI agent">
       <div className="harness-connect-banner__body">
         <p className="harness-connect-banner__lead">
-          Connect a Claude Code or Codex CLI agent to this repo: <code className="harness-connect-banner__command">npm run agent:init</code>
+          Connect a Claude Code or Codex CLI agent to this repo:{" "}
+          <code className="harness-connect-banner__command">{AGENT_INIT}</code>
         </p>
-        <p className="harness-connect-banner__detail">
-          Installs Consus's agent-facing skill so Claude Code or Codex CLI can read and act on
-          this repo's decision queue directly — the same command detects and installs into
-          whichever of the two is present on this machine. See <code>skills/consus/SKILL.md</code>{" "}
-          and <code>docs/api-reference.md</code> for the full contract.
-        </p>
+        <button type="button" className="harness-connect-banner__copy" onClick={copyCommand}>
+          <Icon name={copied ? "check" : "copy"} size={14} />
+          {copied ? "Copied" : "Copy"}
+        </button>
+        <details className="harness-connect-banner__more">
+          <summary>What does it do?</summary>
+          <p className="harness-connect-banner__detail">
+            Installs Consus's agent-facing skill so Claude Code or Codex CLI can read and act on
+            this repo's decision queue directly — the same command detects and installs into
+            whichever of the two is present on this machine. See <code>skills/consus/SKILL.md</code>{" "}
+            and <code>docs/api-reference.md</code> for the full contract.
+          </p>
+        </details>
       </div>
       <button
         type="button"
@@ -65,7 +90,7 @@ export function HarnessConnectBanner() {
         aria-label="Collapse the Claude Code connect banner"
         title="Collapse (you can reopen it any time)"
       >
-        ✕
+        <Icon name="close" size={16} />
       </button>
     </div>
   );

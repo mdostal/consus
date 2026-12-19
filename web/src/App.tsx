@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { marked } from "marked";
 import { AnswerControl } from "./features/decisions/answer-shapes/AnswerControl";
 import { CommentsPanel } from "./features/comments/CommentsPanel";
+import { AgentThreadsSection } from "./features/threads/ThreadsPanel";
+import { docSectionAnchors, diagramNodeAnchors } from "./features/threads/anchors";
 import { GlobalView, type KbEntrySummary } from "./features/projects/GlobalView";
 import { ProjectView } from "./features/projects/ProjectView";
 import { BranchPicker } from "./features/projects/BranchPicker";
@@ -17,24 +19,38 @@ import { FeatureDetailView } from "./features/docs/FeatureDetailView";
 import { DocSearch, type DocSearchResult } from "./features/docs/DocSearch";
 import { DocRenderer } from "./features/docs/DocRenderer";
 import { FullPageDocViewer } from "./features/docs/FullPageDocViewer";
+import { useDocProposal } from "./features/docs/useDocProposal";
+import { MmdDiagramView } from "./features/diagrams/MmdDiagramView";
+import { NewDocForm, type NewDocCreated, type NewDocKind } from "./features/diagrams/NewDocForm";
 import { EventsList, type EventRow, type EventStatus } from "./features/events/EventsList";
 import { EventProposeComposer } from "./features/events/EventProposeComposer";
 import type { AnyDecisionPayload, DecisionPayload, Verdict } from "./features/decisions/answer-shapes/types";
-import { useSelectedDecisionId } from "./features/decisions/useSelectedDecisionId";
+import { useSelectedDecisionId, useSelectedSurveyId } from "./features/decisions/useSelectedDecisionId";
+import { ResearchSections } from "./features/decisions/ResearchSections";
 import { DecisionListPane, type DecisionListItem, type SurveyListItem } from "./features/decisions/DecisionListPane";
 import { SurveyView } from "./features/decisions/SurveyView";
 import { AttachmentsPanel } from "./features/decisions/attachments/AttachmentsPanel";
 import { ArtifactLinksPanel } from "./features/artifact-links/ArtifactLinksPanel";
+import { SendOutPanel } from "./features/send-out/SendOutPanel";
+import { NoContextWarning } from "./features/decisions/NoContextWarning";
 import { useSkinPreference } from "./theme/useSkinPreference";
-import { ThemeSkinPicker } from "./theme/ThemeSkinPicker";
 import { SkinBackdrop } from "./theme/skins/SkinBackdrop";
 import { HarnessWindowDots } from "./theme/skins/HarnessWindowDots";
 import { MastheadMark } from "./theme/BrandMark";
+import { TABS, useTabRoute, pathForTab, type Tab } from "./shell/routes";
+import { Icon } from "./shell/icons";
+import { DisplayMenu } from "./shell/DisplayMenu";
+import { OperatorSessionButton, OperatorSignInDialog } from "./shell/OperatorSignIn";
 import { CommandPalette } from "./features/command-palette/CommandPalette";
 import { HarnessConnectBanner } from "./features/harness-connect/HarnessConnectBanner";
+import { ClientScopeProvider, useClientScope } from "./features/clients/ClientScope";
+import { ProjectClientField } from "./features/clients/ProjectClientField";
+import { InboxSection, type InboxEntry } from "./features/clients/InboxSection";
 import "./theme/tokens.css";
 import "./app.css";
 import "./features/decisions/decisions-two-pane.css";
+import "./shell/shell.css";
+import "./shell/motion.css";
 
 /* ---------------------------------------------------------------- */
 /* Types + shared helpers                                           */
@@ -65,8 +81,27 @@ function docsAreEmpty(grouped: GroupedDocs): boolean {
  * s3 (consus-phase29-brand-decision-review): `brand` is optional here so a
  * caller that hasn't loaded it yet (or a server response predating the
  * brand bucket) doesn't blow this up — treated as empty when absent. */
-function featureDataIsEmpty(data: { features: Feature[]; overview: FeatureDoc[]; brand?: FeatureDoc[] }): boolean {
-  return data.features.length === 0 && data.overview.length === 0 && (data.brand?.length ?? 0) === 0;
+function featureDataIsEmpty(data: {
+  features: Feature[];
+  overview: FeatureDoc[];
+  brand?: FeatureDoc[];
+  diagrams?: FeatureDoc[];
+}): boolean {
+  return (
+    data.features.length === 0 &&
+    data.overview.length === 0 &&
+    (data.brand?.length ?? 0) === 0 &&
+    (data.diagrams?.length ?? 0) === 0
+  );
+}
+
+/** The doc-browser payload both docs views hold, after `repo` is attached
+ *  to every doc client-side. */
+interface FeatureData {
+  features: Feature[];
+  overview: FeatureDoc[];
+  brand: FeatureDoc[];
+  diagrams: FeatureDoc[];
 }
 
 /** phase='brand' (s1's scan tagging, s3's reliable signal) is the one and
@@ -91,6 +126,11 @@ interface DecisionItem {
   triage_bucket?: string | null;
   decided_at: string | null;
   decision_payload: (AnyDecisionPayload & { previews?: Record<string, string> }) | null;
+  /** Live attachments + artifact links (PANT-919); absent on older servers. */
+  supporting_material_count?: number;
+  /** When Consus sent its needs-context event (PANT-938); null if never. */
+  needs_context_requested_at?: string | null;
+  survey_id?: string | null;
 }
 
 function verdictLabel(v: Verdict): string {
@@ -110,7 +150,7 @@ async function postVerdict(itemId: string, verdict: Verdict): Promise<void> {
   const res = await fetch(`/api/decisions/${encodeURIComponent(itemId)}/verdict`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ verdict, actor: "Mathew" }),
+    body: JSON.stringify({ verdict, actor: "operator" }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
@@ -120,6 +160,42 @@ async function postVerdict(itemId: string, verdict: Verdict): Promise<void> {
 /* verdict + discussion). This is the CADEX admin-layout decision's */
 /* home, restyled entirely in Consus's own warm theme.              */
 /* ---------------------------------------------------------------- */
+
+/** The tick that confirms a verdict: a ring settles, then the tick draws itself. */
+function RecordedCheck() {
+  return (
+    <svg className="recorded-check" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+      <circle className="recorded-check__ring" cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path className="recorded-check__tick" d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** A decision's secondary material, folded away so the question and the answer stay in view. */
+/**
+ * On a phone the list stacks above the detail; after a pick (or "Back to the list") bring the other pane into view.
+ * Wide screens keep both panes on screen, so nothing moves there.
+ */
+function revealPane(selector: string): void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+  if (!window.matchMedia("(max-width: 860px)").matches) return;
+  const behavior: ScrollBehavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  window.setTimeout(() => {
+    document.querySelector(selector)?.scrollIntoView?.({ behavior, block: "start" });
+  }, 0);
+}
+
+function Fold({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+  return (
+    <details className="dv__fold">
+      <summary>
+        <h3 className="dv__section-title">{title}</h3>
+        {hint ? <span className="dv__fold-count">{hint}</span> : null}
+      </summary>
+      {children}
+    </details>
+  );
+}
 
 function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () => void }) {
   const payload = item.decision_payload;
@@ -179,11 +255,15 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
         <h2>{item.title}</h2>
       </header>
 
-      {payload ? (
+      <NoContextWarning count={item.supporting_material_count} requestedAt={item.needs_context_requested_at} />
+
+      {payload && payload.version === "dostal:free-text/v1" ? null : payload ? (
         <div className="dv__context" dangerouslySetInnerHTML={{ __html: contextHtml }} />
       ) : item.source_body ? (
         <p className="dv__context">{item.source_body}</p>
       ) : null}
+
+      {payload ? <ResearchSections research={payload.research} /> : null}
 
       {isDecisionRequest && payload.previews ? (
         <section>
@@ -239,7 +319,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
               )}
             </p>
             {recorded ? (
-              <div className="dv__recorded">✓ Recorded: {verdictLabel(recorded)}</div>
+              <div className="dv__recorded" role="status"><RecordedCheck />Recorded: {verdictLabel(recorded)}</div>
             ) : (
               <AnswerControl payload={payload} onVerdict={submitVerdict} />
             )}
@@ -250,7 +330,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
               No structured decision-request on this item. Accept to mark it reviewed, or use Discussion below.
             </p>
             {recorded ? (
-              <div className="dv__recorded">✓ Recorded: {verdictLabel(recorded)}</div>
+              <div className="dv__recorded" role="status"><RecordedCheck />Recorded: {verdictLabel(recorded)}</div>
             ) : (
               <button type="button" onClick={() => submitVerdict({ kind: "accepted" })}>
                 Accept
@@ -261,25 +341,22 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
         {err ? <p className="dv__err">{err}</p> : null}
       </section>
 
-      <section>
-        <h3 className="dv__section-title">Discussion</h3>
+      <Fold title="Discussion" hint="notes and agent replies">
         <CommentsPanel itemId={item.id} />
-      </section>
+        <AgentThreadsSection itemType="decision" itemId={item.id} />
+      </Fold>
 
-      <section>
-        <h3 className="dv__section-title">Attachments</h3>
+      <Fold title="Attachments" hint="files and wireframes">
         <AttachmentsPanel itemId={item.id} />
-      </section>
+      </Fold>
 
-      <section>
-        <h3 className="dv__section-title">Artifact links</h3>
+      <Fold title="Artifact links" hint="sources and references">
         <ArtifactLinksPanel itemId={item.id} />
-      </section>
+      </Fold>
 
-      <section>
-        <h3 className="dv__section-title">History</h3>
+      <Fold title="History" hint={`${auditEntries.length} ${auditEntries.length === 1 ? "change" : "changes"}`}>
         <AuditPanel entries={auditEntries} />
-      </section>
+      </Fold>
     </article>
   );
 }
@@ -289,7 +366,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
 /* ---------------------------------------------------------------- */
 
 function DecisionsSection({
-  decisions,
+  decisions: allDecisions,
   reload,
 }: {
   decisions: DecisionItem[] | null;
@@ -299,7 +376,13 @@ function DecisionsSection({
   // so the hook order stays stable across the loading -> loaded transition.
   const [selectedId, select] = useSelectedDecisionId();
   const [surveys, setSurveys] = useState<SurveyListItem[] | null>(null);
-  const [selectedSurveyId, setSelectedSurveyId] = useState<string | null>(null);
+  // consus#211: `?survey=<id>` opens a survey directly, like `?selected=`.
+  const [selectedSurveyId, setSelectedSurveyId] = useSelectedSurveyId();
+  // The survey just created via the "New survey" form, whose view should take
+  // keyboard focus when it mounts (PANT-812). Cleared by any other selection.
+  const [justCreatedSurveyId, setJustCreatedSurveyId] = useState<string | null>(null);
+  // PANT-960: only the selected client's repos (all of them under "All clients").
+  const { inScope } = useClientScope();
 
   const loadSurveys = useCallback(() => {
     fetch("/api/surveys")
@@ -316,8 +399,9 @@ function DecisionsSection({
     loadSurveys();
   }, [loadSurveys]);
 
-  if (!decisions) return <p className="state">Loading decisions…</p>;
+  if (!allDecisions) return <p className="state">Loading decisions…</p>;
 
+  const decisions = allDecisions.filter((d) => inScope(d.source_repo));
   const open = decisions.filter((d) => !d.decided_at);
   const decided = decisions.filter((d) => d.decided_at);
 
@@ -333,13 +417,16 @@ function DecisionsSection({
   const selected = effectiveId !== null ? (decisions.find((d) => d.id === effectiveId) ?? null) : null;
 
   function handleSelectSurvey(id: string) {
+    revealPane(".decisions-two-pane__detail");
+    setJustCreatedSurveyId(null);
+    // Also drops ?selected=, so the right pane shows SurveyView and not a
+    // stale DecisionView, and the URL names just this survey.
     setSelectedSurveyId(id);
-    // Clear decision selection when a survey is chosen so the right pane
-    // shows SurveyView and not a stale DecisionView.
-    select(id);
   }
 
   function handleSelectDecision(id: string) {
+    revealPane(".decisions-two-pane__detail");
+    setJustCreatedSurveyId(null);
     setSelectedSurveyId(null);
     select(id);
   }
@@ -347,6 +434,7 @@ function DecisionsSection({
   function handleSurveyCreated(survey: { id: string; title: string }) {
     loadSurveys();
     handleSelectSurvey(survey.id);
+    setJustCreatedSurveyId(survey.id);
   }
 
   const selectedSurvey = selectedSurveyId !== null
@@ -360,6 +448,20 @@ function DecisionsSection({
       <div className="consus__section-lead">
         <h1>Decisions</h1>
         <p>The go / no-go queue — a question, a recommendation, and a real verdict for each.</p>
+        <ul className="summary-strip" aria-label="Queue summary">
+          <li>
+            <b>{open.length}</b>
+            waiting on you
+          </li>
+          <li>
+            <b>{decided.length}</b>
+            decided
+          </li>
+          <li>
+            <b>{new Set(decisions.map((d) => d.source_repo).filter(Boolean)).size}</b>
+            projects
+          </li>
+        </ul>
       </div>
 
       <div className="decisions-two-pane">
@@ -375,11 +477,15 @@ function DecisionsSection({
           />
         </div>
         <div className="decisions-two-pane__detail">
+          <button type="button" className="decisions-two-pane__back" onClick={() => revealPane(".decisions-two-pane__list")}>
+            ← Back to the list
+          </button>
           {showSurveyView ? (
             <SurveyView
               key={selectedSurveyId}
               surveyId={selectedSurveyId}
               surveyTitle={selectedSurvey.title}
+              focusHeadingOnMount={selectedSurveyId === justCreatedSurveyId}
               onVerdictRecorded={() => {
                 reload();
                 loadSurveys();
@@ -483,9 +589,32 @@ function ProjectBranchDecisions({ repo, branch }: { repo: string; branch: string
 /* Section: Projects (cross-project + per-project KB views)         */
 /* ---------------------------------------------------------------- */
 
-function ProjectsSection() {
+function ProjectsSection({
+  initialProject = null,
+  decisions = null,
+}: {
+  initialProject?: string | null;
+  decisions?: DecisionItem[] | null;
+}) {
+  const [docCounts, setDocCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    fetch("/api/docs")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((grouped: Record<string, Record<string, unknown[]>>) => {
+        const counts: Record<string, number> = {};
+        for (const [name, phases] of Object.entries(grouped ?? {})) {
+          counts[name] = Object.values(phases ?? {}).reduce((n, docs) => n + (Array.isArray(docs) ? docs.length : 0), 0);
+        }
+        setDocCounts(counts);
+      })
+      .catch(() => {
+        /* the cards just omit the doc count */
+      });
+  }, []);
   const [entries, setEntries] = useState<KbEntrySummary[] | null>(null);
-  const [projects, setProjects] = useState<string[] | null>(null);
+  const [allProjects, setProjects] = useState<string[] | null>(null);
+  // PANT-960: the header client switcher scopes which projects are listed.
+  const { inScope, projectClients, reload: reloadClients } = useClientScope();
   // s1 (consus-phase25-project-registration-ux): GET /api/projects's new
   // `paths` map — name -> absolute repo path. Defaults to {} rather than
   // null so a lookup before the first load resolves (never renders a
@@ -493,7 +622,8 @@ function ProjectsSection() {
   // undefined for a project this map hasn't heard of yet.
   const [paths, setPaths] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
-  const [project, setProject] = useState<string | null>(null);
+  // PANT-960: an inbox entry opens straight onto its project.
+  const [project, setProject] = useState<string | null>(initialProject);
   const [refreshToken, setRefreshToken] = useState(0);
   const [ingesting, setIngesting] = useState(false);
   const [ingestError, setIngestError] = useState<string | null>(null);
@@ -541,6 +671,17 @@ function ProjectsSection() {
     loadProjects();
   }, [loadProjects]);
 
+  const projects = useMemo(() => allProjects?.filter((p) => inScope(p)) ?? null, [allProjects, inScope]);
+
+  // Switching to a client that doesn't own the open project drops back to
+  // that client's overview instead of showing a project outside the scope.
+  useEffect(() => {
+    if (project !== null && projects !== null && !projects.includes(project)) {
+      setProject(null);
+      setBranch(null);
+    }
+  }, [project, projects]);
+
   async function registerProject(name: string, path: string) {
     setAddingProject(true);
     setAddProjectError(null);
@@ -555,6 +696,7 @@ function ProjectsSection() {
         throw new Error(body.error ?? `HTTP ${res.status}`);
       }
       await loadProjects();
+      reloadClients();
       loadEntries();
       setProject(name);
       setBranch(null);
@@ -594,7 +736,12 @@ function ProjectsSection() {
         <p>Every registered project — scope to one to see its diagrams, docs, and KB entries, or see the shape of things across all.</p>
       </div>
 
-      <AddProjectForm onSubmit={registerProject} submitting={addingProject} error={addProjectError} />
+      <details className="add-project-fold" open={projects.length === 0 || Boolean(addProjectError) || undefined}>
+        <summary>
+          <span aria-hidden="true">+</span> Add a project
+        </summary>
+        <AddProjectForm onSubmit={registerProject} submitting={addingProject} error={addProjectError} />
+      </details>
 
       {projects.length === 0 ? (
         <div className="empty">
@@ -604,7 +751,7 @@ function ProjectsSection() {
         </div>
       ) : (
         <>
-          <div className="consus__nav" style={{ marginBottom: 18, marginLeft: 0 }}>
+          <div className="consus__nav" data-testid="project-nav" style={{ marginBottom: 18, marginLeft: 0 }}>
             <button
               className={`consus__nav-btn ${project === null ? "consus__nav-btn--active" : ""}`}
               onClick={() => {
@@ -628,6 +775,19 @@ function ProjectsSection() {
             ))}
           </div>
           {project === null ? (
+            <ProjectCards
+              projects={projects}
+              clients={projectClients}
+              decisions={decisions ?? []}
+              entries={entries}
+              docCounts={docCounts}
+              onOpen={(p) => {
+                setProject(p);
+                setBranch(null);
+              }}
+            />
+          ) : null}
+          {project === null ? (
             entries.length === 0 ? (
               <div className="empty">
                 <strong>No KB entries yet</strong>
@@ -635,12 +795,17 @@ function ProjectsSection() {
                 project above to see its docs and diagrams even before anything's been approved.
               </div>
             ) : (
-              <GlobalView entries={entries} onSelect={() => {}} />
+              <GlobalView entries={entries.filter((e) => inScope(e.source_repo))} onSelect={() => {}} />
             )
           ) : (
             <>
               <div className="project-actions">
                 {paths[project] ? <ProjectPathField path={paths[project]} /> : null}
+                <ProjectClientField
+                  project={project}
+                  client={projectClients[project] ?? null}
+                  onSaved={() => reloadClients()}
+                />
                 <button type="button" onClick={() => ingestRepo(project)} disabled={ingesting}>
                   {ingesting ? "Ingesting…" : "Ingest repo"}
                 </button>
@@ -666,6 +831,53 @@ function ProjectsSection() {
         </>
       )}
     </div>
+  );
+}
+
+/** The overview of every in-scope project: who it is for, and what is waiting in it. */
+function ProjectCards({
+  projects,
+  clients,
+  decisions,
+  entries,
+  docCounts,
+  onOpen,
+}: {
+  projects: string[];
+  clients: Record<string, string | null>;
+  decisions: DecisionItem[];
+  entries: KbEntrySummary[];
+  docCounts: Record<string, number>;
+  onOpen: (project: string) => void;
+}) {
+  return (
+    <ul className="project-cards" aria-label="Projects">
+      {projects.map((p) => {
+        const open = decisions.filter((d) => d.source_repo === p && !d.decided_at).length;
+        const kb = entries.filter((e) => e.source_repo === p).length;
+        return (
+          <li key={p}>
+            <button type="button" className="project-card" onClick={() => onOpen(p)}>
+              <span className="project-card__name">{p}</span>
+              <span className="project-card__client">{clients[p] ?? "No client"}</span>
+              <span className="project-card__stats">
+                <span>
+                  <b>{open}</b> open {open === 1 ? "decision" : "decisions"}
+                </span>
+                {docCounts[p] !== undefined ? (
+                  <span>
+                    <b>{docCounts[p]}</b> docs
+                  </span>
+                ) : null}
+                <span>
+                  <b>{kb}</b> KB
+                </span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -765,7 +977,7 @@ function ProjectDiagram({
           targetType: "diagram",
           diff,
           description,
-          requestedBy: "Mathew",
+          requestedBy: "operator",
         }),
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
@@ -782,14 +994,21 @@ function ProjectDiagram({
   if (!data) return <p className="state">Loading diagram…</p>;
 
   return (
-    <DiagramView
-      repo={repo}
-      epics={data.epics}
-      pendingProposal={pendingProposalId !== null}
-      onProposeChange={proposeChange}
-      auditEntries={auditEntries}
-      onPendingChangesChange={onPendingChangesChange}
-    />
+    <>
+      <SendOutPanel
+        target={{ type: "diagram", repo, kinds: ["cascade"] }}
+        onProposalCreated={() => loadAuditTrail(data.itemId)}
+      />
+      <DiagramView
+        repo={repo}
+        epics={data.epics}
+        pendingProposal={pendingProposalId !== null}
+        onProposeChange={proposeChange}
+        auditEntries={auditEntries}
+        onPendingChangesChange={onPendingChangesChange}
+      />
+      <AgentThreadsSection itemType="diagram" itemId={data.itemId} anchors={diagramNodeAnchors(data.epics)} />
+    </>
   );
 }
 
@@ -835,7 +1054,7 @@ function ProjectArchitectureDiagram({
           targetType: "diagram",
           diff,
           description,
-          requestedBy: "Mathew",
+          requestedBy: "operator",
         }),
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
@@ -851,7 +1070,9 @@ function ProjectArchitectureDiagram({
   if (!data) return <p className="state">Loading architecture diagram…</p>;
 
   return (
-    <ArchitectureDiagramView
+    <>
+      <SendOutPanel target={{ type: "diagram", repo, kinds: ["architecture", "architecture-full"] }} />
+      <ArchitectureDiagramView
       repo={repo}
       topLevel={data.topLevel}
       fullComponent={data.fullComponent}
@@ -859,6 +1080,7 @@ function ProjectArchitectureDiagram({
       pendingProposal={pendingProposalId !== null}
       onPendingChangesChange={onPendingChangesChange}
     />
+    </>
   );
 }
 
@@ -874,6 +1096,11 @@ function ProjectArchitectureDiagram({
  * to every doc client-side (the endpoint's response is repo-agnostic per
  * doc; see FeatureBrowser.tsx). Clicking a feature opens FeatureDetailView,
  * which stays read-only same as before — no onProposeChange wired in.
+ *
+ * PANT-965: an opened doc is now editable here too (useDocProposal — the
+ * same POST /api/proposals flow as the global Docs tab), `.mmd` diagrams
+ * open in MmdDiagramView, and "New doc" / "New diagram" open NewDocForm,
+ * which fires a new-file proposal for this repo.
  */
 function ProjectDocs({
   repo,
@@ -888,19 +1115,22 @@ function ProjectDocs({
    *  component's behavior byte-identical to before this story. */
   branch?: string | null;
 }) {
-  const [featureData, setFeatureData] = useState<{ features: Feature[]; overview: FeatureDoc[]; brand: FeatureDoc[] } | null>(
-    null,
-  );
+  const [featureData, setFeatureData] = useState<FeatureData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
   const [openDoc, setOpenDoc] = useState<
-    { format: "md" | "html"; content: string; path: string; phase: string | null } | null
+    { format: "md" | "html" | "mmd"; content: string; path: string; phase: string | null; itemId: string } | null
   >(null);
+  const [newDocKind, setNewDocKind] = useState<NewDocKind | null>(null);
+  const [created, setCreated] = useState<NewDocCreated | null>(null);
+  const docProposal = useDocProposal(openDoc?.itemId ?? null);
 
   useEffect(() => {
     setFeatureData(null);
     setSelectedFeature(null);
     setOpenDoc(null);
+    setNewDocKind(null);
+    setCreated(null);
     fetch(`/api/docs/features?project=${encodeURIComponent(repo)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then(
@@ -908,11 +1138,13 @@ function ProjectDocs({
           features: Array<Omit<Feature, "docs"> & { docs: Omit<FeatureDoc, "repo">[] }>;
           overview: Omit<FeatureDoc, "repo">[];
           brand?: Omit<FeatureDoc, "repo">[];
+          diagrams?: Omit<FeatureDoc, "repo">[];
         }) => {
           setFeatureData({
             features: body.features.map((f) => ({ ...f, docs: f.docs.map((d) => ({ ...d, repo })) })),
             overview: body.overview.map((d) => ({ ...d, repo })),
             brand: (body.brand ?? []).map((d) => ({ ...d, repo })),
+            diagrams: (body.diagrams ?? []).map((d) => ({ ...d, repo })),
           });
         },
       )
@@ -925,7 +1157,13 @@ function ProjectDocs({
     );
     if (res.ok) {
       const data = await res.json();
-      setOpenDoc({ format: data.format, content: data.content, path: filePath, phase: data.phase ?? null });
+      setOpenDoc({
+        format: data.format,
+        content: data.content,
+        path: filePath,
+        phase: data.phase ?? null,
+        itemId: data.itemId,
+      });
     }
   }
 
@@ -944,6 +1182,7 @@ function ProjectDocs({
           <button className="doc-back" onClick={() => setOpenDoc(null)}>
             ← Back to docs
           </button>
+          <SendOutPanel target={{ type: "doc", repo, path: openDoc.path }} />
           <FullPageDocViewer content={openDoc.content} title={openDoc.path} />
         </div>
       );
@@ -953,9 +1192,42 @@ function ProjectDocs({
         <button className="doc-back" onClick={() => setOpenDoc(null)}>
           ← Back to docs
         </button>
+        <SendOutPanel target={{ type: "doc", repo, path: openDoc.path }} />
         {branch ? <DocDiffCheck repo={repo} path={openDoc.path} branch={branch} /> : null}
-        <DocRenderer format={openDoc.format} content={openDoc.content} />
+        {openDoc.format === "mmd" ? (
+          <MmdDiagramView
+            path={openDoc.path}
+            content={openDoc.content}
+            onProposeChange={docProposal.proposeChange}
+            pendingProposal={docProposal.pendingProposal}
+            proposalFailureReason={docProposal.proposalFailureReason}
+            auditEntries={docProposal.auditEntries}
+          />
+        ) : (
+          <DocRenderer
+            format={openDoc.format}
+            content={openDoc.content}
+            onProposeChange={docProposal.proposeChange}
+            pendingProposal={docProposal.pendingProposal}
+            proposalFailureReason={docProposal.proposalFailureReason}
+            auditEntries={docProposal.auditEntries}
+          />
+        )}
       </div>
+    );
+  }
+
+  if (newDocKind) {
+    return (
+      <NewDocForm
+        repo={repo}
+        kind={newDocKind}
+        onCancel={() => setNewDocKind(null)}
+        onCreated={(result) => {
+          setCreated(result);
+          setNewDocKind(null);
+        }}
+      />
     );
   }
 
@@ -973,6 +1245,21 @@ function ProjectDocs({
   return (
     <div>
       <h3 className="dv__section-title">Docs</h3>
+      <div className="new-doc-actions">
+        <button type="button" onClick={() => setNewDocKind("doc")}>
+          New doc
+        </button>
+        <button type="button" onClick={() => setNewDocKind("diagram")}>
+          New diagram
+        </button>
+      </div>
+      {created ? (
+        <p className="state" role="status" data-testid="new-doc-created">
+          {created.proposal.status === "pending"
+            ? `Proposed new file ${created.path} — waiting for the harness to create it.`
+            : `Proposal for ${created.path} failed: ${created.proposal.failure_reason ?? "unknown error"}`}
+        </p>
+      ) : null}
       {empty ? (
         <div className="empty">
           <strong>No docs indexed yet</strong>
@@ -983,6 +1270,7 @@ function ProjectDocs({
           features={featureData.features}
           overview={featureData.overview}
           brand={featureData.brand}
+          diagrams={featureData.diagrams}
           onSelectFeature={setSelectedFeature}
           onOpenDoc={open}
         />
@@ -995,11 +1283,59 @@ function ProjectDocs({
 /* Section: KB backlog (search across all entries)                  */
 /* ---------------------------------------------------------------- */
 
+interface KbVersion {
+  id: number;
+  content: string;
+  author: string;
+  created_at: string;
+  state: string;
+}
+
+/** One KB entry: its current published text, rendered, and the version trail beneath it. */
+function KbEntryDetail({ entry }: { entry: BacklogEntry }) {
+  const [versions, setVersions] = useState<KbVersion[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setVersions(null);
+    setFailed(false);
+    fetch(`/api/kb-entries/${encodeURIComponent(entry.id)}/versions`)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(setVersions)
+      .catch(() => setFailed(true));
+  }, [entry.id]);
+
+  const current = versions && versions.length > 0 ? versions[versions.length - 1] : null;
+  const html = useMemo(() => (current ? (marked.parse(current.content, { async: false }) as string) : ""), [current]);
+
+  return (
+    <section className="kb-detail" aria-labelledby="kb-detail-title" aria-live="polite">
+      <h2 id="kb-detail-title">{entry.title}</h2>
+      <p className="kb-detail__meta">
+        {[entry.collection, entry.source_repo, entry.created_at?.slice(0, 10)].filter(Boolean).join(" · ")}
+      </p>
+      {failed ? <p className="state state--err">Could not load this entry's versions.</p> : null}
+      {!failed && versions === null ? <p className="state">Loading…</p> : null}
+      {current ? <div className="kb-detail__body doc-renderer" dangerouslySetInnerHTML={{ __html: html }} /> : null}
+      {versions && versions.length > 1 ? (
+        <ol className="kb-detail__versions" aria-label="Version history">
+          {[...versions].reverse().map((v, i) => (
+            <li key={v.id}>
+              {i === 0 ? "Current" : `v${versions.length - i}`} · {v.author} · {v.created_at.slice(0, 10)}
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </section>
+  );
+}
+
 function KbSection() {
   const [entries, setEntries] = useState<BacklogEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [collection, setCollection] = useState<KbCollection | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const load = useCallback((nextQuery: string, nextCollection: KbCollection | null) => {
     const params = new URLSearchParams();
@@ -1016,6 +1352,8 @@ function KbSection() {
     load(query, collection);
   }, [load, query, collection]);
 
+  const selected = entries?.find((e) => e.id === selectedId) ?? null;
+
   return (
     <div>
       <div className="consus__section-lead">
@@ -1023,19 +1361,34 @@ function KbSection() {
         <p>Browse and search every KB entry — the durable, versioned record of what's been decided.</p>
       </div>
       {error ? <p className="state state--err">Could not load the KB: {error}</p> : null}
-      <BacklogBrowser
-        entries={entries ?? []}
-        onSearch={setQuery}
-        onSelect={() => {}}
-        activeCollection={collection}
-        onSelectCollection={setCollection}
-      />
-      {entries && entries.length === 0 ? (
-        <div className="empty">
-          <strong>The backlog is empty</strong>
-          Once decisions are promoted to the KB store, they're searchable here with full version history.
+      <div className="kb-layout">
+        <div>
+          <BacklogBrowser
+            entries={entries ?? []}
+            onSearch={setQuery}
+            onSelect={setSelectedId}
+            activeCollection={collection}
+            onSelectCollection={setCollection}
+            selectedId={selectedId}
+          />
+          {entries && entries.length === 0 ? (
+            <div className="empty">
+              <strong>{query || collection ? "Nothing matches" : "The backlog is empty"}</strong>
+              {query || collection
+                ? "Try a different word, or clear the collection filter."
+                : "Once decisions are promoted to the KB store, they're searchable here with full version history."}
+            </div>
+          ) : null}
         </div>
-      ) : null}
+        {selected ? (
+          <KbEntryDetail key={selected.id} entry={selected} />
+        ) : (
+          <div className="empty">
+            <strong>Pick an entry to read it</strong>
+            Each entry keeps every published version, newest first.
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -1055,14 +1408,15 @@ function DocsSection() {
   // merging the results client-side while attaching `repo` to every doc —
   // never a single unscoped /api/docs/features call, which would lose
   // repo association entirely and make content-fetching ambiguous.
-  const [projects, setProjects] = useState<string[] | null>(null);
-  const [featureData, setFeatureData] = useState<{ features: Feature[]; overview: FeatureDoc[]; brand: FeatureDoc[] } | null>(
-    null,
-  );
+  const [allProjects, setProjects] = useState<string[] | null>(null);
+  // PANT-960: only the selected client's repos.
+  const { inScope } = useClientScope();
+  const projects = useMemo(() => allProjects?.filter((p) => inScope(p)) ?? null, [allProjects, inScope]);
+  const [featureData, setFeatureData] = useState<FeatureData | null>(null);
   const [selectedFeature, setSelectedFeature] = useState<Feature | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openDoc, setOpenDoc] = useState<
-    { format: "md" | "html"; content: string; path: string; repo: string; itemId: string; phase: string | null } | null
+    { format: "md" | "html" | "mmd"; content: string; path: string; repo: string; itemId: string; phase: string | null } | null
   >(null);
   const [pendingProposalId, setPendingProposalId] = useState<string | null>(null);
   const [proposalFailureReason, setProposalFailureReason] = useState<string | null>(null);
@@ -1085,7 +1439,7 @@ function DocsSection() {
   useEffect(() => {
     if (!projects) return;
     if (projects.length === 0) {
-      setFeatureData({ features: [], overview: [], brand: [] });
+      setFeatureData({ features: [], overview: [], brand: [], diagrams: [] });
       return;
     }
 
@@ -1093,6 +1447,7 @@ function DocsSection() {
       features: Array<{ epic: string; docCount: number; docs: Omit<FeatureDoc, "repo">[] }>;
       overview: Omit<FeatureDoc, "repo">[];
       brand?: Omit<FeatureDoc, "repo">[];
+      diagrams?: Omit<FeatureDoc, "repo">[];
     };
 
     Promise.all(
@@ -1106,6 +1461,7 @@ function DocsSection() {
         const byEpic = new Map<string, Feature>();
         const overview: FeatureDoc[] = [];
         const brand: FeatureDoc[] = [];
+        const diagrams: FeatureDoc[] = [];
         for (const { project, body } of results) {
           for (const f of body.features) {
             const docs = f.docs.map((d) => ({ ...d, repo: project }));
@@ -1119,9 +1475,10 @@ function DocsSection() {
           }
           overview.push(...body.overview.map((d) => ({ ...d, repo: project })));
           brand.push(...(body.brand ?? []).map((d) => ({ ...d, repo: project })));
+          diagrams.push(...(body.diagrams ?? []).map((d) => ({ ...d, repo: project })));
         }
         const features = Array.from(byEpic.values()).sort((a, b) => a.epic.localeCompare(b.epic));
-        setFeatureData({ features, overview, brand });
+        setFeatureData({ features, overview, brand, diagrams });
       })
       .catch((e) => setError(e.message));
   }, [projects]);
@@ -1178,7 +1535,7 @@ function DocsSection() {
           targetType: "doc",
           diff,
           description,
-          requestedBy: "Mathew",
+          requestedBy: "operator",
         }),
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
@@ -1215,7 +1572,12 @@ function DocsSection() {
               ← Back to docs
             </button>
           </div>
+          <SendOutPanel
+            target={{ type: "doc", repo: openDoc.repo, path: openDoc.path }}
+            onProposalCreated={() => loadAuditTrail(openDoc.itemId)}
+          />
           <FullPageDocViewer content={openDoc.content} title={openDoc.path} />
+          <AgentThreadsSection itemType="doc" itemId={openDoc.itemId} />
         </div>
       );
     }
@@ -1226,13 +1588,33 @@ function DocsSection() {
             ← Back to docs
           </button>
         </div>
-        <DocRenderer
-          format={openDoc.format}
-          content={openDoc.content}
-          onProposeChange={proposeChange}
-          pendingProposal={pendingProposalId !== null}
-          proposalFailureReason={proposalFailureReason}
-          auditEntries={auditEntries}
+        <SendOutPanel
+          target={{ type: "doc", repo: openDoc.repo, path: openDoc.path }}
+          onProposalCreated={() => loadAuditTrail(openDoc.itemId)}
+        />
+        {openDoc.format === "mmd" ? (
+          <MmdDiagramView
+            path={openDoc.path}
+            content={openDoc.content}
+            onProposeChange={proposeChange}
+            pendingProposal={pendingProposalId !== null}
+            proposalFailureReason={proposalFailureReason}
+            auditEntries={auditEntries}
+          />
+        ) : (
+          <DocRenderer
+            format={openDoc.format}
+            content={openDoc.content}
+            onProposeChange={proposeChange}
+            pendingProposal={pendingProposalId !== null}
+            proposalFailureReason={proposalFailureReason}
+            auditEntries={auditEntries}
+          />
+        )}
+        <AgentThreadsSection
+          itemType="doc"
+          itemId={openDoc.itemId}
+          anchors={openDoc.format === "md" ? docSectionAnchors(openDoc.content) : []}
         />
       </div>
     );
@@ -1248,7 +1630,12 @@ function DocsSection() {
         <h1>Docs</h1>
         <p>Generated briefs, PRDs, architecture, and plans — browsed by feature, rendered in-app.</p>
       </div>
-      <DocSearch onSearch={handleSearch} results={searchResults} onOpen={open} error={searchError} />
+      <DocSearch
+        onSearch={handleSearch}
+        results={searchResults?.filter((r) => inScope(r.repo)) ?? null}
+        onOpen={open}
+        error={searchError}
+      />
       {searchResults === null ? (
         empty ? (
           <div className="empty">
@@ -1261,6 +1648,7 @@ function DocsSection() {
             features={featureData.features}
             overview={featureData.overview}
             brand={featureData.brand}
+            diagrams={featureData.diagrams}
             onSelectFeature={setSelectedFeature}
             onOpenDoc={open}
           />
@@ -1291,15 +1679,23 @@ const EVENT_STATUSES: EventStatus[] = ["new", "in_progress", "done", "dismissed"
  * joins the querystring once the operator has actually picked it.
  */
 function EventsSection() {
-  const [events, setEvents] = useState<EventRow[] | null>(null);
+  const [allEvents, setEvents] = useState<EventRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [projects, setProjects] = useState<string[] | null>(null);
+  const [allProjects, setProjects] = useState<string[] | null>(null);
+  // PANT-960: only the selected client's repos, in the filter and the list.
+  const { inScope } = useClientScope();
+  const projects = useMemo(() => allProjects?.filter((p) => inScope(p)) ?? null, [allProjects, inScope]);
+  const events = useMemo(() => allEvents?.filter((ev) => inScope(ev.project)) ?? null, [allEvents, inScope]);
 
   const [project, setProject] = useState<string | null>(null);
   const [status, setStatus] = useState<EventStatus | null>(null);
   const [sort, setSort] = useState<EventSort | null>(null);
   const [order, setOrder] = useState<EventOrder | null>(null);
   const [viewMode, setViewMode] = useState<EventViewMode>("active");
+  // A project filter left over from another client would hide every event.
+  useEffect(() => {
+    if (project !== null && projects !== null && !projects.includes(project)) setProject(null);
+  }, [project, projects]);
 
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -1414,7 +1810,7 @@ function EventsSection() {
       const res = await fetch(`/api/events/${encodeURIComponent(proposingEvent.id)}/propose`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ description, requestedBy: "Mathew" }),
+        body: JSON.stringify({ description, requestedBy: "operator" }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}) as { error?: string });
@@ -1685,18 +2081,33 @@ function OnboardingScreen({
 /* App shell                                                        */
 /* ---------------------------------------------------------------- */
 
-type Tab = "decisions" | "projects" | "kb" | "docs" | "events";
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: "decisions", label: "Decisions" },
-  { id: "projects", label: "Projects" },
-  { id: "kb", label: "KB" },
-  { id: "docs", label: "Docs" },
-  { id: "events", label: "Events" },
-];
-
+/** PANT-960: the client scope (header switcher) wraps the whole app so every
+ *  section reads the same selected client. */
 export function App() {
-  const [tab, setTab] = useState<Tab>("decisions");
+  return (
+    <ClientScopeProvider>
+      <AppContent />
+      {/* Under Pantheon: asks for the operator token once, on the first refused action (shell/operatorSession.ts). */}
+      <OperatorSignInDialog />
+    </ClientScopeProvider>
+  );
+}
+
+/** Points `?selected=` at a decision before the Decisions tab mounts, which
+ *  is where useSelectedDecisionId reads it. */
+function selectDecisionInUrl(id: string): void {
+  const params = new URLSearchParams(window.location.search);
+  params.set("selected", id);
+  // A leftover ?survey= would win over the decision.
+  params.delete("survey");
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}?${params.toString()}${window.location.hash}`);
+}
+
+function AppContent() {
+  const [tab, setTab] = useTabRoute();
+  // PANT-960: the project an inbox entry jumped to, opened by ProjectsSection.
+  const [projectFocus, setProjectFocus] = useState<string | null>(null);
+  const { inScope, setClient } = useClientScope();
   const [decisions, setDecisions] = useState<DecisionItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [onboardingCheck, setOnboardingCheck] = useState<{ docsEmpty: boolean; kbEmpty: boolean } | null>(null);
@@ -1742,7 +2153,25 @@ export function App() {
     checkOnboarding();
   }, [reload, checkOnboarding]);
 
-  const openCount = decisions?.filter((d) => !d.decided_at).length ?? 0;
+  const openCount = decisions?.filter((d) => !d.decided_at && inScope(d.source_repo)).length ?? 0;
+
+  function selectTab(next: Tab) {
+    setProjectFocus(null);
+    setTab(next);
+  }
+
+  // Opening an inbox entry switches to its client (or "All clients" when it
+  // has none, which is the only scope that shows it), then to the item.
+  function openInboxEntry(entry: InboxEntry) {
+    setClient(entry.client);
+    if (entry.isDecision) {
+      selectDecisionInUrl(entry.itemId);
+      selectTab("decisions");
+    } else if (entry.repo) {
+      setTab("projects");
+      setProjectFocus(entry.repo);
+    }
+  }
 
   const isFirstRun =
     onboardingCheck !== null &&
@@ -1751,16 +2180,21 @@ export function App() {
     onboardingCheck.kbEmpty &&
     decisions.length === 0;
 
-  if (!error && (onboardingCheck === null || decisions === null)) {
-    return (
-      <div className="consus">
-        <SkinBackdrop skin={skin} />
-        <p className="state">Loading…</p>
-      </div>
-    );
-  }
+  const navActions = useMemo(
+    () =>
+      TABS.map((t) => ({
+        id: `go:${t.id}`,
+        label: `Go to ${t.label}`,
+        run: () => {
+          setProjectFocus(null);
+          setTab(t.id);
+        },
+      })),
+    [setTab],
+  );
+  const booting = !error && (onboardingCheck === null || decisions === null);
 
-  if (isFirstRun) {
+  if (!booting && isFirstRun) {
     return (
       <div className="consus">
         <SkinBackdrop skin={skin} />
@@ -1778,46 +2212,97 @@ export function App() {
   return (
     <div className="consus">
       <SkinBackdrop skin={skin} />
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <header className="consus__masthead">
-        <div className="consus__brand">
+        <a
+          className="consus__brand"
+          href={pathForTab("decisions")}
+          aria-label="Consus, go to Decisions"
+          onClick={(e) => {
+            e.preventDefault();
+            selectTab("decisions");
+          }}
+        >
           {skin === "harness" ? <HarnessWindowDots /> : null}
           <span className="consus__brand-mark">
-            <MastheadMark />
+            <MastheadMark size={30} />
           </span>
-          Consus
-          <span className="consus__brand-sub">decision &amp; knowledge surface</span>
-        </div>
-        <nav className="consus__nav">
+          <span className="consus__brand-name">Consus</span>
+          <span className="consus__brand-sub">decisions &amp; knowledge</span>
+        </a>
+        <nav className="consus__nav" aria-label="Sections">
           {TABS.map((t) => (
             <button
               key={t.id}
+              type="button"
               className={`consus__nav-btn ${tab === t.id ? "consus__nav-btn--active" : ""}`}
-              onClick={() => setTab(t.id)}
+              aria-current={tab === t.id ? "page" : undefined}
+              onClick={() => selectTab(t.id)}
             >
-              {t.label}
-              {t.id === "decisions" && openCount > 0 ? <span className="consus__nav-count">{openCount}</span> : null}
+              <Icon name={t.id} />
+              <span className="consus__nav-label">{t.label}</span>
+              {t.id === "decisions" && openCount > 0 ? (
+                <span key={openCount} className="consus__nav-count" aria-label={`${openCount} open`}>
+                  {openCount}
+                </span>
+              ) : null}
             </button>
           ))}
         </nav>
-        <ThemeSkinPicker />
-        {/* s4 (consus-phase18): universal across all 3 skins, not decoration
-            exclusive to Harness — mounted once, here, so ⌘K/Ctrl+K works
-            regardless of which tab or skin is active. */}
-        <CommandPalette />
+        <div className="consus__tools">
+          {/* s4 (consus-phase18): universal across all skins, mounted once here so ⌘K/Ctrl+K works
+              regardless of which tab or skin is active. */}
+          <CommandPalette extraActions={navActions} />
+          <OperatorSessionButton />
+          <DisplayMenu />
+        </div>
       </header>
 
-      {/* s1 (consus-phase19): visible on every tab regardless of which is
-          active, same as the masthead itself — see design-discussion.md. */}
+      {/* s1 (consus-phase19): visible on every tab regardless of which is active. */}
       <HarnessConnectBanner />
 
-      <main className="consus__main">
-        {error ? <p className="state state--err">Could not load decisions: {error}</p> : null}
-        {tab === "decisions" ? <DecisionsSection decisions={decisions} reload={reload} /> : null}
-        {tab === "projects" ? <ProjectsSection /> : null}
-        {tab === "kb" ? <KbSection /> : null}
-        {tab === "docs" ? <DocsSection /> : null}
-        {tab === "events" ? <EventsSection /> : null}
+      <main id="main" tabIndex={-1} className="consus__main">
+        {error ? (
+          <div className="empty empty--error" role="alert">
+            <strong>Could not load decisions</strong>
+            {error}. Check that the Consus server is running, then{" "}
+            <button type="button" onClick={() => window.location.reload()}>
+              try again
+            </button>
+            .
+          </div>
+        ) : null}
+        {booting ? <ShellSkeleton /> : null}
+        {!booting ? (
+          <div key={tab} className="view-enter">
+            {tab === "decisions" ? <DecisionsSection decisions={decisions} reload={reload} /> : null}
+            {tab === "inbox" ? <InboxSection onOpen={openInboxEntry} /> : null}
+            {tab === "projects" ? (
+              <ProjectsSection key={projectFocus ?? ""} initialProject={projectFocus} decisions={decisions} />
+            ) : null}
+            {tab === "kb" ? <KbSection /> : null}
+            {tab === "docs" ? <DocsSection /> : null}
+            {tab === "events" ? <EventsSection /> : null}
+          </div>
+        ) : null}
       </main>
+    </div>
+  );
+}
+
+/** Painted instead of a bare "Loading…" so the masthead and nav are there from the first frame. */
+function ShellSkeleton() {
+  return (
+    <div className="skeleton" role="status" aria-live="polite" aria-busy="true">
+      <span className="visually-hidden">Loading Consus…</span>
+      <div className="skeleton__bar skeleton__bar--title" />
+      <div className="skeleton__bar skeleton__bar--line" />
+      <div className="skeleton__grid">
+        <div className="skeleton__card" />
+        <div className="skeleton__card skeleton__card--wide" />
+      </div>
     </div>
   );
 }

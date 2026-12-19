@@ -1,6 +1,6 @@
 site_name: Consus Docs
 site_url: https://mdostal.github.io/consus/docs/
-site_description: Documentation for Consus — the architect tool for any repo
+site_description: Documentation for Consus, the local decision queue, doc browser and diagram editor for any repo
 repo_url: https://github.com/mdostal/consus
 repo_name: mdostal/consus
 docs_dir: docs
@@ -8,26 +8,31 @@ site_dir: docs_site
 
 theme:
   name: material
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  # Fonts are self-hosted (docs/assets/fonts, wired in stylesheets/extra.css): no request to Google Fonts.
+  font: false
   palette:
-    - scheme: default
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
       primary: custom
       accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
-    - scheme: slate
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
       primary: custom
       accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
-  font:
-    text: IBM Plex Sans
-    code: IBM Plex Mono
   features:
     - navigation.instant
     - navigation.sections
     - navigation.expand
+    - navigation.top
+    - content.code.copy
     - toc.follow
     - search.suggest
     - search.highlight
@@ -60,16 +65,23 @@ nav:
     - Installation: getting-started/installation.md
     - First Project: getting-started/first-project.md
     - Desktop App: getting-started/desktop-app.md
+  - Using Consus:
+    - Decisions and surveys: guides/decisions-and-surveys.md
+    - Inbox and clients: guides/inbox-and-clients.md
+    - Docs, diagrams and send out: guides/docs-diagrams-send-out.md
+    - Command palette and shortcuts: guides/command-palette.md
   - Concepts:
     - Core Loop: concepts/core-loop.md
     - Architecture: concepts/architecture.md
     - Decisions: concepts/decisions.md
     - Knowledge Base: concepts/knowledge-base.md
+    - Trust and security: concepts/trust-and-security.md
   - Configuration: configuration.md
-  - API Reference: api/index.md
+  - API Reference: api-reference.md
   - Agent Integration:
     - Claude Code Skill: agent-integration/skill.md
     - Harness Transport: agent-integration/harness-transport.md
+    - Agent Threads: agent-integration/threads.md
     - Examples: agent-integration/examples.md
   - Visual System:
     - Skins: visual/skins.md
@@ -78,3 +90,7 @@ nav:
   - Project:
     - Vision: project/vision.md
     - Changelog: project/changelog.md
+    - What Consus is: consus-definition.md
+    - North star: north-star.md
+    - Prior art: prior-art.md
+    - Lineage inventory: delphi-lineage-inventory.md

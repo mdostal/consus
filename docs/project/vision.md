@@ -15,7 +15,7 @@ a fixed boundary, not an open question (see below).
 
 ---
 
-## ① Current — where it is now (v0.17.0)
+## ① Current — where it is now (v0.17.2)
 
 Consus runs as a **Fastify server on `:8722`**, bound to `127.0.0.1` by default, backed by a local
 **SQLite** file (`.pHive/consus.sqlite`), started with `npm run dev` (server + Vite web) or
@@ -35,7 +35,7 @@ Consus runs as a **Fastify server on `:8722`**, bound to `127.0.0.1` by default,
   diagrams, and docs); `GET /api/diagrams` (epic/story cascade) + `/api/diagrams/:repo/architecture`
   (real per-repo directory-structure diagram); `GET /api/events` + `/history` + `PATCH .../status` +
   `POST .../propose` (the pre-decision review queue); `GET /api/items/:id/audit-trail`; artifact
-  links. Full contract in the [API Reference](../api/index.md).
+  links. Full contract in the [API Reference](../api-reference.md).
 - **Store** — idempotent SQLite migration; `items`, `audit_log`, `doc_index`, `kb_entries`,
   `kb_versions`, `proposals`, `events` with append-only versioning (a decided item never loses
   history).
@@ -119,11 +119,19 @@ repo's own architecture legible and editable without digging through files by ha
 
 These are settled, not open questions:
 
-- **Standalone-only.** Zero live coupling to any specific external system — `server/adapters/`
-  contains only `doc-scanner/`.
+- **Standalone-only.** No client for any specific external system — `server/adapters/` contains
+  only the local `doc-scanner/` and `gitdocs/`. Other systems reach Consus through its generic REST
+  seams (`POST /api/questions/import`, `POST /api/proposals/:id/result`,
+  `POST /api/threads/:id/replies`) and the generic outbound webhooks: proposals on the harness
+  webhook transport, and answers, verdicts and needs-context requests as `consus.*` events on
+  `CONSUS_EVENTS_WEBHOOK_URL` (PANT-998). The Pantheon transport, both Pantheon pullers (PANT-969,
+  PANT-813 Q1=B) and the Pantheon-addressed pushes (PANT-998) are gone. **One known exception
+  remains:** with `PANTHEON_API_URL` set, `POST /api/projects/:project/ingest` checks tenant repo
+  paths against Pantheon core-api's repo-access facade.
 - **Harness interaction only through the generic seam.** `HarnessTransport` is the sole
   integration point for "propose a change and let something apply it," with no knowledge of what's
   configured on the other end.
+- **No polling.** Consus never polls another system; everything arrives through a push.
 - **Local-only by default.** `127.0.0.1` binding on both the Vite dev server and the Fastify
   server unless explicitly overridden. The production server reads `HOST` (default `127.0.0.1`)
   so a containerized deploy can bind `0.0.0.0` — nothing changes for anyone who doesn't set it.
@@ -140,4 +148,4 @@ These are settled, not open questions:
   UI. Keep this doc's own claim ("a harness author should be able to use Consus from this doc
   alone") true as new routes ship — it drifted behind real code more than once already.
 
-New here? Read `.pHive/planning/vision-and-way-of-working.md` and `.pHive/planning/backlog.md` in the repo for the fuller current-state picture, then see the [API Reference](../api/index.md) for the HTTP contract. Land a test with your change.
+New here? Read `.pHive/planning/vision-and-way-of-working.md` and `.pHive/planning/backlog.md` in the repo for the fuller current-state picture, then see the [API Reference](../api-reference.md) for the HTTP contract. Land a test with your change.

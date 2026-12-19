@@ -216,7 +216,7 @@ describe("SurveyView", () => {
             ok: true,
             json: () =>
               Promise.resolve([
-                { id: "att-1", item_id: "m-1", file_name: "m1-only.png", mime_type: "image/png", size: 10, actor: "Mathew", created_at: "2026-08-12T00:00:00Z" },
+                { id: "att-1", item_id: "m-1", file_name: "m1-only.png", mime_type: "image/png", size: 10, actor: "operator", created_at: "2026-08-12T00:00:00Z" },
               ]),
           });
         }
@@ -250,7 +250,7 @@ describe("SurveyView", () => {
       if (url === "/api/items/m-1/comments") {
         return Promise.resolve({
           ok: true,
-          json: () => Promise.resolve([{ id: 1, author: "Mathew", body: "m1-only comment", createdAt: "2026-08-01T00:00:00Z" }]),
+          json: () => Promise.resolve([{ id: 1, author: "operator", body: "m1-only comment", createdAt: "2026-08-01T00:00:00Z" }]),
         });
       }
       if (url === "/api/items/m-2/comments") {
@@ -305,6 +305,39 @@ describe("SurveyView", () => {
     expect(screen.getByText("Ship now or wait?")).toBeInTheDocument();
     expect(screen.getByText("Which features to ship?")).toBeInTheDocument();
     expect(screen.getByText("0 of 2 answered")).toBeInTheDocument();
+  });
+
+  it("warns 'No context attached' only on members with zero supporting material (PANT-919)", async () => {
+    globalThis.fetch = makeFetch([
+      { ...MEMBER_OPEN, supporting_material_count: 0 },
+      { ...MEMBER_OPEN_2, supporting_material_count: 3 },
+      MEMBER_DECIDED, // no count reported (older server): no false alarm
+    ]);
+    render(<SurveyView surveyId="s-1" surveyTitle="Context Survey" />);
+    await waitFor(() => expect(screen.queryByText(/loading survey/i)).not.toBeInTheDocument());
+
+    expect(within(screen.getByTestId("survey-member-m-1")).getByTestId("no-context-warning")).toHaveTextContent(
+      /no context attached/i,
+    );
+    expect(within(screen.getByTestId("survey-member-m-2")).queryByTestId("no-context-warning")).toBeNull();
+    expect(within(screen.getByTestId("survey-member-m-3")).queryByTestId("no-context-warning")).toBeNull();
+  });
+
+  it("shows 'Research requested' once needs-context was sent, and hides it when material arrives (PANT-938)", async () => {
+    globalThis.fetch = makeFetch([
+      { ...MEMBER_OPEN, supporting_material_count: 0, needs_context_requested_at: "2026-10-08T05:00:00.000Z" },
+      { ...MEMBER_OPEN_2, supporting_material_count: 0, needs_context_requested_at: null },
+      { ...MEMBER_DECIDED, supporting_material_count: 2, needs_context_requested_at: "2026-10-08T05:00:00.000Z" },
+    ]);
+    render(<SurveyView surveyId="s-1" surveyTitle="Requested Survey" />);
+    await waitFor(() => expect(screen.queryByText(/loading survey/i)).not.toBeInTheDocument());
+
+    expect(within(screen.getByTestId("survey-member-m-1")).getByTestId("no-context-requested")).toHaveTextContent(
+      `Research requested ${new Date("2026-10-08T05:00:00.000Z").toLocaleString()}`,
+    );
+    expect(within(screen.getByTestId("survey-member-m-2")).getByTestId("no-context-warning")).toBeInTheDocument();
+    expect(within(screen.getByTestId("survey-member-m-2")).queryByTestId("no-context-requested")).toBeNull();
+    expect(within(screen.getByTestId("survey-member-m-3")).queryByTestId("no-context-warning")).toBeNull();
   });
 
   beforeEach(() => {

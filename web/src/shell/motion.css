@@ -1,0 +1,292 @@
+/* Motion for the shell and the decision flow.
+ *
+ * Rules (motion-director / web-motion-auditor):
+ *  - motion explains a state change: a view arriving, a row appearing, a verdict recorded;
+ *  - transform and opacity only, 120-360 ms, one ease-out curve (--consus-ease-out);
+ *  - hover movement only where hover exists;
+ *  - everything below has a still end state, and the single reduced-motion block at the end
+ *    removes the movement while keeping every state change visible.
+ */
+
+@keyframes consus-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes consus-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes consus-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes consus-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes consus-shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes consus-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes consus-ring {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A view arriving: the section under <main> rises into place. */
+.view-enter {
+  animation: consus-rise var(--consus-dur-slow, 360ms) var(--consus-ease-out, ease-out) both;
+}
+
+/* Lists arrive row by row (first ten only, so a long list never makes you wait). */
+.decision-list__group > li,
+.project-cards > li,
+.backlog-browser ul > li,
+.events-list tbody tr,
+.kb-detail {
+  animation: consus-rise var(--consus-dur-slow, 360ms) var(--consus-ease-out, ease-out) both;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+.decision-list__group > li:nth-child(1),
+.project-cards > li:nth-child(1),
+.backlog-browser ul > li:nth-child(1),
+.events-list tbody tr:nth-child(1) {
+  --i: 0;
+}
+.decision-list__group > li:nth-child(2),
+.project-cards > li:nth-child(2),
+.backlog-browser ul > li:nth-child(2),
+.events-list tbody tr:nth-child(2) {
+  --i: 1;
+}
+.decision-list__group > li:nth-child(3),
+.project-cards > li:nth-child(3),
+.backlog-browser ul > li:nth-child(3),
+.events-list tbody tr:nth-child(3) {
+  --i: 2;
+}
+.decision-list__group > li:nth-child(4),
+.project-cards > li:nth-child(4),
+.backlog-browser ul > li:nth-child(4),
+.events-list tbody tr:nth-child(4) {
+  --i: 3;
+}
+.decision-list__group > li:nth-child(5),
+.project-cards > li:nth-child(5),
+.backlog-browser ul > li:nth-child(5),
+.events-list tbody tr:nth-child(5) {
+  --i: 4;
+}
+.decision-list__group > li:nth-child(6),
+.project-cards > li:nth-child(6),
+.backlog-browser ul > li:nth-child(6),
+.events-list tbody tr:nth-child(6) {
+  --i: 5;
+}
+.decision-list__group > li:nth-child(7),
+.project-cards > li:nth-child(7),
+.backlog-browser ul > li:nth-child(7),
+.events-list tbody tr:nth-child(7) {
+  --i: 6;
+}
+.decision-list__group > li:nth-child(8),
+.project-cards > li:nth-child(8),
+.backlog-browser ul > li:nth-child(8),
+.events-list tbody tr:nth-child(8) {
+  --i: 7;
+}
+.decision-list__group > li:nth-child(9),
+.project-cards > li:nth-child(9),
+.backlog-browser ul > li:nth-child(9),
+.events-list tbody tr:nth-child(9) {
+  --i: 8;
+}
+.decision-list__group > li:nth-child(10),
+.project-cards > li:nth-child(10),
+.backlog-browser ul > li:nth-child(10),
+.events-list tbody tr:nth-child(10) {
+  --i: 9;
+}
+
+/* The decision pane re-keys per decision, so it eases in when you move down the list. */
+.dv {
+  animation: consus-fade var(--consus-dur-base, 200ms) var(--consus-ease-out, ease-out) both;
+}
+
+/* Tabs: the active mark grows out from the centre; the open count bumps when it changes. */
+.consus__masthead .consus__nav-btn::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform var(--consus-dur-base, 200ms) var(--consus-ease-out, ease-out);
+}
+.consus__masthead .consus__nav-btn--active::after {
+  transform: scaleX(1);
+}
+@media (max-width: 860px) {
+  .consus__masthead .consus__nav-btn::after {
+    display: none;
+  }
+}
+.consus__nav-count {
+  animation: consus-bump var(--consus-dur-slow, 360ms) var(--consus-ease-out, ease-out);
+}
+
+/* Buttons and rows: hover lift only on devices that hover. */
+@media (hover: hover) and (pointer: fine) {
+  .project-card,
+  .decision-list__row,
+  .backlog-browser li button {
+    transition:
+      transform var(--consus-dur-fast, 120ms) var(--consus-ease-out, ease-out),
+      border-color var(--consus-dur-fast, 120ms),
+      background-color var(--consus-dur-fast, 120ms);
+  }
+  .project-card:hover,
+  .backlog-browser li button:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* The View menu opens from its button. */
+.display-menu__panel:not([hidden]) {
+  transform-origin: top right;
+  animation: consus-pop var(--consus-dur-base, 200ms) var(--consus-ease-out, ease-out);
+}
+.command-palette__panel {
+  animation: consus-pop var(--consus-dur-base, 200ms) var(--consus-ease-out, ease-out);
+}
+.command-palette__backdrop {
+  animation: consus-fade var(--consus-dur-base, 200ms) linear;
+}
+
+/* Folded sections open by fading in their content. */
+.dv__fold[open] > :not(summary) {
+  animation: consus-fade var(--consus-dur-base, 200ms) var(--consus-ease-out, ease-out);
+}
+.dv__fold > summary::before {
+  transition: transform var(--consus-dur-base, 200ms) var(--consus-ease-out, ease-out);
+}
+
+/* Loading skeleton breathes. */
+.skeleton__bar,
+.skeleton__card {
+  animation: consus-shimmer 1.4s ease-in-out infinite;
+}
+
+/* The moment that matters: a verdict is recorded. The ring settles and the tick draws itself. */
+.dv__recorded {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: consus-rise var(--consus-dur-slow, 360ms) var(--consus-ease-out, ease-out) both;
+}
+.recorded-check {
+  flex: none;
+  color: var(--consus-good);
+}
+.recorded-check__ring {
+  transform-origin: center;
+  animation: consus-ring var(--consus-dur-slow, 360ms) var(--consus-ease-out, ease-out) both;
+}
+.recorded-check__tick {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: consus-draw 320ms var(--consus-ease-out, ease-out) 160ms forwards;
+}
+
+/* Theme and skin changes cross-fade (View Transitions API, where it exists). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--consus-dur-slow, 360ms);
+  animation-timing-function: var(--consus-ease-out, ease-out);
+}
+
+/* One reduced-motion block for this file: no movement, same end states. */
+@media (prefers-reduced-motion: reduce) {
+  .view-enter,
+  .decision-list__group > li,
+  .project-cards > li,
+  .backlog-browser ul > li,
+  .events-list tbody tr,
+  .kb-detail,
+  .dv,
+  .dv__recorded,
+  .display-menu__panel:not([hidden]),
+  .command-palette__panel,
+  .command-palette__backdrop,
+  .dv__fold[open] > :not(summary),
+  .consus__nav-count,
+  .recorded-check__ring {
+    animation: none;
+  }
+  .skeleton__bar,
+  .skeleton__card {
+    animation: none;
+  }
+  .recorded-check__tick {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .consus__masthead .consus__nav-btn::after,
+  .dv__fold > summary::before,
+  .project-card,
+  .decision-list__row,
+  .backlog-browser li button {
+    transition: none;
+  }
+  .project-card:hover,
+  .backlog-browser li button:hover {
+    transform: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

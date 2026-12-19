@@ -1,4 +1,5 @@
-import { useThemePreference, type ThemePreference } from "./useThemePreference";
+import { applyThemeToDocument, useThemePreference, type ThemePreference } from "./useThemePreference";
+import { crossfade } from "../shell/motion";
 import { useSkinPreference, type SkinPreference } from "./useSkinPreference";
 
 const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
@@ -32,7 +33,13 @@ export function ThemeSkinPicker() {
         <select
           aria-label="Theme"
           value={theme}
-          onChange={(e) => setTheme(e.target.value as ThemePreference)}
+          onChange={(e) => {
+            const next = e.target.value as ThemePreference;
+            // Apply the attribute inside the transition so the cross-fade has a before and an after;
+            // the hook re-applies the same value in its effect.
+            crossfade(() => applyThemeToDocument(next));
+            setTheme(next);
+          }}
         >
           {THEME_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>

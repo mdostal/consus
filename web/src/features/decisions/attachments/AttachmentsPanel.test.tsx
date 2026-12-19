@@ -40,7 +40,7 @@ function buildAttachmentsFetchMock(initial: Attachment[], opts: { uploadFails?: 
         file_name: file.name,
         mime_type: file.type,
         size: file.size,
-        actor: "Mathew",
+        actor: "operator",
         created_at: "2026-08-12T00:00:00Z",
       };
       attachments = [...attachments, created];
@@ -66,7 +66,7 @@ function makeAttachment(id: string, file_name: string): Attachment {
     file_name,
     mime_type: "application/pdf",
     size: 1024,
-    actor: "Mathew",
+    actor: "operator",
     created_at: "2026-08-12T00:00:00Z",
   };
 }
@@ -134,7 +134,7 @@ describe("AttachmentsPanel", () => {
     expect(postCall).toBeTruthy();
     const postInit = fn.mock.calls.find(([u, i]) => u === "/api/items/item-1/attachments" && (i as RequestInit)?.method === "POST")![1] as RequestInit;
     const formData = postInit.body as FormData;
-    expect(formData.get("actor")).toBe("Mathew");
+    expect(formData.get("actor")).toBe("operator");
   });
 
   it("shows a specific error and adds no phantom attachment when the server rejects the upload (400 disallowed type)", async () => {

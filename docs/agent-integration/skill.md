@@ -44,6 +44,11 @@ Returns every open, undecided item carrying a `decision_payload` (the `dostal:de
 
 ### Submitting a verdict
 
+**Under Pantheon** (Consus started with `PANTHEON_API_URL` or `PANTHEON_OPERATOR_TOKEN`) a verdict,
+a decide, a close, filing a decision, a proposal and a thread message are the operator's: they need
+Pantheon's operator token (`X-Pantheon-Operator-Token`) and answer 401 to an agent. An agent asks;
+the operator answers in Janus or in Consus's own UI, signed in with that token. See "Operator routes" in the [API Reference](../api-reference.md#operator-routes-under-pantheon).
+
 ```
 POST /api/items/:id/decide
 Body: { "actor": "<your agent/harness identity>", "newStatus": "<verdict-derived status>" }
@@ -87,7 +92,7 @@ Useful if your harness wants to show the operator *why* a decision exists (its s
 
 ### What this skill does NOT cover yet
 
-This skill is deliberately scoped to the decision queue (read/verdict/push). Real capabilities that exist but aren't documented here yet: comment threads (`GET`/`POST /api/items/:id/comments`), proposing a change to a doc or diagram (`POST /api/proposals`), and the multi-repo event review queue (`GET /api/events`). See the full [API Reference](../api/index.md) for the current contract.
+This skill is deliberately scoped to the decision queue (read/verdict/push). Real capabilities that exist but aren't documented here yet: comment threads (`GET`/`POST /api/items/:id/comments`), proposing a change to a doc or diagram (`POST /api/proposals`), and the multi-repo event review queue (`GET /api/events`). See the full [API Reference](../api-reference.md) for the current contract.
 
 ### Standalone vs. Pantheon-plugin mode
 

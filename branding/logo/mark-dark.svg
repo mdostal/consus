@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="t">
+  <title id="t">Consus</title>
+  <defs>
+    <mask id="crease" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128">
+      <rect width="128" height="128" fill="#fff"/>
+      <path d="M63 91V71M63 71L54 52M63 71L72 52" fill="none" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <path d="M99 32.5A48 48 0 1 0 99 95.5" fill="none" stroke="#C9BEFF" stroke-width="15"/>
+  <path d="M63 31C83 44 84 76 63 98C42 76 43 44 63 31Z" fill="#E8AE44" mask="url(#crease)"/>
+</svg>

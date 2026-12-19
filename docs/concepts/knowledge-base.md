@@ -48,7 +48,7 @@ Three paths:
 
 1. **From a verdict** — when a decision item is resolved, Consus optionally promotes it to a KB entry under the `boundary-decisions` or `general` collection
 2. **From a doc approval** — an approved edit proposal (`POST /api/proposals/:id/result`) can promote the approved diff to a KB entry
-3. **Directly via API** — a harness can write a KB entry directly (see [API Reference](../api/index.md) for the KB routes)
+3. **Directly via API** — a harness can write a KB entry directly (see [API Reference](../api-reference.md) for the KB routes)
 
 ---
 
@@ -63,4 +63,4 @@ The KB routes (under `/api/kb/`) let any harness:
 
 This is how a harness that has pushed many decisions can also retrieve the current ground truth — asking "what have we already decided about caching?" before pushing a new decision that might duplicate a settled question.
 
-See [API Reference](../api/index.md) for the full KB route contract.
+See [API Reference](../api-reference.md) for the full KB route contract.

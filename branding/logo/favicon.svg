@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="t">
+  <title id="t">Consus</title>
+  <rect width="128" height="128" rx="28" fill="#362B6B"/>
+  <path d="M97 38A42 42 0 1 0 97 90" fill="none" stroke="#FAF7F0" stroke-width="15"/>
+  <path d="M62 36C80 48 81 76 62 96C43 76 44 48 62 36Z" fill="#E8AE44"/>
+</svg>
