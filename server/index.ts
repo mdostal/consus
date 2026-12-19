@@ -30,6 +30,7 @@ import { loadProjectRegistry } from "./config/project-registry.js";
 import { StdioHarnessTransport, FileHarnessTransport, WebhookHarnessTransport, NOOP_HARNESS_TRANSPORT, transportName, type HarnessTransport } from "./harness/transport.js";
 import { isSyncDegraded } from "./webhooks/sync-status.js";
 import { eventsWebhookUrlFromEnv } from "./webhooks/events.js";
+import { decisionNotifyUrlFromEnv } from "./webhooks/decision-notify.js";
 import { setOutboundHeaderProvider } from "./webhooks/outbound-headers.js";
 import {
   OPERATOR_TOKEN_HEADER,
@@ -217,7 +218,7 @@ export function buildServer({
   registerFsRoutes(app, { allowedRoots: operatorToken ? discoveryRoots : undefined, protectedDirs });
   registerKbRoutes(app, { db });
   registerArtifactLinkRoutes(app, { db });
-  registerDecisionRoutes(app, { db });
+  registerDecisionRoutes(app, { db, publicUrl });
   registerInteractionRoutes(app, { db });
   registerProposalRoutes(app, { db, transport });
   registerDiagramRoutes(app, { db, repos });
@@ -227,7 +228,7 @@ export function buildServer({
   registerAttachmentRoutes(app, { db, storageAdapter });
   registerDesignAssetRoutes(app, { repos });
   registerSurveyRoutes(app, { db });
-  registerQuestionRoutes(app, { db });
+  registerQuestionRoutes(app, { db, publicUrl });
   registerInboxRoutes(app, { db, repos });
   const activeTransport = transportName(transport);
   registerThreadRoutes(app, {
@@ -316,6 +317,8 @@ if (isMain) {
 
   // Fail at startup on a malformed CONSUS_EVENTS_WEBHOOK_URL rather than on the first verdict.
   eventsWebhookUrlFromEnv(process.env);
+  // PANT-2953: same for the operator's decision-notification webhook.
+  decisionNotifyUrlFromEnv(process.env);
 
   // Agent threads (PANT-962): CONSUS_THREAD_WEBHOOK_URL, else the harness above.
   const threadNotifier = selectThreadNotifier(process.env, transport, transportName(transport));

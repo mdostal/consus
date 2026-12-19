@@ -5,9 +5,18 @@ import {
   importQuestionTicket,
   type QuestionItem,
 } from "../questions/import.js";
+import { envDecisionNotifyUrl, notifyDecision, questionsImportedNotification } from "../webhooks/decision-notify.js";
 
 export interface QuestionRoutesOptions {
   db: Database.Database;
+  /** PANT-2953: operator notification webhook (server/webhooks/decision-notify.ts). When set
+   *  (or CONSUS_DECISION_NOTIFY_WEBHOOK_URL is), each newly imported ticket fires one
+   *  `consus.questions.imported` POST. */
+  decisionNotifyUrl?: string;
+  /** Base URL for the link in that notification (CONSUS_PUBLIC_URL). Unset: the request's own host. */
+  publicUrl?: string;
+  /** Override the fetch implementation — test seam. */
+  fetch?: typeof globalThis.fetch;
 }
 
 interface ImportBody {
@@ -37,7 +46,10 @@ function isQuestionItem(q: unknown): q is QuestionItem {
  * or tells Consus the ticket was cancelled/answered elsewhere, over plain
  * REST. Consus never polls for questions.
  */
-export function registerQuestionRoutes(app: FastifyInstance, { db }: QuestionRoutesOptions): void {
+export function registerQuestionRoutes(
+  app: FastifyInstance,
+  { db, decisionNotifyUrl, publicUrl, fetch: fetchImpl }: QuestionRoutesOptions,
+): void {
   app.post<{ Body: ImportBody }>("/api/questions/import", async (request, reply) => {
     const { ticket_id, identifier, questions } = request.body ?? {};
 
@@ -53,8 +65,20 @@ export function registerQuestionRoutes(app: FastifyInstance, { db }: QuestionRou
 
     const result = importQuestionTicket(db, { ticket_id, identifier: identifier ?? null, questions });
     switch (result.status) {
-      case "created":
+      case "created": {
+        // PANT-2953: one heads-up per imported ticket, not one per question. A re-import ("exists") sends nothing.
+        const notifyUrl = decisionNotifyUrl ?? envDecisionNotifyUrl();
+        if (notifyUrl) {
+          void notifyDecision(
+            questionsImportedNotification(
+              { ticketId: ticket_id, identifier: identifier ?? null, surveyId: result.surveyId, decisionIds: result.itemIds },
+              publicUrl ?? `${request.protocol}://${request.host}`,
+            ),
+            { webhookUrl: notifyUrl, fetch: fetchImpl ?? globalThis.fetch },
+          );
+        }
         return reply.code(201).send({ ticket_id, survey_id: result.surveyId, item_ids: result.itemIds });
+      }
       case "exists":
         return reply.code(200).send({ ticket_id, survey_id: result.surveyId });
       case "unmappable":
