@@ -16,6 +16,7 @@ import { classifyItem } from "../decision-contract/classifier.js";
 import { nativeContextCount } from "../decision-contract/supporting-material.js";
 import { envEventsWebhookUrl } from "../webhooks/events.js";
 import { requestNeedsContext } from "../webhooks/needs-context.js";
+import { decisionCreatedNotification, envDecisionNotifyUrl, notifyDecision } from "../webhooks/decision-notify.js";
 
 export interface DecisionRoutesOptions {
   db: Database.Database;
@@ -25,6 +26,12 @@ export interface DecisionRoutesOptions {
   eventsWebhookUrl?: string;
   /** Override the fetch implementation — used in tests to capture event calls. */
   fetch?: typeof globalThis.fetch;
+  /** PANT-2953: operator notification webhook (server/webhooks/decision-notify.ts).
+   *  When set (or CONSUS_DECISION_NOTIFY_WEBHOOK_URL is), every new decision
+   *  fires one `consus.decision.created` POST. */
+  decisionNotifyUrl?: string;
+  /** Base URL for the link in that notification (CONSUS_PUBLIC_URL). Unset: the request's own host. */
+  publicUrl?: string;
 }
 
 interface ItemRow {
@@ -231,7 +238,7 @@ function validateDecisionPayload(payload: unknown): string | null {
  */
 export function registerDecisionRoutes(
   app: FastifyInstance,
-  { db, eventsWebhookUrl, fetch: fetchImpl }: DecisionRoutesOptions,
+  { db, eventsWebhookUrl, fetch: fetchImpl, decisionNotifyUrl, publicUrl }: DecisionRoutesOptions,
 ): void {
   app.get<{ Querystring: { all?: string; branch?: string; survey?: string } }>("/api/decisions", async (request) => {
     const includeDecided = request.query?.all === "1" || request.query?.all === "true";
@@ -295,6 +302,9 @@ export function registerDecisionRoutes(
    * still created, never blocked or hidden; with CONSUS_EVENTS_WEBHOOK_URL set it also
    * fires a one-time `consus.decision.needs_context` event (requestNeedsContext) that never
    * delays or fails this response.
+   *
+   * PANT-2953: with CONSUS_DECISION_NOTIFY_WEBHOOK_URL set, every new decision
+   * also fires one `consus.decision.created` notification to the operator.
    */
   app.post<{ Body: CreateDecisionBody }>("/api/decisions", async (request, reply) => {
     const { id, title, source_repo: sourceRepo, decision_payload: decisionPayload, survey_id: surveyId } = request.body ?? {};
@@ -337,6 +347,18 @@ export function registerDecisionRoutes(
     const webhookUrl = eventsWebhookUrl ?? envEventsWebhookUrl();
     if (materialCount === 0 && webhookUrl) {
       requestNeedsContext(db, id, { webhookUrl, fetch: fetchImpl ?? globalThis.fetch });
+    }
+
+    // PANT-2953: tell the operator a decision is waiting. Never delays or fails this response.
+    const notifyUrl = decisionNotifyUrl ?? envDecisionNotifyUrl();
+    if (notifyUrl) {
+      void notifyDecision(
+        decisionCreatedNotification(
+          { id, title, sourceRepo: sourceRepo ?? null, surveyId: surveyId ?? null },
+          publicUrl ?? `${request.protocol}://${request.host}`,
+        ),
+        { webhookUrl: notifyUrl, fetch: fetchImpl ?? globalThis.fetch },
+      );
     }
 
     const row = db
