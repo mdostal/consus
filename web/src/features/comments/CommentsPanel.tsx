@@ -3,9 +3,9 @@ import { CommentThread, type Comment } from "./CommentThread";
 
 // Consus has no auth layer (standalone, local-first) — every other write
 // path (postVerdict, DecisionView's own submitComment) hardcodes the same
-// "Mathew" actor rather than pretending there's a real login. Matches that
+// "operator" actor rather than pretending there's a real login. Matches that
 // exact convention instead of inventing a new one.
-const ACTOR = "Mathew";
+const ACTOR = "operator";
 
 export interface CommentsPanelProps {
   itemId: string;

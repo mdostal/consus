@@ -40,6 +40,7 @@ import { MastheadMark } from "./theme/BrandMark";
 import { TABS, useTabRoute, pathForTab, type Tab } from "./shell/routes";
 import { Icon } from "./shell/icons";
 import { DisplayMenu } from "./shell/DisplayMenu";
+import { OperatorSessionButton, OperatorSignInDialog } from "./shell/OperatorSignIn";
 import { CommandPalette } from "./features/command-palette/CommandPalette";
 import { HarnessConnectBanner } from "./features/harness-connect/HarnessConnectBanner";
 import { ClientScopeProvider, useClientScope } from "./features/clients/ClientScope";
@@ -149,7 +150,7 @@ async function postVerdict(itemId: string, verdict: Verdict): Promise<void> {
   const res = await fetch(`/api/decisions/${encodeURIComponent(itemId)}/verdict`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ verdict, actor: "Mathew" }),
+    body: JSON.stringify({ verdict, actor: "operator" }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
@@ -976,7 +977,7 @@ function ProjectDiagram({
           targetType: "diagram",
           diff,
           description,
-          requestedBy: "Mathew",
+          requestedBy: "operator",
         }),
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
@@ -1053,7 +1054,7 @@ function ProjectArchitectureDiagram({
           targetType: "diagram",
           diff,
           description,
-          requestedBy: "Mathew",
+          requestedBy: "operator",
         }),
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
@@ -1534,7 +1535,7 @@ function DocsSection() {
           targetType: "doc",
           diff,
           description,
-          requestedBy: "Mathew",
+          requestedBy: "operator",
         }),
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
@@ -1809,7 +1810,7 @@ function EventsSection() {
       const res = await fetch(`/api/events/${encodeURIComponent(proposingEvent.id)}/propose`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ description, requestedBy: "Mathew" }),
+        body: JSON.stringify({ description, requestedBy: "operator" }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}) as { error?: string });
@@ -2086,6 +2087,8 @@ export function App() {
   return (
     <ClientScopeProvider>
       <AppContent />
+      {/* Under Pantheon: asks for the operator token once, on the first refused action (shell/operatorSession.ts). */}
+      <OperatorSignInDialog />
     </ClientScopeProvider>
   );
 }
@@ -2252,6 +2255,7 @@ function AppContent() {
           {/* s4 (consus-phase18): universal across all skins, mounted once here so ⌘K/Ctrl+K works
               regardless of which tab or skin is active. */}
           <CommandPalette extraActions={navActions} />
+          <OperatorSessionButton />
           <DisplayMenu />
         </div>
       </header>

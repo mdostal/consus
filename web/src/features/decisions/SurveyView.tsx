@@ -50,7 +50,7 @@ async function postVerdict(itemId: string, verdict: Verdict): Promise<void> {
   const res = await fetch(`/api/decisions/${encodeURIComponent(itemId)}/verdict`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ verdict, actor: "Mathew" }),
+    body: JSON.stringify({ verdict, actor: "operator" }),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }

@@ -10,7 +10,7 @@ function makeAttachment(id: string, file_name: string): Attachment {
     file_name,
     mime_type: "application/pdf",
     size: 1024,
-    actor: "Mathew",
+    actor: "operator",
     created_at: "2026-08-12T00:00:00Z",
   };
 }

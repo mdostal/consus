@@ -159,7 +159,7 @@ export function FeatureDetailView({ epic, docs, onBack, branch }: FeatureDetailV
           targetType: "doc",
           diff: input.diff,
           description: input.description,
-          requestedBy: "Mathew",
+          requestedBy: "operator",
         }),
       })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))

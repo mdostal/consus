@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 // Same single local operator every other write path uses (no auth layer).
-const ACTOR = "Mathew";
+const ACTOR = "operator";
 
 export type ThreadState = "awaiting_agent" | "delivery_failed" | "answered";
 export type ThreadAnchor = Record<string, unknown>;

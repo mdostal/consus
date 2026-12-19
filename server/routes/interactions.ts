@@ -12,6 +12,7 @@ import {
 import { envEventsWebhookUrl, postEvent } from "../webhooks/events.js";
 import { recordSyncFailure, recordSyncSuccess, safeRecord } from "../webhooks/sync-status.js";
 import { markInboxSeen } from "../inbox/query.js";
+import { DEFAULT_ACTOR } from "../lib/actor.js";
 
 export interface InteractionRoutesOptions {
   db: Database.Database;
@@ -52,11 +53,11 @@ export function registerInteractionRoutes(
       const now = new Date().toISOString();
       const info = db
         .prepare("INSERT INTO comments (item_id, author, body, created_at) VALUES (?, ?, ?, ?)")
-        .run(id, author ?? "Mathew", body.trim(), now);
+        .run(id, author ?? DEFAULT_ACTOR, body.trim(), now);
       // PANT-960: writing in a thread means it has been read — the operator's
       // own comment must not show up as a new reply in the inbox.
       markInboxSeen(db, id, now);
-      return reply.code(201).send({ id: info.lastInsertRowid, author: author ?? "Mathew", body: body.trim(), createdAt: now });
+      return reply.code(201).send({ id: info.lastInsertRowid, author: author ?? DEFAULT_ACTOR, body: body.trim(), createdAt: now });
     },
   );
 
@@ -101,10 +102,10 @@ export function registerInteractionRoutes(
         );
         db.prepare(
           "INSERT INTO audit_log (item_id, actor, field, old_value, new_value, timestamp) VALUES (?, ?, ?, ?, ?, ?)",
-        ).run(id, actor ?? "Mathew", "verdict", item.status, JSON.stringify(verdict), now);
+        ).run(id, actor ?? DEFAULT_ACTOR, "verdict", item.status, JSON.stringify(verdict), now);
         db.prepare("INSERT INTO comments (item_id, author, body, created_at) VALUES (?, ?, ?, ?)").run(
           id,
-          actor ?? "Mathew",
+          actor ?? DEFAULT_ACTOR,
           `Decision recorded: ${verdictSummary(verdict)}`,
           now,
         );
@@ -112,7 +113,7 @@ export function registerInteractionRoutes(
         // Question answers are written to the delivery outbox in the same
         // transaction as the verdict, so a failed POST is retried, never lost.
         if (questionLink && decidedAt !== null && webhookUrl) {
-          deliveryIds = enqueueQuestionVerdict(db, id, verdict, actor ?? "Mathew");
+          deliveryIds = enqueueQuestionVerdict(db, id, verdict, actor ?? DEFAULT_ACTOR);
         }
       });
       tx();

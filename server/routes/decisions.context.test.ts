@@ -102,7 +102,7 @@ describe("PANT-937: editable decision context and generic close", () => {
       const verdict = await app.inject({
         method: "POST",
         url: "/api/decisions/d-1/verdict",
-        payload: { verdict: { kind: "option_chosen", optionId: "A" }, actor: "Mathew" },
+        payload: { verdict: { kind: "option_chosen", optionId: "A" }, actor: "operator" },
       });
       expect(verdict.statusCode).toBe(200);
 
@@ -181,7 +181,7 @@ describe("PANT-937: editable decision context and generic close", () => {
       await app.inject({
         method: "POST",
         url: "/api/decisions/d-3/verdict",
-        payload: { verdict: { kind: "accepted" }, actor: "Mathew" },
+        payload: { verdict: { kind: "accepted" }, actor: "operator" },
       });
 
       const res = await close("s-1");
@@ -206,7 +206,7 @@ describe("PANT-937: editable decision context and generic close", () => {
       const verdict = await app.inject({
         method: "POST",
         url: "/api/decisions/d-1/verdict",
-        payload: { verdict: { kind: "accepted" }, actor: "Mathew" },
+        payload: { verdict: { kind: "accepted" }, actor: "operator" },
       });
       expect(verdict.statusCode).toBe(409);
     });

@@ -71,7 +71,7 @@ describe("proposeChange", () => {
       targetType: "doc",
       diff: "(no changes — approved as-is)",
       description: "Approved",
-      requestedBy: "Mathew",
+      requestedBy: "operator",
     });
 
     expect(result.ok).toBe(true);

@@ -5,9 +5,9 @@ import type { Attachment } from "./types";
 
 // Consus has no auth layer (standalone, local-first) — every other write
 // path (postVerdict, submitComment in App.tsx's DecisionView) hardcodes the
-// same "Mathew" actor rather than pretending there's a real login. Matches
+// same "operator" actor rather than pretending there's a real login. Matches
 // that exact convention instead of inventing a new one.
-const ACTOR = "Mathew";
+const ACTOR = "operator";
 
 export interface AttachmentsPanelProps {
   itemId: string;

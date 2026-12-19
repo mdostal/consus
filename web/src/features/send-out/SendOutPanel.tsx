@@ -105,7 +105,7 @@ export function SendOutPanel({ target, onProposalCreated }: SendOutPanelProps) {
     const res = await fetch(`/api/items/${encodeURIComponent(itemId)}/claude-artifact`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ url, actor: "Mathew" }),
+      body: JSON.stringify({ url, actor: "operator" }),
     });
     if (!res.ok) {
       setError(`Could not save the artifact URL: ${await errorOf(res)}`);
@@ -134,7 +134,7 @@ export function SendOutPanel({ target, onProposalCreated }: SendOutPanelProps) {
           content: importText,
           filename: importFilename ?? undefined,
           description: importDescription.trim() || undefined,
-          requestedBy: "Mathew",
+          requestedBy: "operator",
           ...(kind ? { kind } : {}),
         }),
       });

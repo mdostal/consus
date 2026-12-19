@@ -42,7 +42,7 @@ const EVENT: ConsusEvent = {
   ticketId: "T-1",
   qid: "q1",
   answer: "A",
-  actor: "Mathew",
+  actor: "operator",
 };
 
 describe("postEvent", () => {

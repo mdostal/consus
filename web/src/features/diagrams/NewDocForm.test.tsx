@@ -72,7 +72,7 @@ describe("NewDocForm (PANT-965)", () => {
       template: "mmd-flowchart",
       content: "flowchart TD\n  login --> home\n",
       description: "login flow",
-      requestedBy: "Mathew",
+      requestedBy: "operator",
     });
   });
 

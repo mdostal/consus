@@ -19,7 +19,8 @@ Pantheon registers Consus as a `liaison`: an answer Consus relays to core-api is
 operator's, `relayed_by: consus`. So under Pantheon (`PANTHEON_API_URL` or
 `PANTHEON_OPERATOR_TOKEN` set) every route below needs Pantheon's **operator token**, as
 `X-Pantheon-Operator-Token: <token>` or `Authorization: Bearer <token>` (pantheon-v2
-first-cut-trust t1e and the t2 review follow-up; `server/auth/operator-routes.ts`). Each one
+first-cut-trust t1e and the t2 review follow-up; `server/auth/operator-routes.ts`), or Consus's own
+web UI session (below). Each one
 answers, verdicts, decides, closes, or relays something to core-api under Consus's own token:
 
 | Route | Why |
@@ -40,11 +41,44 @@ when Consus can't resolve the operator token itself: it refuses rather than gues
 listed with its reason in `OPEN_WRITE_ROUTES`; `server/routes/operator-routes.test.ts` fails on a
 write route in neither list. The startup answer redelivery presents the token itself.
 
-**The web UI sends no token**, so under Pantheon these actions in Consus's own UI answer 401 (the UI
-shows `HTTP 401`). Reading stays open. The operator answers, decides and closes in Janus (the
-Consus surface, `/p/consus`): Janus sends the operator token to core-api's `/api/consus/*` facade,
-and core-api forwards the call to Consus with the operator token. A shell works too, with the
-token: `curl -X POST .../api/decisions/<id>/verdict -H "X-Pantheon-Operator-Token: $TOKEN" ...`.
+**Consus's own web UI signs in once.** The first action that needs the token (or the masthead's
+**Sign in** button) opens a dialog that asks for the operator token. The UI posts it to
+[`POST /api/session`](#post-apisession), which checks it and sets a session cookie; the token is not
+stored anywhere. Reading never needs a sign-in. The cookie:
+
+- is `consus_operator_session=v1.<expiry>.<nonce>.<mac>`, an HMAC-SHA256 keyed by the operator token
+  over its expiry and a random nonce. Only someone who holds the operator token can mint one, so an
+  agent that reaches Consus over the network gains nothing. Nothing is kept server-side: a restart
+  keeps the operator signed in, and rotating the operator token ends every session;
+- is `HttpOnly`, `SameSite=Strict`, `Path=/`, and `Secure` when the request came over https
+  (`X-Forwarded-Proto: https` counts);
+- lasts `CONSUS_OPERATOR_SESSION_HOURS` (default 12, at most 720);
+- is accepted on an operator route only with `X-Consus-CSRF: 1` and, when the browser sends one,
+  `Sec-Fetch-Site: same-origin` (403 otherwise). A cross-site page can't add that header without a
+  CORS preflight, and Consus grants none. The UI adds it to every request it makes.
+
+A refused cookie (forged, expired, or minted before a token rotation) answers 401 with
+`"code": "operator_sign_in_required"` and clears it, and the UI asks for the token again, then
+sends the refused action once more. Same scheme as the session cookie of Pantheon's pause button.
+
+Janus works as before: it sends the operator token to core-api's `/api/consus/*` facade, and
+core-api forwards the call to Consus with the operator token. A shell works too, with the token:
+`curl -X POST .../api/decisions/<id>/verdict -H "X-Pantheon-Operator-Token: $TOKEN" ...`.
+
+### `GET /api/session`
+Whether the web UI must sign in, and whether this browser is signed in:
+`{ "required": boolean, "signedIn": boolean, "expiresAt": string|null }`. Standalone, `required`
+is `false` and `signedIn` is `true`. The operator token header also counts as signed in.
+
+### `POST /api/session`
+**Body:** `{ "token": string }`, Pantheon's operator token. Needs `X-Consus-CSRF: 1` (403 without
+it, or with `Sec-Fetch-Site` other than `same-origin`). **200** with the session status above and a
+`Set-Cookie` for `consus_operator_session`. **400** without a token, **401** for a wrong one, **503**
+when Consus can't resolve the operator token itself. Standalone it answers 200 and sets no cookie.
+
+### `DELETE /api/session`
+Signs this browser out: clears the cookie. Always 200. A copied cookie stays valid until it expires
+or the operator token rotates.
 
 Outbound, Consus sends its own caller token when `CONSUS_CALLER_TOKEN_TAGS` is set (see
 [`PANTHEON_API_URL`](#pantheon_api_url)), so core-api can tell a Consus relay from the operator.
@@ -407,7 +441,7 @@ An [operator route](#operator-routes-under-pantheon): under Pantheon it needs th
 (401 without, 503 when Consus can't resolve it), since a question-linked verdict is relayed to
 core-api as the operator's answer.
 
-**Request body:** `{ "verdict": Verdict, "actor"?: string }` where `Verdict` is one of:
+**Request body:** `{ "verdict": Verdict, "actor"?: string }` (`actor` defaults to `"operator"`) where `Verdict` is one of:
 ```json
 { "kind": "accepted" }
 { "kind": "option_chosen", "optionId": "A" }
@@ -462,7 +496,7 @@ Lists an item's comment thread, oldest first.
 ### `POST /api/items/:id/comments`
 Appends a comment to an item's thread.
 
-**Request body:** `{ "author"?: string, "body": string }` (`author` defaults to `"Mathew"`)
+**Request body:** `{ "author"?: string, "body": string }` (`author` defaults to `"operator"`)
 
 **Response 201:** `{ id, author, body, createdAt }`. **400** if `body` is empty/missing. Posting also
 marks the thread seen for the inbox (below), so your own comment is never a "new reply".
@@ -519,7 +553,7 @@ Every route below returns a **thread**:
   "updatedAt": "<iso>",
   "messages": [
     {
-      "id": 1, "threadId": "<uuid>", "role": "operator" | "agent", "author": "Mathew", "body": "…",
+      "id": 1, "threadId": "<uuid>", "role": "operator" | "agent", "author": "operator", "body": "…",
       "proposalId": null, "proposalUrl": null, "proposal": null,
       "delivery": { "status": "pending" | "delivered" | "failed", "error": null, "target": "webhook", "attemptedAt": "<iso>" } | null,
       "createdAt": "<iso>"
@@ -544,7 +578,7 @@ Starts a thread and sends its first message out.
 
 **Request body:** `{ "itemType": string, "itemId": string, "body": string, "anchor"?: object, "author"?: string }`.
 `itemType` is lowercase letters, digits, `-` or `_` (max 32). `anchor` is a JSON object of at most
-2 KB. `author` defaults to `Mathew`.
+2 KB. `author` defaults to `operator`.
 
 **Response 201:** the thread after the delivery attempt. **400** on a missing/invalid field.
 

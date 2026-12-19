@@ -9,7 +9,7 @@ const ATTACHMENT: Attachment = {
   file_name: "spec.pdf",
   mime_type: "application/pdf",
   size: 2048,
-  actor: "Mathew",
+  actor: "operator",
   created_at: "2026-08-12T00:00:00Z",
 };
 
@@ -19,7 +19,7 @@ const IMAGE_ATTACHMENT: Attachment = {
   file_name: "screenshot.png",
   mime_type: "image/png",
   size: 4096,
-  actor: "Mathew",
+  actor: "operator",
   created_at: "2026-08-12T00:00:00Z",
 };
 

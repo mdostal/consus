@@ -5,15 +5,23 @@
 // (dist-server + dist-web) on E2E_PORT with the file harness transport, so
 // every proposal lands as a JSON file under e2e/.fixture/handoffs/ for the
 // tests to read. Also registers a few empty projects for the client-switcher
-// check (PANT-960). Never talks to Pantheon. Requires `npm run build` first.
+// check (PANT-960). Never talks to a real Pantheon. Requires `npm run build` first.
+//
+// E2E_MODE=pantheon runs it under the Pantheon configuration instead, for
+// pantheon-auth.spec.ts: PANTHEON_OPERATOR_TOKEN (fictional, E2E_OPERATOR_TOKEN)
+// guards the operator routes, and every relay (events, proposals, thread
+// messages) goes to a stand-in core-api on E2E_CORE_PORT that records each
+// request; `GET /__hits` on it lists them.
 
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const FIXTURE_DIR = join(ROOT, "e2e", ".fixture");
+const PANTHEON = process.env.E2E_MODE === "pantheon";
+export const FIXTURE_DIR = join(ROOT, "e2e", PANTHEON ? ".fixture-pantheon" : ".fixture");
 const REPO_DIR = join(FIXTURE_DIR, "demo-repo");
 const PORT = process.env.E2E_PORT ?? "18965";
 
@@ -72,6 +80,35 @@ for (const name of await extraProjectNames()) {
 }
 writeFileSync(join(FIXTURE_DIR, "projects.json"), JSON.stringify(registry, null, 2));
 
+/** Pantheon's core-api, as far as Consus can tell: answers every POST with 202 and remembers it. */
+async function startCoreApiStandIn(port) {
+  const hits = [];
+  const server = createServer((req, res) => {
+    let raw = "";
+    req.on("data", (chunk) => (raw += chunk));
+    req.on("end", () => {
+      const path = (req.url ?? "").split("?")[0];
+      if (req.method === "GET" && path === "/__hits") {
+        res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(hits));
+        return;
+      }
+      let body = null;
+      try {
+        body = raw ? JSON.parse(raw) : null;
+      } catch {
+        body = raw;
+      }
+      hits.push({ method: req.method, path, operatorToken: req.headers["x-pantheon-operator-token"] ?? null, body });
+      res.writeHead(202, { "Content-Type": "application/json" }).end("{}");
+    });
+  });
+  await new Promise((resolve) => server.listen(Number(port), "127.0.0.1", resolve));
+  return server;
+}
+
+const coreApi = PANTHEON ? await startCoreApiStandIn(process.env.E2E_CORE_PORT ?? String(Number(PORT) + 1)) : null;
+const coreUrl = coreApi ? `http://127.0.0.1:${coreApi.address().port}` : "";
+
 const env = {
   ...process.env,
   PORT,
@@ -84,10 +121,28 @@ const env = {
   CONSUS_HARNESS: "",
   CONSUS_HARNESS_COMMAND: "",
   PANTHEON_API_URL: "",
+  PANTHEON_OPERATOR_TOKEN: "",
+  CONSUS_EVENTS_WEBHOOK_URL: "",
+  CONSUS_THREAD_WEBHOOK_URL: "",
+  ...(PANTHEON
+    ? {
+        PANTHEON_API_URL: coreUrl,
+        PANTHEON_OPERATOR_TOKEN: process.env.E2E_OPERATOR_TOKEN ?? "e2e-fictional-operator-token",
+        CONSUS_DISCOVERY_ROOTS: FIXTURE_DIR,
+        CONSUS_HARNESS: "webhook",
+        CONSUS_HARNESS_FILE_DIR: "",
+        CONSUS_HARNESS_WEBHOOK_URL: `${coreUrl}/api/feed/changes/webhook?origin=consus`,
+        CONSUS_EVENTS_WEBHOOK_URL: `${coreUrl}/api/feed/events/webhook?origin=consus`,
+        CONSUS_THREAD_WEBHOOK_URL: `${coreUrl}/api/consus/threads/events`,
+      }
+    : {}),
 };
 
 const child = spawn(process.execPath, [join(ROOT, "dist-server", "index.js")], { env, stdio: "inherit" });
-const stop = () => child.kill("SIGTERM");
+const stop = () => {
+  child.kill("SIGTERM");
+  coreApi?.close();
+};
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
 child.on("exit", (code) => process.exit(code ?? 0));

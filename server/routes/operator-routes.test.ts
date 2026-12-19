@@ -228,7 +228,7 @@ describe("an answer relayed to core-api (end to end)", () => {
     });
     expect(imported.statusCode).toBe(201);
     const itemId = (imported.json() as { item_ids: string[] }).item_ids[0];
-    const verdict = { verdict: { kind: "text_response", text: "ship it" }, actor: "Mathew" };
+    const verdict = { verdict: { kind: "text_response", text: "ship it" }, actor: "operator" };
 
     const refused = await app.inject({ method: "POST", url: `/api/decisions/${itemId}/verdict`, payload: verdict });
     expect(refused.statusCode).toBe(401);

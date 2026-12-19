@@ -40,6 +40,8 @@ import {
 } from "./adapters/pantheon/operator-token.js";
 import type { OperatorTokenResolver } from "./auth/operator-token-guard.js";
 import { guardOperatorRoutes } from "./auth/operator-routes.js";
+import { DEFAULT_SESSION_LIFETIME_HOURS, sessionLifetimeHoursFromEnv } from "./auth/operator-session.js";
+import { registerSessionRoutes } from "./routes/session.js";
 import { insideAnyRoot, protectedDirTouched, realOrResolved } from "./security/paths.js";
 import { createStorageAdapter } from "./storage/index.js";
 
@@ -150,7 +152,7 @@ export interface BuildServerOptions {
    *  absolute paths, split the same way CONSUS_HARNESS_ARGS is below.
    *  Empty by default. */
   discoveryRoots?: string[];
-  /** Clock for GET /api/metrics's age fields — test-only seam. */
+  /** Clock for GET /api/metrics's age fields and web UI session expiry — test-only seam. */
   now?: () => Date;
   /** Outbound side of agent threads (PANT-962). Defaults to handing thread
    *  messages to `transport`; the isMain block below swaps in the
@@ -171,6 +173,10 @@ export interface BuildServerOptions {
    *  `GET /api/fs/list` stays inside `discoveryRoots`. Unset (standalone and
    *  every test that doesn't pass it), all of them stay open as before. */
   operatorToken?: OperatorTokenResolver;
+  /** How long a web UI sign-in lasts, in hours (CONSUS_OPERATOR_SESSION_HOURS, default 12).
+   *  Only used with `operatorToken`: `POST /api/session` trades the token for an HMAC session
+   *  cookie that the operator routes then accept (server/auth/operator-session.ts). */
+  operatorSessionHours?: number;
   /** Directories no project may be, sit in, or contain, and that are never
    *  listed. Defaults to every secrets dir Consus may hold a token in
    *  (PANTHEON_SECRETS_SHARED_DIR, CONSUS_OPERATOR_TOKEN_DIR and
@@ -192,11 +198,13 @@ export function buildServer({
   publicUrl,
   eventsWebhookUrl = process.env.CONSUS_EVENTS_WEBHOOK_URL?.trim() || undefined,
   operatorToken,
+  operatorSessionHours = DEFAULT_SESSION_LIFETIME_HOURS,
   protectedDirs = secretsDirsFromEnv(process.env),
 }: BuildServerOptions): FastifyInstance {
   const app = Fastify({ logger: false });
   // Before any route is registered: the hook only sees routes added after it.
-  guardOperatorRoutes(app, operatorToken);
+  guardOperatorRoutes(app, operatorToken, { now });
+  registerSessionRoutes(app, { operatorToken, lifetimeHours: operatorSessionHours, now });
   dropUnsafeProjects(repos, { protectedDirs, allowedRoots: operatorToken ? discoveryRoots : undefined });
   const db = openDb(dbPath);
   runMigration(db);
@@ -323,6 +331,7 @@ if (isMain) {
     threadNotifier,
     publicUrl,
     operatorToken: operatorTokenSource ? () => operatorTokenSource.current() : undefined,
+    operatorSessionHours: sessionLifetimeHoursFromEnv(process.env),
   });
 
   app.listen({ port, host }).then(() => {
