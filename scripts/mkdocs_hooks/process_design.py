@@ -1,6 +1,6 @@
 """MkDocs hook: publish Consus's curated planning and design record (PANT-2952).
 
-Consus plans itself in `.pHive/`. Those files stay where Hive writes them; this hook
+Consus plans itself in `.pHive/`. Those files stay where Hive writes them; this hook (wired in mkdocs.yml)
 adds a curated subset to the docs build under `process/`, so the published
 "Process / Design" section is always the committed record, never a hand-copied
 snapshot that drifts.

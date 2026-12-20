@@ -2,6 +2,8 @@
 
 **A standalone architect tool for any repo** — a local knowledgebase, graph, and doc editor for a repo's own decisions, docs, and architecture, with an agent-facing HTTP API so any Claude-Code-compatible harness can read and write to it.
 
+**Docs:** [mdostal.github.io/consus/docs](https://mdostal.github.io/consus/docs/) (usage, API, agent integration) · [Process / Design](https://mdostal.github.io/consus/docs/process/) (how Consus was planned and designed) · [Project page](https://mdostal.github.io/consus/)
+
 ## What & why
 
 A repo accumulates decisions, briefs, PRDs, architecture docs, plans, CBAs, and epic/story plans as `.md`/`.html`/YAML files on disk. **Reading those cleanly from a shell session, or tracking which decisions are still open, is tedious.** Consus indexes a repo's own `.pHive/` tree and gives it a real surface: browse the docs, edit and rewire the diagram cascade directly, read and answer the open decision queue, edit a doc and propose the change back.
