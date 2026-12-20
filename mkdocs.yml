@@ -48,6 +48,15 @@ extra_javascript:
 plugins:
   - search
 
+# Publishes the curated .pHive planning and brand record under process/ (PANT-2952).
+hooks:
+  - scripts/mkdocs_hooks/process_design.py
+
+# `mkdocs serve` also rebuilds when the published planning record changes.
+watch:
+  - .pHive/planning
+  - .pHive/brand
+
 markdown_extensions:
   - pymdownx.highlight:
       anchor_linenums: true
@@ -99,3 +108,14 @@ nav:
     - North star: north-star.md
     - Prior art: prior-art.md
     - Lineage inventory: delphi-lineage-inventory.md
+  - Process / Design:
+    - Overview: process/index.md
+    - Vision and way of working: process/planning/vision-and-way-of-working.md
+    - Backlog: process/planning/backlog.md
+    - "UAT: standalone onboarding": process/planning/uat-standalone-onboarding.md
+    - v1 planning (historical):
+      - Product discovery brief: process/planning/product-discovery-brief.md
+      - Product brief: process/planning/product-brief.md
+      - PRD: process/planning/prd.md
+      - Architecture: process/planning/architecture.md
+      - Roadmap: process/planning/roadmap.md

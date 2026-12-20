@@ -1,0 +1,30 @@
+name: Docs build
+# Backup check only (the local build is the real one): builds the docs site with
+# --strict on PRs that touch it, so a broken nav entry or a published .pHive file
+# that moved fails here instead of on the main deploy (pages.yml). PANT-2952.
+on:
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - 'docs/**'
+      - 'mkdocs.yml'
+      - 'scripts/mkdocs_hooks/**'
+      - '.pHive/planning/**'
+      - '.pHive/brand/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install mkdocs-material
+      - run: mkdocs build --strict
+        env:
+          NO_MKDOCS_2_WARNING: '1'
