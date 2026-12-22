@@ -3705,21 +3705,9 @@ button:focus-visible {
   height: 10px;
   border-radius: 50%;
   background: var(--consus-bad);
-  animation: recording-pulse 1.2s ease-in-out infinite;
 }
 .recording-bar__dot--off {
-  animation: none;
   opacity: 0.4;
-}
-@keyframes recording-pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .recording-bar__dot {
-    animation: none;
-  }
 }
 .recording-bar__text {
   min-width: 0;
