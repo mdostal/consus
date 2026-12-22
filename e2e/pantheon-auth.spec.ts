@@ -132,7 +132,7 @@ test("the web UI signs in once, then answers, records a verdict, decides, closes
 
   // Answer: the imported question, in its survey. No second sign-in.
   await page.goto(`/?survey=${surveyId}`);
-  await page.getByLabel("What should the fictional newsletter be called?").fill("The Quarterly Lantern");
+  await page.getByLabel("What should the fictional newsletter be called?", { exact: true }).fill("The Quarterly Lantern");
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByText(/Recorded/).first()).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
