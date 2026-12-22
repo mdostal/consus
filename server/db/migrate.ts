@@ -393,4 +393,29 @@ export function runMigration(db: Database.Database): void {
       ) GROUP BY item_id
     `);
   }
+
+  // PANT-3297 (consus#230): Agree / Disagree / Talk about it on a proposal.
+  // Not a verdict: one row per item, changeable until the agent records that
+  // it acted (acted_at), every change also written to audit_log.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS item_answers (
+      item_id    TEXT PRIMARY KEY REFERENCES items(id),
+      choice     TEXT NOT NULL CHECK(choice IN ('agree', 'disagree', 'talk')),
+      actor      TEXT NOT NULL,
+      answered_at TEXT NOT NULL,
+      acted_at   TEXT,
+      acted_by   TEXT,
+      acted_note TEXT
+    );
+
+    -- PANT-3297: unsent text in an item's conversation, kept on the server so
+    -- it survives a closed tab. Deleted when a message on that item is sent.
+    CREATE TABLE IF NOT EXISTS thread_drafts (
+      item_type  TEXT NOT NULL,
+      item_id    TEXT NOT NULL,
+      body       TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (item_type, item_id)
+    );
+  `);
 }

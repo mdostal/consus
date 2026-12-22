@@ -113,6 +113,7 @@ function validateDecisionPayload(payload: unknown): string | null {
     original?: unknown;
     proposed?: unknown;
     prompt?: unknown;
+    then?: unknown;
     scale?: { min?: unknown; max?: unknown; labels?: unknown };
     items?: Array<{ id?: unknown; label?: unknown }>;
     concepts?: Array<{
@@ -122,6 +123,12 @@ function validateDecisionPayload(payload: unknown): string | null {
       preview?: { kind?: unknown; markup?: unknown };
     }>;
   };
+  if (p.version === "dostal:proposal/v1") {
+    if (typeof p.then !== "string" || !p.then.trim()) {
+      return "decision_payload.then must be a non-empty string: what happens if the operator agrees";
+    }
+    return null;
+  }
   if (p.version === "dostal:free-text/v1") {
     if (typeof p.prompt !== "string" || !p.prompt.trim()) {
       return "decision_payload.prompt must be a non-empty string";
@@ -197,7 +204,7 @@ function validateDecisionPayload(payload: unknown): string | null {
     return null;
   }
   if (p.version !== "dostal:decision-request/v1") {
-    return `decision_payload.version must be one of "dostal:decision-request/v1", "dostal:feature-selection/v1", "dostal:edit-proposal/v1", "dostal:cba/v1", "dostal:free-text/v1", "dostal:rating/v1", "dostal:ranking/v1", "dostal:concept-selection/v1"`;
+    return `decision_payload.version must be one of "dostal:decision-request/v1", "dostal:feature-selection/v1", "dostal:edit-proposal/v1", "dostal:cba/v1", "dostal:free-text/v1", "dostal:rating/v1", "dostal:ranking/v1", "dostal:concept-selection/v1", "dostal:proposal/v1"`;
   }
   if (!Array.isArray(p.options) || p.options.length < 2) {
     return "decision_payload.options must have at least 2 entries";
