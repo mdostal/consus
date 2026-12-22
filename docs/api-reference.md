@@ -297,7 +297,9 @@ that carries a `decision_payload` (`dostal:decision-request/v1` shape — see
 a harness never re-surfaces something already resolved (the decided-store amnesia fix). Pass
 `?all=1` to additionally include already-decided items, ordered decided-last. `?survey=<id>`
 restricts the result to one survey's members, in the order they joined it (`created_at`), which
-for an imported question ticket is the ticket's question order.
+for an imported question ticket is the ticket's question order. Each row carries
+`answer_choice` (`"agree"`, `"disagree"`, `"talk"` or `null`; see
+[Answers and drafts](#answers-and-drafts-pant-3297)).
 
 Items land in the `items` table via `POST /api/decisions` (below) or the propose-a-change
 mechanism — there is no background or on-read sync from any external system.

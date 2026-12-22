@@ -168,6 +168,20 @@ export interface ConceptSelectionPayload {
 }
 
 /**
+ * PANT-3297 (consus#230): a proposal the operator answers with Agree,
+ * Disagree or Talk about it. `then` says what happens if they agree, and
+ * Agree approves only that. The answer is not a verdict: it goes through
+ * PUT /api/decisions/:id/answer, never POST .../verdict.
+ */
+export interface ProposalPayload {
+  version: "dostal:proposal/v1";
+  title: string;
+  context: string;
+  then: string;
+  research?: ResearchSection[];
+}
+
+/**
  * Every decision_payload shape a real `items` row can carry, in one place.
  * Found live (consus-phase29-brand-decision-review, immediately after
  * shipping the 8th payload type): App.tsx's own `DecisionItem` interface
@@ -190,7 +204,8 @@ export type AnyDecisionPayload =
   | FreeTextPayload
   | RatingPayload
   | RankingPayload
-  | ConceptSelectionPayload;
+  | ConceptSelectionPayload
+  | ProposalPayload;
 
 export type Verdict =
   | { kind: "accepted" }
