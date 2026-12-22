@@ -418,4 +418,33 @@ export function runMigration(db: Database.Database): void {
       PRIMARY KEY (item_type, item_id)
     );
   `);
+
+  // PANT-3299 (consus#232): a voice message, saved while it records. The
+  // message (a thread_messages row) exists from the first click; each ~5 s
+  // part is stored through the attachments StorageAdapter as it arrives, in
+  // order, so a closed tab or a dropped connection loses at most the part in
+  // flight. Delivery to the agent waits for finish (see server/recordings).
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS recordings (
+      message_id   INTEGER PRIMARY KEY REFERENCES thread_messages(id),
+      mime_type    TEXT NOT NULL,
+      state        TEXT NOT NULL CHECK(state IN ('recording', 'done')),
+      parts        INTEGER NOT NULL DEFAULT 0,
+      bytes        INTEGER NOT NULL DEFAULT 0,
+      duration_ms  INTEGER,
+      cut_short    INTEGER NOT NULL DEFAULT 0,
+      started_at   TEXT NOT NULL,
+      last_part_at TEXT,
+      finished_at  TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS recording_parts (
+      message_id INTEGER NOT NULL REFERENCES recordings(message_id),
+      n          INTEGER NOT NULL,
+      storage_id TEXT NOT NULL,
+      size       INTEGER NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (message_id, n)
+    );
+  `);
 }

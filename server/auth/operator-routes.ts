@@ -48,6 +48,9 @@ export const OPERATOR_ROUTES: readonly OperatorRoute[] = [
   { method: "POST", url: "/api/threads", why: "relays an operator message to core-api, which files or comments on a ticket" },
   { method: "POST", url: "/api/threads/:id/messages", why: "relays an operator message to core-api" },
   { method: "POST", url: "/api/threads/:id/redeliver", why: "resends an operator message to core-api" },
+  { method: "POST", url: "/api/recordings", why: "starts an operator voice message in an item's conversation (PANT-3299)" },
+  { method: "PUT", url: "/api/recordings/:messageId/parts/:n", why: "adds to the operator's voice message" },
+  { method: "POST", url: "/api/recordings/:messageId/finish", why: "relays the operator's voice message to core-api" },
   // t1e-consus-project-guard.
   { method: "POST", url: "/api/projects", why: "registers a directory whose files Consus then serves" },
 ];
