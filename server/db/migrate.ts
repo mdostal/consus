@@ -418,4 +418,48 @@ export function runMigration(db: Database.Database): void {
       PRIMARY KEY (item_type, item_id)
     );
   `);
+
+  migrateMessageAttachments(db);
+}
+
+/**
+ * PANT-3298 (consus#231): a file can belong to a conversation message, not
+ * only to an item. `attachments.item_id` was `NOT NULL REFERENCES items(id)`,
+ * which no conversation on a doc, a diagram or "Anything else" can satisfy,
+ * and SQLite cannot drop a NOT NULL. So the table is rebuilt once, with:
+ *  - item_id nullable (still set for files attached to an item itself)
+ *  - thread_item_type / thread_item_id: the conversation the file was added
+ *    to (a pending file waits in that conversation's draft)
+ *  - thread_message_id: the message that carries it, null until sent
+ * Existing rows are copied unchanged. Guarded on thread_message_id, so it
+ * runs once and is a no-op afterwards.
+ */
+function migrateMessageAttachments(db: Database.Database): void {
+  const columns = db.prepare("PRAGMA table_info(attachments)").all() as Array<{ name: string }>;
+  if (columns.some((c) => c.name === "thread_message_id")) return;
+  db.transaction(() => {
+    db.exec(`
+      CREATE TABLE attachments_pant3298 (
+        id                TEXT PRIMARY KEY,
+        item_id           TEXT REFERENCES items(id),
+        file_name         TEXT NOT NULL,
+        mime_type         TEXT NOT NULL,
+        size              INTEGER NOT NULL,
+        actor             TEXT NOT NULL,
+        created_at        TEXT NOT NULL,
+        deleted_at        TEXT,
+        thread_item_type  TEXT,
+        thread_item_id    TEXT,
+        thread_message_id INTEGER REFERENCES thread_messages(id),
+        CHECK (item_id IS NOT NULL OR (thread_item_type IS NOT NULL AND thread_item_id IS NOT NULL))
+      );
+      INSERT INTO attachments_pant3298 (id, item_id, file_name, mime_type, size, actor, created_at, deleted_at)
+        SELECT id, item_id, file_name, mime_type, size, actor, created_at, deleted_at FROM attachments;
+      DROP TABLE attachments;
+      ALTER TABLE attachments_pant3298 RENAME TO attachments;
+      CREATE INDEX IF NOT EXISTS idx_attachments_item_id ON attachments(item_id);
+      CREATE INDEX IF NOT EXISTS idx_attachments_thread_item ON attachments(thread_item_type, thread_item_id);
+      CREATE INDEX IF NOT EXISTS idx_attachments_thread_message ON attachments(thread_message_id);
+    `);
+  })();
 }

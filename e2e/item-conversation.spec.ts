@@ -61,3 +61,69 @@ test("a proposal is answered and talked about by keyboard at 390 px, and a draft
   // The standing "Anything else" conversation is there too.
   await expect(page.getByLabel("Message: anything else")).toBeVisible();
 });
+
+/**
+ * PANT-3298 (consus#231): a pasted screenshot and a picked file wait in the compose box, come back
+ * after a reload, and are sent with the message; the image then shows inline and opens full size.
+ */
+test("a pasted screenshot and a picked file survive a reload and show in the sent message", async ({ page, request }) => {
+  // A 1x1 PNG, made up for the test.
+  const PNG_BASE64 =
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+  await page.goto("/");
+  const box = page.getByLabel("Message: anything else");
+  await expect(box).toBeVisible();
+  const conversation = page.locator(".item-conversation", { has: box });
+
+  // Paste: the browser hands the image over as a file on the paste event.
+  await box.focus();
+  await box.evaluate((el, b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const dt = new DataTransfer();
+    dt.items.add(new File([bytes], "image.png", { type: "image/png" }));
+    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+  }, PNG_BASE64);
+  // Picker: a PDF.
+  await conversation.getByLabel("Choose files to attach").setInputFiles({
+    name: "fictional-notes.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\n%fictional\n"),
+  });
+
+  const waiting = conversation.getByRole("list", { name: "Files to send" });
+  await expect(waiting.getByRole("listitem")).toHaveCount(2);
+  await expect(waiting.getByText("fictional-notes.pdf")).toBeVisible();
+  await expect(waiting.getByText(/^pasted-.*\.png$/)).toBeVisible();
+  await box.fill("Here is what I see");
+  await expect(conversation.getByText("Draft saved")).toBeVisible();
+
+  // Closing the tab keeps text and files.
+  await page.reload();
+  const box2 = page.getByLabel("Message: anything else");
+  const conversation2 = page.locator(".item-conversation", { has: box2 });
+  await expect(box2).toHaveValue("Here is what I see");
+  await expect(conversation2.getByRole("list", { name: "Files to send" }).getByRole("listitem")).toHaveCount(2);
+
+  await conversation2.getByRole("button", { name: "Send" }).click();
+  const messages = conversation2.getByRole("list", { name: "Messages" });
+  await expect(messages.getByText("Here is what I see")).toBeVisible();
+  await expect(conversation2.getByRole("list", { name: "Files to send" })).toHaveCount(0);
+
+  // The image is inline, really loaded, and links to the full-size file.
+  const img = messages.getByRole("img", { name: /^pasted-.*\.png$/ });
+  await expect(img).toBeVisible();
+  expect(await img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1);
+  const href = await img.locator("xpath=ancestor::a[1]").getAttribute("href");
+  expect(href).toMatch(/^\/api\/attachments\//);
+  const full = await request.get(href!);
+  expect(full.headers()["content-type"]).toBe("image/png");
+  expect(full.headers()["content-disposition"]).toMatch(/^inline/);
+  await expect(messages.getByRole("link", { name: "fictional-notes.pdf" })).toBeVisible();
+
+  // An agent reading the thread gets an absolute URL per file.
+  const threads = (await (await request.get("/api/threads?itemType=general&itemId=anything-else")).json()) as Array<{
+    messages: Array<{ body: string; attachments: Array<{ url: string }> }>;
+  }>;
+  const sent = threads.flatMap((t) => t.messages).find((m) => m.body === "Here is what I see")!;
+  expect(sent.attachments.map((a) => a.url)).toEqual([expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/api\/attachments\//), expect.stringMatching(/^http:\/\//)]);
+});

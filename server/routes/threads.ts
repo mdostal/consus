@@ -14,9 +14,11 @@ import {
   lastFailedOperatorMessage,
   listThreads,
   validateItemType,
+  withAttachmentUrls,
   type Thread,
   type ThreadAnchor,
 } from "../threads/store.js";
+import { AttachmentClaimError, attachmentIdsError } from "../threads/attachments.js";
 
 export interface ThreadRoutesOptions {
   db: Database.Database;
@@ -36,6 +38,8 @@ interface CreateThreadBody {
   anchor?: ThreadAnchor | null;
   author?: string;
   body?: string;
+  /** PANT-3298: pending files of this conversation to send with it. */
+  attachmentIds?: unknown;
 }
 
 interface ReplyBody {
@@ -59,22 +63,37 @@ function nonEmpty(value: unknown): value is string {
 export function registerThreadRoutes(app: FastifyInstance, { db, notifier, publicUrl, bus = new ThreadBus() }: ThreadRoutesOptions): void {
   const baseUrlFor = (request: FastifyRequest) => publicUrl ?? `${request.protocol}://${request.host}`;
 
-  function publish(threadId: string): Thread | null {
+  // Every thread that leaves the server carries an absolute URL per file
+  // (PANT-3298), so an agent reading any response can fetch them.
+  function publish(request: FastifyRequest, threadId: string): Thread | null {
     const thread = getThread(db, threadId);
-    if (thread) bus.publish(thread);
-    return thread;
+    if (!thread) return null;
+    const out = withAttachmentUrls(thread, baseUrlFor(request));
+    bus.publish(out);
+    return out;
   }
 
   async function sendOut(request: FastifyRequest, threadId: string, messageId: number): Promise<Thread | null> {
     // Publish the pending state first so an open UI shows "sending" at once.
-    publish(threadId);
+    publish(request, threadId);
     await deliverMessage(db, notifier, threadId, messageId, baseUrlFor(request));
-    return publish(threadId);
+    return publish(request, threadId);
+  }
+
+  /** A message needs text, files, or both. */
+  function messageError(itemType: string, itemId: string, body: unknown, attachmentIds: unknown): string | null {
+    const badFiles = attachmentIdsError(db, itemType, itemId, attachmentIds);
+    if (badFiles) return badFiles;
+    const hasFiles = Array.isArray(attachmentIds) && attachmentIds.length > 0;
+    if (!nonEmpty(body) && !hasFiles) return "body is required";
+    if (body !== undefined && body !== null && typeof body !== "string") return "body must be a string";
+    return null;
   }
 
   app.get<{ Querystring: { itemType?: string; itemId?: string } }>("/api/threads", async (request) => {
     const { itemType, itemId } = request.query;
-    return listThreads(db, { itemType, itemId });
+    const baseUrl = baseUrlFor(request);
+    return listThreads(db, { itemType, itemId }).map((t) => withAttachmentUrls(t, baseUrl));
   });
 
   // Registered before /api/threads/:id so "stream" is never read as an id.
@@ -112,26 +131,35 @@ export function registerThreadRoutes(app: FastifyInstance, { db, notifier, publi
   app.get<{ Params: { id: string } }>("/api/threads/:id", async (request, reply) => {
     const thread = getThread(db, request.params.id);
     if (!thread) return reply.code(404).send({ error: "thread not found" });
-    return thread;
+    return withAttachmentUrls(thread, baseUrlFor(request));
   });
 
   app.post<{ Body: CreateThreadBody }>("/api/threads", async (request, reply) => {
-    const { itemType, itemId, anchor, author, body } = request.body ?? {};
+    const { itemType, itemId, anchor, author, body, attachmentIds } = request.body ?? {};
     if (!validateItemType(itemType)) {
       return reply.code(400).send({ error: "itemType is required: lowercase letters, digits, '-' or '_'" });
     }
     if (!nonEmpty(itemId)) return reply.code(400).send({ error: "itemId is required" });
-    if (!nonEmpty(body)) return reply.code(400).send({ error: "body is required" });
+    const bad = messageError(itemType, itemId, body, attachmentIds);
+    if (bad) return reply.code(400).send({ error: bad });
     const badAnchor = anchorError(anchor);
     if (badAnchor) return reply.code(400).send({ error: badAnchor });
 
-    const { threadId, messageId } = createThread(db, {
-      itemType,
-      itemId,
-      anchor: anchor ?? null,
-      author: nonEmpty(author) ? author.trim() : DEFAULT_OPERATOR,
-      body: body.trim(),
-    });
+    let created: { threadId: string; messageId: number };
+    try {
+      created = createThread(db, {
+        itemType,
+        itemId,
+        anchor: anchor ?? null,
+        author: nonEmpty(author) ? author.trim() : DEFAULT_OPERATOR,
+        body: (body ?? "").trim(),
+        attachmentIds: attachmentIds as string[] | undefined,
+      });
+    } catch (err) {
+      if (err instanceof AttachmentClaimError) return reply.code(409).send({ error: err.message });
+      throw err;
+    }
+    const { threadId, messageId } = created;
     // PANT-3297: the item's unsent draft is now sent — drop it so it does not
     // come back in the compose box.
     if (!anchor) deleteDraft(db, itemType, itemId);
@@ -139,19 +167,27 @@ export function registerThreadRoutes(app: FastifyInstance, { db, notifier, publi
     return reply.code(201).send(thread);
   });
 
-  app.post<{ Params: { id: string }; Body: { author?: string; body?: string } }>(
+  app.post<{ Params: { id: string }; Body: { author?: string; body?: string; attachmentIds?: unknown } }>(
     "/api/threads/:id/messages",
     async (request, reply) => {
       const { id } = request.params;
-      const { author, body } = request.body ?? {};
+      const { author, body, attachmentIds } = request.body ?? {};
       const existing = getThread(db, id);
       if (!existing) return reply.code(404).send({ error: "thread not found" });
-      if (!nonEmpty(body)) return reply.code(400).send({ error: "body is required" });
-      const messageId = addMessage(db, id, {
-        role: "operator",
-        author: nonEmpty(author) ? author.trim() : DEFAULT_OPERATOR,
-        body: body.trim(),
-      });
+      const bad = messageError(existing.itemType, existing.itemId, body, attachmentIds);
+      if (bad) return reply.code(400).send({ error: bad });
+      let messageId: number;
+      try {
+        messageId = addMessage(db, id, {
+          role: "operator",
+          author: nonEmpty(author) ? author.trim() : DEFAULT_OPERATOR,
+          body: (body ?? "").trim(),
+          attachmentIds: attachmentIds as string[] | undefined,
+        });
+      } catch (err) {
+        if (err instanceof AttachmentClaimError) return reply.code(409).send({ error: err.message });
+        throw err;
+      }
       // PANT-3297: a sent message replaces the item's server-side draft.
       if (!existing.anchor) deleteDraft(db, existing.itemType, existing.itemId);
       const thread = await sendOut(request, id, messageId);
@@ -178,7 +214,7 @@ export function registerThreadRoutes(app: FastifyInstance, { db, notifier, publi
       proposalId: proposalId ?? null,
       proposalUrl: proposalUrl ?? null,
     });
-    return reply.code(201).send(publish(id));
+    return reply.code(201).send(publish(request, id));
   });
 
   // Manual retry when the latest operator message never reached an agent.

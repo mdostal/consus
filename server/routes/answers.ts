@@ -3,6 +3,7 @@ import type Database from "better-sqlite3";
 import { DEFAULT_ACTOR } from "../lib/actor.js";
 import { markInboxSeen } from "../inbox/query.js";
 import { validateItemType } from "../threads/store.js";
+import { pendingAttachments } from "../threads/attachments.js";
 import {
   MAX_DRAFT_BYTES,
   deleteDraft,
@@ -78,7 +79,10 @@ export function registerAnswerRoutes(app: FastifyInstance, { db }: AnswerRoutesO
   app.get<{ Params: DraftParams }>("/api/drafts/:itemType/:itemId", async (request, reply) => {
     const bad = badDraftTarget(request.params);
     if (bad) return reply.code(400).send({ error: bad });
-    return getDraft(db, request.params.itemType, request.params.itemId);
+    const { itemType, itemId } = request.params;
+    // PANT-3298: files added to the compose box and not sent yet come back
+    // with the text.
+    return { ...getDraft(db, itemType, itemId), files: pendingAttachments(db, itemType, itemId) };
   });
 
   app.put<{ Params: DraftParams; Body: { body?: unknown } }>("/api/drafts/:itemType/:itemId", async (request, reply) => {

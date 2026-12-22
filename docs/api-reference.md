@@ -574,11 +574,19 @@ Every route below returns a **thread**:
       "id": 1, "threadId": "<uuid>", "role": "operator" | "agent", "author": "operator", "body": "…",
       "proposalId": null, "proposalUrl": null, "proposal": null,
       "delivery": { "status": "pending" | "delivered" | "failed", "error": null, "target": "webhook", "attemptedAt": "<iso>" } | null,
+      "attachments": [
+        { "id": "<id>.png", "fileName": "screenshot.png", "mimeType": "image/png", "size": 48213,
+          "createdAt": "<iso>", "path": "/api/attachments/<id>.png", "url": "https://consus.example/api/attachments/<id>.png" }
+      ],
       "createdAt": "<iso>"
     }
   ]
 }
 ```
+
+`attachments` (PANT-3298) lists the files a message carries, oldest first (`[]` when none). `path`
+is same-origin; `url` is absolute (base `CONSUS_PUBLIC_URL`, else the request's host) so an agent can
+fetch the file with `GET /api/attachments/:id`.
 
 ### `GET /api/threads?itemType=<type>&itemId=<id>`
 Threads for an item, oldest first, each with its messages. Both filters are optional.
@@ -594,17 +602,21 @@ One thread. **404** for an unknown id.
 ### `POST /api/threads`
 Starts a thread and sends its first message out.
 
-**Request body:** `{ "itemType": string, "itemId": string, "body": string, "anchor"?: object, "author"?: string }`.
+**Request body:** `{ "itemType": string, "itemId": string, "body": string, "anchor"?: object, "author"?: string, "attachmentIds"?: string[] }`.
 `itemType` is lowercase letters, digits, `-` or `_` (max 32). `anchor` is a JSON object of at most
-2 KB. `author` defaults to `operator`.
+2 KB. `author` defaults to `operator`. `attachmentIds` (at most 20) names files waiting in this
+item's compose box (`POST /api/drafts/:itemType/:itemId/attachments`); sending ties them to the
+message. `body` may be empty when `attachmentIds` is not.
 
-**Response 201:** the thread after the delivery attempt. **400** on a missing/invalid field.
+**Response 201:** the thread after the delivery attempt. **400** on a missing/invalid field, or an
+id that is not a file waiting in this conversation. **409** when a file was sent or removed meanwhile.
 
 ### `POST /api/threads/:id/messages`
 The operator's next message in a thread; sent out the same way.
 
-**Request body:** `{ "body": string, "author"?: string }`. **Response 201:** the thread. **404** for an
-unknown thread, **400** for an empty body.
+**Request body:** `{ "body": string, "author"?: string, "attachmentIds"?: string[] }` (files as in
+`POST /api/threads`). **Response 201:** the thread. **404** for an unknown thread, **400** for an empty
+body with no files or an invalid `attachmentIds`, **409** when a file was sent or removed meanwhile.
 
 ### `POST /api/threads/:id/replies`
 The inbound side: an agent appends its reply. The `replyUrl` in every outbound event points here.
@@ -652,7 +664,9 @@ Writes an `audit_log` row (`field: "answer_acted"`).
 **400** without `author`, **404** for an unknown item, **409** when there is no answer.
 
 ### `GET /api/drafts/:itemType/:itemId`
-**Response 200:** `{ itemType, itemId, body, updatedAt }` (`body: ""` when there is no draft).
+**Response 200:** `{ itemType, itemId, body, updatedAt, files }` (`body: ""` when there is no draft).
+`files` are the files waiting in the compose box (PANT-3298), in the message `attachments` shape
+without `url`.
 
 ### `PUT /api/drafts/:itemType/:itemId`
 Saves the unsent text of the item's conversation; an empty or blank `body` deletes it. A message
@@ -663,7 +677,18 @@ the draft too.
 `itemType` or a non-string body, **413** over 64 KB.
 
 ### `DELETE /api/drafts/:itemType/:itemId`
-**Response 204.**
+**Response 204.** Deletes the text only; waiting files stay until removed with
+`DELETE /api/attachments/:id` or sent.
+
+### `POST /api/drafts/:itemType/:itemId/attachments`
+Adds one file to the item's compose box (PANT-3298), on any item type. It is stored at once, so it
+survives a closed tab with the draft, and is sent by naming its id in `attachmentIds`. Same
+`multipart/form-data` upload, allowlist, size limit and server-derived type as
+`POST /api/items/:id/attachments`; `actor` is optional (default `operator`). The file does not show
+in `GET /api/items/:id/attachments`.
+
+**Response 201:** `{ id, fileName, mimeType, size, createdAt, path }`. **400** for an invalid
+`itemType`, no file or an extension that isn't allowed, **413** if the file is too large.
 
 ## Docs (generated briefs/PRDs/architecture/specs)
 
@@ -1271,7 +1296,7 @@ Files attached to an item (decision, doc, …). Stored under `CONSUS_ATTACHMENTS
 
 ### `POST /api/items/:id/attachments`
 Uploads one file as `multipart/form-data`: a file part plus a required `actor` form field.
-Allowed extensions: `.png .jpg .jpeg .gif .pdf .txt .md .csv .json .zip`, max 10 MB. The stored
+Allowed extensions: `.png .jpg .jpeg .gif .webp .pdf .txt .md .csv .json .zip`, max 10 MB. The stored
 `mime_type` is derived from the extension, never from the client.
 
 **Response 201:** `{ "id", "item_id", "file_name", "mime_type", "size", "created_at" }`.
@@ -1285,7 +1310,7 @@ Lists an item's non-deleted attachments, oldest first.
 
 ### `GET /api/attachments/:id`
 Downloads an attachment's bytes with its stored `Content-Type` and `X-Content-Type-Options:
-nosniff`. PNG/JPEG/GIF/PDF are served `inline`; everything else as `attachment`.
+nosniff`. PNG/JPEG/GIF/WebP/PDF are served `inline`; everything else as `attachment`.
 
 **404** if the attachment is unknown, deleted, or missing from storage.
 
