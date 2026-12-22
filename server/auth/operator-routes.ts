@@ -33,6 +33,7 @@ export interface OperatorRoute {
 export const OPERATOR_ROUTES: readonly OperatorRoute[] = [
   // Answers, verdicts, decisions, closes.
   { method: "POST", url: "/api/decisions/:id/verdict", why: "a verdict; relays consus.question.answered / consus.questions.submitted or consus.decision.decided to core-api" },
+  { method: "PUT", url: "/api/decisions/:id/answer", why: "the operator's Agree / Disagree / Talk about it on a decision (PANT-3297)" },
   { method: "POST", url: "/api/items/:id/decide", why: "a decision (KB status change)" },
   { method: "POST", url: "/api/items/:id/close", why: "closes a decision or a whole survey" },
   { method: "POST", url: "/api/questions/:ticket/close", why: "closes an imported question ticket's decisions" },
@@ -62,6 +63,9 @@ export const OPEN_WRITE_ROUTES: Readonly<Record<string, string>> = {
   "POST /api/questions/import": "core-api pushes a question ticket in",
   "POST /api/proposals/:id/result": "core-api pushes a proposal's result back",
   "POST /api/threads/:id/replies": "core-api pushes an agent's reply back",
+  "POST /api/decisions/:id/answer/acted": "core-api records that an agent acted on the operator's answer; it only locks the answer",
+  "PUT /api/drafts/:itemType/:itemId": "unsent text in the web UI; nothing leaves Consus",
+  "DELETE /api/drafts/:itemType/:itemId": "unsent text in the web UI; nothing leaves Consus",
   "POST /api/surveys": "groups decisions; answers nothing",
   "POST /api/inbox/seen": "read state",
   "PATCH /api/events/:id/status": "read state of a change event",

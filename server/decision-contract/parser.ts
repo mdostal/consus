@@ -194,6 +194,21 @@ export interface ConceptSelectionPayload {
   research?: ResearchSection[];
 }
 
+/**
+ * dostal:proposal/v1 (PANT-3297, consus#230): a decision written as a
+ * proposal, the shape of the decide-together page. The title is what is
+ * suggested, `context` is why, `then` is what happens if the operator agrees.
+ * Answered with Agree / Disagree / Talk about it (item_answers), not with a
+ * verdict: Agree approves only what `then` says.
+ */
+export interface ProposalPayload {
+  version: "dostal:proposal/v1";
+  title: string;
+  context: string;
+  then: string;
+  research?: ResearchSection[];
+}
+
 export type Verdict =
   | { kind: "accepted" }
   | { kind: "option_chosen"; optionId: string }

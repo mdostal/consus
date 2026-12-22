@@ -344,3 +344,99 @@ describe("SurveyView", () => {
     globalThis.fetch = originalFetch;
   });
 });
+
+describe("SurveyView conversation and answers (PANT-3297)", () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const PROPOSAL: SurveyDecisionItem = {
+    id: "m-p",
+    title: "Move the launch?",
+    status: "open",
+    decided_at: null,
+    decision_payload: {
+      version: "dostal:proposal/v1",
+      title: "Move the launch?",
+      context: "The venue double-booked.",
+      then: "Move the launch to 3 March.",
+    } as unknown as SurveyDecisionItem["decision_payload"],
+    source_repo: null,
+  };
+
+  function mock(members: SurveyDecisionItem[]) {
+    const calls: { method: string; url: string; body?: unknown }[] = [];
+    globalThis.fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input.toString();
+      const method = init?.method ?? "GET";
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+      calls.push({ method, url, body });
+      const ok = (b: unknown) => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(b) });
+      if (url.startsWith("/api/decisions?survey=")) return ok(members);
+      const m = /^\/api\/decisions\/([^/]+)\/answer$/.exec(url);
+      if (m) {
+        const base = { itemId: m[1], choice: null, actor: null, answeredAt: null, actedAt: null, actedBy: null, actedNote: null, locked: false };
+        return ok(method === "PUT" ? { ...base, choice: body.choice } : base);
+      }
+      if (url.startsWith("/api/drafts/")) return ok({ body: "" });
+      return ok([]);
+    }) as typeof fetch;
+    return calls;
+  }
+
+  it("gives every member its own inline conversation", async () => {
+    mock([MEMBER_OPEN, PROPOSAL]);
+    render(<SurveyView surveyId="s-1" surveyTitle="S" />);
+    expect(await screen.findByLabelText("Message about Ship now or wait?")).toBeInTheDocument();
+    expect(screen.getByLabelText("Message about Move the launch?")).toBeInTheDocument();
+  });
+
+  it("answers a proposal member with Agree / Disagree / Talk about it, not a DecisionCard", async () => {
+    const calls = mock([PROPOSAL]);
+    render(<SurveyView surveyId="s-1" surveyTitle="S" />);
+    const member = await screen.findByTestId("survey-member-m-p");
+    expect(within(member).getByText("Move the launch to 3 March.")).toBeInTheDocument();
+    await waitFor(() => expect(within(member).getByRole("radio", { name: /Talk about it/ })).toBeEnabled());
+    fireEvent.click(within(member).getByRole("radio", { name: /Talk about it/ }));
+    await waitFor(() => expect(screen.getByLabelText("Message about Move the launch?")).toHaveFocus());
+    expect(calls.find((c) => c.method === "PUT")).toMatchObject({ url: "/api/decisions/m-p/answer", body: { choice: "talk" } });
+    expect(calls.some((c) => c.url.endsWith("/verdict"))).toBe(false);
+    // Talk counts as answered for progress; the item itself stays open on the server.
+    expect(screen.getByText("1 of 1 answered")).toBeInTheDocument();
+  });
+
+  it("the filter shows only what still needs an answer", async () => {
+    mock([MEMBER_OPEN, MEMBER_DECIDED, { ...PROPOSAL, answer_choice: "talk" }]);
+    render(<SurveyView surveyId="s-1" surveyTitle="S" />);
+    await screen.findByTestId("survey-member-m-1");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show only what still needs an answer" }));
+    expect(screen.getByTestId("survey-member-m-1")).toBeInTheDocument();
+    expect(screen.queryByTestId("survey-member-m-3")).toBeNull();
+    expect(screen.queryByTestId("survey-member-m-p")).toBeNull();
+  });
+
+  it("the filter never pulls away the member being answered or typed in", async () => {
+    mock([PROPOSAL, MEMBER_OPEN]);
+    render(<SurveyView surveyId="s-1" surveyTitle="S" />);
+    const member = await screen.findByTestId("survey-member-m-p");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show only what still needs an answer" }));
+    const box = screen.getByLabelText("Message about Move the launch?");
+    box.focus();
+    fireEvent.change(box, { target: { value: "half typed" } });
+    await waitFor(() => expect(within(member).getByRole("radio", { name: /^Agree/ })).toBeEnabled());
+    // Answering re-renders the list; the member holding focus stays put.
+    fireEvent.click(within(member).getByRole("radio", { name: /^Agree/ }));
+    expect(box).toHaveFocus();
+    await waitFor(() => expect(screen.getByText("1 of 2 answered")).toBeInTheDocument());
+    expect(screen.getByTestId("survey-member-m-p")).toBe(member);
+    expect(screen.getByLabelText("Message about Move the launch?")).toBe(box);
+    expect(box).toHaveValue("half typed");
+    // Once focus leaves, the next re-render drops the answered member.
+    box.blur();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show only what still needs an answer" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Show only what still needs an answer" }));
+    expect(screen.queryByTestId("survey-member-m-p")).toBeNull();
+    expect(screen.getByTestId("survey-member-m-1")).toBeInTheDocument();
+  });
+});

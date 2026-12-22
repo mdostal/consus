@@ -26,6 +26,7 @@ answers, verdicts, decides, closes, or relays something to core-api under Consus
 | Route | Why |
 |---|---|
 | `POST /api/decisions/:id/verdict` | a verdict; relays `consus.question.answered` / `consus.questions.submitted` or `consus.decision.decided` |
+| `PUT /api/decisions/:id/answer` | the operator's Agree / Disagree / Talk about it on a decision |
 | `POST /api/items/:id/decide` | a decision |
 | `POST /api/items/:id/close` | closes a decision or a survey |
 | `POST /api/questions/:ticket/close` | closes an imported question ticket |
@@ -296,7 +297,9 @@ that carries a `decision_payload` (`dostal:decision-request/v1` shape — see
 a harness never re-surfaces something already resolved (the decided-store amnesia fix). Pass
 `?all=1` to additionally include already-decided items, ordered decided-last. `?survey=<id>`
 restricts the result to one survey's members, in the order they joined it (`created_at`), which
-for an imported question ticket is the ticket's question order.
+for an imported question ticket is the ticket's question order. Each row carries
+`answer_choice` (`"agree"`, `"disagree"`, `"talk"` or `null`; see
+[Answers and drafts](#answers-and-drafts-pant-3297)).
 
 Items land in the `items` table via `POST /api/decisions` (below) or the propose-a-change
 mechanism — there is no background or on-read sync from any external system.
@@ -361,6 +364,9 @@ a valid object of one of eight supported `version`s (`server/decision-contract/p
 - `"dostal:ranking/v1"` (s5-freetext-rating-ranking-answer-shapes) — `prompt` (non-empty string) and
   `items` with at least 1 entry, each `{ id: string, label: string }`; renders as a drag-to-reorder
   list (with an up/down-button fallback).
+- `"dostal:proposal/v1"` (PANT-3297) — `then`, a non-empty string: what happens if the operator
+  agrees. The UI shows Agree, Disagree and Talk about it (see `PUT /api/decisions/:id/answer`); Agree
+  approves only what `then` says.
 - `"dostal:concept-selection/v1"` (s2-concept-selection-answer-shape) — `concepts` with at least 1
   entry, each `{ id: string, name: string, description: string, preview: { kind: "svg", markup: string } }`;
   deliberately generalized ("pick one of N named options, each with a visual preview"), not
@@ -545,6 +551,13 @@ plus an optional `anchor` object. Each operator message is sent out once as a
 wire contract (event payload, delivery, reply rules, standalone CLI) is in
 [`agent-integration/threads.md`](agent-integration/threads.md).
 
+Every decision (alone or inside a survey) shows its conversation inline: the UI lists the
+messages of all unanchored threads for `itemType: "decision"` + the item id, and a new message goes
+to the most recently updated one (a first message creates it). The standing **Anything else**
+conversation on the Decisions tab is `itemType: "general"`, `itemId: "anything-else"`, for messages
+that fit no item. Unsent text is kept server-side as a draft (`/api/drafts/:itemType/:itemId`, see
+"Answers and drafts") and cleared when the message is sent.
+
 Every route below returns a **thread**:
 
 ```json
@@ -609,6 +622,48 @@ Manual retry when the thread's latest operator message failed to deliver. One at
 
 **Response 200:** the thread after the attempt. **404** for an unknown thread, **409** when there is
 nothing to redeliver.
+
+## Answers and drafts (PANT-3297)
+
+Agree, Disagree and Talk about it on a decision, and the unsent text of an item's conversation.
+An answer is **not a verdict**: it never changes the item's `status` and never fires
+`consus.decision.decided`. Agree and Disagree set `decided_at` (the item leaves "needs an answer");
+Talk about it keeps the item open (`decided_at` cleared). Agree approves only what the proposal's
+`then` says will happen.
+
+### `GET /api/decisions/:id/answer`
+**Response 200:** `{ itemId, choice: "agree"|"disagree"|"talk"|null, actor, answeredAt, actedAt,
+actedBy, actedNote, locked }`. **404** for an unknown item.
+
+### `PUT /api/decisions/:id/answer`
+Records, changes or (with `choice: null`) clears the operator's answer. Every change writes one
+`audit_log` row (`field: "answer"`, old → new), so it shows in `GET /api/items/:id/audit-trail`.
+An [operator route](#operator-routes-under-pantheon).
+
+**Request body:** `{ "choice": "agree"|"disagree"|"talk"|null, "actor"?: string }`.
+**Response 200:** the answer. **400** for any other `choice`, **404** for an unknown item, **409**
+once the agent has acted on the answer (`locked: true`; the body carries the current answer).
+
+### `POST /api/decisions/:id/answer/acted`
+The agent side: it acted on the current answer, which locks it. A repeat call is a no-op.
+Writes an `audit_log` row (`field: "answer_acted"`).
+
+**Request body:** `{ "author": string, "note"?: string }`. **Response 200:** the answer.
+**400** without `author`, **404** for an unknown item, **409** when there is no answer.
+
+### `GET /api/drafts/:itemType/:itemId`
+**Response 200:** `{ itemType, itemId, body, updatedAt }` (`body: ""` when there is no draft).
+
+### `PUT /api/drafts/:itemType/:itemId`
+Saves the unsent text of the item's conversation; an empty or blank `body` deletes it. A message
+sent to the item's unanchored thread (`POST /api/threads`, `POST /api/threads/:id/messages`) deletes
+the draft too.
+
+**Request body:** `{ "body": string }`. **Response 200:** the draft. **400** for an invalid
+`itemType` or a non-string body, **413** over 64 KB.
+
+### `DELETE /api/drafts/:itemType/:itemId`
+**Response 204.**
 
 ## Docs (generated briefs/PRDs/architecture/specs)
 

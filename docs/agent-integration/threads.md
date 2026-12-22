@@ -97,6 +97,17 @@ An agent may reply more than once, and may reply without being asked. Each reply
 
 ---
 
+## Where threads come from in the UI
+
+- Every decision shows an inline conversation (`itemType: "decision"`). Messages there are
+  ordinary thread messages, so they arrive as `consus.thread.message` events like any other.
+- The Decisions tab has a standing **Anything else** conversation: `itemType: "general"`,
+  `itemId: "anything-else"`. Treat its messages as general instructions that fit no single item.
+- A proposal-style decision (`dostal:proposal/v1`) is answered with Agree, Disagree or Talk about it
+  (`PUT /api/decisions/:id/answer`). Talk about it is not a verdict: the item stays open and the
+  operator writes in the conversation. Report that you acted with `POST /api/decisions/:id/answer/acted`;
+  after that the answer is locked.
+
 ## Thread state
 
 | `state` | When |

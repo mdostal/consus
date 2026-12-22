@@ -50,6 +50,8 @@ interface ItemRow {
   survey_id: string | null;
   needs_context_requested_at: string | null;
   supporting_material_count: number;
+  /** PANT-3297: the operator's Agree / Disagree / Talk about it, if any. */
+  answer_choice: "agree" | "disagree" | "talk" | null;
 }
 
 /**
@@ -113,6 +115,7 @@ function validateDecisionPayload(payload: unknown): string | null {
     original?: unknown;
     proposed?: unknown;
     prompt?: unknown;
+    then?: unknown;
     scale?: { min?: unknown; max?: unknown; labels?: unknown };
     items?: Array<{ id?: unknown; label?: unknown }>;
     concepts?: Array<{
@@ -122,6 +125,12 @@ function validateDecisionPayload(payload: unknown): string | null {
       preview?: { kind?: unknown; markup?: unknown };
     }>;
   };
+  if (p.version === "dostal:proposal/v1") {
+    if (typeof p.then !== "string" || !p.then.trim()) {
+      return "decision_payload.then must be a non-empty string: what happens if the operator agrees";
+    }
+    return null;
+  }
   if (p.version === "dostal:free-text/v1") {
     if (typeof p.prompt !== "string" || !p.prompt.trim()) {
       return "decision_payload.prompt must be a non-empty string";
@@ -197,7 +206,7 @@ function validateDecisionPayload(payload: unknown): string | null {
     return null;
   }
   if (p.version !== "dostal:decision-request/v1") {
-    return `decision_payload.version must be one of "dostal:decision-request/v1", "dostal:feature-selection/v1", "dostal:edit-proposal/v1", "dostal:cba/v1", "dostal:free-text/v1", "dostal:rating/v1", "dostal:ranking/v1", "dostal:concept-selection/v1"`;
+    return `decision_payload.version must be one of "dostal:decision-request/v1", "dostal:feature-selection/v1", "dostal:edit-proposal/v1", "dostal:cba/v1", "dostal:free-text/v1", "dostal:rating/v1", "dostal:ranking/v1", "dostal:concept-selection/v1", "dostal:proposal/v1"`;
   }
   if (!Array.isArray(p.options) || p.options.length < 2) {
     return "decision_payload.options must have at least 2 entries";
@@ -246,8 +255,8 @@ export function registerDecisionRoutes(
     const survey = request.query?.survey;
 
     const baseSql = includeDecided
-      ? `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, ${SUPPORTING_MATERIAL_COUNT_SQL} FROM items WHERE decision_payload IS NOT NULL ORDER BY (decided_at IS NULL) DESC, updated_at DESC, created_at ASC`
-      : `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, ${SUPPORTING_MATERIAL_COUNT_SQL} FROM items WHERE decision_payload IS NOT NULL AND decided_at IS NULL AND status != 'closed' ORDER BY created_at ASC`;
+      ? `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL ORDER BY (decided_at IS NULL) DESC, updated_at DESC, created_at ASC`
+      : `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL AND decided_at IS NULL AND status != 'closed' ORDER BY created_at ASC`;
 
     let sql = baseSql;
     const params: unknown[] = [];

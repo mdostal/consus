@@ -13,6 +13,7 @@ import { registerKbRoutes } from "./routes/kb.js";
 import { registerArtifactLinkRoutes } from "./routes/artifact-links.js";
 import { registerDecisionRoutes } from "./routes/decisions.js";
 import { registerInteractionRoutes } from "./routes/interactions.js";
+import { registerAnswerRoutes } from "./routes/answers.js";
 import { registerProposalRoutes } from "./routes/proposals.js";
 import { registerDiagramRoutes } from "./routes/diagrams.js";
 import { registerAuditTrailRoutes } from "./routes/audit-trail.js";
@@ -220,6 +221,7 @@ export function buildServer({
   registerArtifactLinkRoutes(app, { db });
   registerDecisionRoutes(app, { db, publicUrl });
   registerInteractionRoutes(app, { db });
+  registerAnswerRoutes(app, { db });
   registerProposalRoutes(app, { db, transport });
   registerDiagramRoutes(app, { db, repos });
   registerSendOutRoutes(app, { db, repos, transport });
