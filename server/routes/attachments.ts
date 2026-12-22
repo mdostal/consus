@@ -1,8 +1,11 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import fastifyMultipart, { type MultipartFile } from "@fastify/multipart";
 import type Database from "better-sqlite3";
 import path from "node:path";
 import type { StorageAdapter } from "../storage/adapter.js";
+import { DEFAULT_ACTOR } from "../lib/actor.js";
+import { insertPendingAttachment } from "../threads/attachments.js";
+import { validateItemType } from "../threads/store.js";
 
 export interface AttachmentRoutesOptions {
   db: Database.Database;
@@ -41,6 +44,8 @@ const EXTENSION_MIME_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".gif": "image/gif",
+  // PANT-3298: screenshots tools often save WebP.
+  ".webp": "image/webp",
   ".pdf": "application/pdf",
   ".txt": "text/plain",
   ".md": "text/plain",
@@ -54,7 +59,7 @@ const ALLOWED_EXTENSIONS = Object.keys(EXTENSION_MIME_TYPES);
 // are ever served inline; everything else is forced to download
 // (Content-Disposition: attachment), even though its Content-Type is
 // already a safe, server-derived value — defense in depth.
-const INLINE_SAFE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "application/pdf"]);
+const INLINE_SAFE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"]);
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -82,22 +87,19 @@ export function registerAttachmentRoutes(app: FastifyInstance, { db, storageAdap
     },
   });
 
-  app.post<{ Params: { id: string } }>("/api/items/:id/attachments", async (request, reply) => {
-    const itemId = request.params.id;
+  type Upload =
+    | { ok: true; buffer: Buffer; fileName: string; mimeType: string; actor: string | undefined }
+    | { ok: false; code: number; error: string };
 
-    const itemRow = db.prepare("SELECT id FROM items WHERE id = ?").get(itemId) as { id: string } | undefined;
-    if (!itemRow) {
-      return reply.code(404).send({ error: "item not found" });
-    }
-
+  // Reads the one file of a multipart request and checks it against the
+  // allowlist and size limit. The stored type comes from the extension only.
+  async function readUpload(request: FastifyRequest): Promise<Upload> {
     const data = await request.file();
-    if (!data) {
-      return reply.code(400).send({ error: "No file uploaded" });
-    }
+    if (!data) return { ok: false, code: 400, error: "No file uploaded" };
 
     const ext = path.extname(data.filename).toLowerCase();
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
-      return reply.code(400).send({ error: "File type not allowed" });
+      return { ok: false, code: 400, error: "File type not allowed" };
     }
 
     let buffer: Buffer;
@@ -106,7 +108,7 @@ export function registerAttachmentRoutes(app: FastifyInstance, { db, storageAdap
     } catch (err) {
       const code = (err as { code?: string }).code;
       if (code === "FST_REQ_FILE_TOO_LARGE" || code === "FST_FILES_LIMIT" || code === "FST_PARTS_LIMIT") {
-        return reply.code(413).send({ error: "Payload Too Large" });
+        return { ok: false, code: 413, error: "Payload Too Large" };
       }
       throw err;
     }
@@ -115,37 +117,77 @@ export function registerAttachmentRoutes(app: FastifyInstance, { db, storageAdap
     // guarantees `data.fields` reflects parts that arrived before the file
     // part in the multipart stream until the file is fully consumed.
     const actor = getFieldValue(data.fields, "actor");
-    if (!actor) {
-      return reply.code(400).send({ error: "actor is required" });
-    }
-
     // Server-derived from the (already-allowlisted) extension — never the
     // client-supplied data.mimetype. See the EXTENSION_MIME_TYPES comment
     // above for why.
-    const mimeType = EXTENSION_MIME_TYPES[ext];
-    const file = new File([buffer], data.filename, { type: mimeType });
+    return { ok: true, buffer, fileName: data.filename, mimeType: EXTENSION_MIME_TYPES[ext], actor };
+  }
 
-    const storageId = await storageAdapter.upload(file, {
-      name: data.filename,
-      type: mimeType,
-      size: buffer.length,
-    });
+  async function store(upload: Extract<Upload, { ok: true }>): Promise<string> {
+    const file = new File([upload.buffer], upload.fileName, { type: upload.mimeType });
+    return storageAdapter.upload(file, { name: upload.fileName, type: upload.mimeType, size: upload.buffer.length });
+  }
 
+  app.post<{ Params: { id: string } }>("/api/items/:id/attachments", async (request, reply) => {
+    const itemId = request.params.id;
+
+    const itemRow = db.prepare("SELECT id FROM items WHERE id = ?").get(itemId) as { id: string } | undefined;
+    if (!itemRow) {
+      return reply.code(404).send({ error: "item not found" });
+    }
+
+    const upload = await readUpload(request);
+    if (!upload.ok) return reply.code(upload.code).send({ error: upload.error });
+    if (!upload.actor) {
+      return reply.code(400).send({ error: "actor is required" });
+    }
+
+    const storageId = await store(upload);
     const now = new Date().toISOString();
     db.prepare(
       `INSERT INTO attachments (id, item_id, file_name, mime_type, size, actor, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    ).run(storageId, itemId, data.filename, mimeType, buffer.length, actor, now);
+    ).run(storageId, itemId, upload.fileName, upload.mimeType, upload.buffer.length, upload.actor, now);
 
     return reply.code(201).send({
       id: storageId,
       item_id: itemId,
-      file_name: data.filename,
-      mime_type: mimeType,
-      size: buffer.length,
+      file_name: upload.fileName,
+      mime_type: upload.mimeType,
+      size: upload.buffer.length,
       created_at: now,
     });
   });
+
+  // PANT-3298 (consus#231): a file added to a conversation's compose box,
+  // on any item type. Stored at once as a pending file of that conversation
+  // so it survives a closed tab with the draft; sending a message with its
+  // id in `attachmentIds` ties it to that message.
+  app.post<{ Params: { itemType: string; itemId: string } }>(
+    "/api/drafts/:itemType/:itemId/attachments",
+    async (request, reply) => {
+      const { itemType, itemId } = request.params;
+      if (!validateItemType(itemType)) {
+        return reply.code(400).send({ error: "itemType must be lowercase letters, digits, '-' or '_'" });
+      }
+      if (!itemId.trim()) return reply.code(400).send({ error: "itemId is required" });
+
+      const upload = await readUpload(request);
+      if (!upload.ok) return reply.code(upload.code).send({ error: upload.error });
+
+      const storageId = await store(upload);
+      const attachment = insertPendingAttachment(db, {
+        id: storageId,
+        itemType,
+        itemId,
+        fileName: upload.fileName,
+        mimeType: upload.mimeType,
+        size: upload.buffer.length,
+        actor: upload.actor?.trim() || DEFAULT_ACTOR,
+      });
+      return reply.code(201).send(attachment);
+    },
+  );
 
   app.get<{ Params: { id: string } }>("/api/items/:id/attachments", async (request) => {
     const itemId = request.params.id;
