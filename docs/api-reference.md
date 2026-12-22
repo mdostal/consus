@@ -1313,7 +1313,8 @@ adding to and sending a recording are operator routes.
 
 **Cut short:** a recording that gets no new part for 30 seconds without Stop and send (the tab
 closed, the machine slept) reads `recording.state: "cut_short"`. Everything saved plays; the UI
-offers **Send what was saved** (`finish` with `cutShort: true`).
+offers **Send what was saved** (`finish` with `cutShort: true`). `CONSUS_RECORDING_CUT_SHORT_MS`
+changes the 30 seconds (at least 6000; the browser tests use 8000).
 
 ### `POST /api/recordings`
 Starts a recording. Body: `{ "itemType", "itemId", "mime", "author"? }`. `mime` is the

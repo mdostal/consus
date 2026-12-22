@@ -19,7 +19,7 @@ import type { ThreadNotifier } from "../threads/notifier.js";
 import type { Thread, ThreadMessageEvent } from "../threads/store.js";
 import { registerThreadRoutes } from "./threads.js";
 import { registerRecordingRoutes } from "./recordings.js";
-import { CUT_SHORT_AFTER_MS, PART_MAX_BYTES } from "../recordings/summary.js";
+import { CUT_SHORT_AFTER_MS, PART_MAX_BYTES, cutShortAfterMs } from "../recordings/summary.js";
 
 class FakeNotifier implements ThreadNotifier {
   readonly target = "fake";
@@ -202,5 +202,14 @@ describe("recording routes", () => {
   it("refuses to send a recording with nothing in it", async () => {
     const { messageId } = (await start()).json();
     expect((await finish(messageId, { parts: 0 })).statusCode).toBe(409);
+  });
+});
+
+describe("cutShortAfterMs (PANT-3299)", () => {
+  it("defaults to 30 s and accepts an override no shorter than two parts", () => {
+    expect(cutShortAfterMs(undefined)).toBe(30_000);
+    expect(cutShortAfterMs("8000")).toBe(8000);
+    expect(cutShortAfterMs("1000")).toBe(30_000);
+    expect(cutShortAfterMs("soon")).toBe(30_000);
   });
 });

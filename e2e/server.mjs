@@ -124,6 +124,8 @@ const env = {
   PANTHEON_OPERATOR_TOKEN: "",
   CONSUS_EVENTS_WEBHOOK_URL: "",
   CONSUS_THREAD_WEBHOOK_URL: "",
+  // PANT-3299: a recording whose tab closed reads as cut short after 8 s, not 30.
+  CONSUS_RECORDING_CUT_SHORT_MS: "8000",
   ...(PANTHEON
     ? {
         PANTHEON_API_URL: coreUrl,

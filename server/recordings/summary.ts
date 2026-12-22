@@ -16,7 +16,14 @@ export const PART_MAX_BYTES = 1024 * 1024;
 export const RECORDING_MAX_BYTES = 50 * 1024 * 1024;
 /** A recording still running with no new part for this long was cut short
  *  (the tab closed, the machine slept). Everything saved until then plays. */
-export const CUT_SHORT_AFTER_MS = 30_000;
+export const CUT_SHORT_AFTER_MS = cutShortAfterMs(process.env.CONSUS_RECORDING_CUT_SHORT_MS);
+
+/** CONSUS_RECORDING_CUT_SHORT_MS overrides the 30 s default (the browser
+ *  tests use a few seconds). It is never shorter than two parts. */
+export function cutShortAfterMs(raw: string | undefined): number {
+  const value = Number(raw);
+  return raw && Number.isFinite(value) && value >= PART_SECONDS * 1000 + 1000 ? Math.floor(value) : 30_000;
+}
 
 /** Audio container types a recording may be stored as. The stored and
  *  served type is always one of these, chosen by the server. */
