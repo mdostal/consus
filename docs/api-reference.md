@@ -551,6 +551,13 @@ plus an optional `anchor` object. Each operator message is sent out once as a
 wire contract (event payload, delivery, reply rules, standalone CLI) is in
 [`agent-integration/threads.md`](agent-integration/threads.md).
 
+Every decision (alone or inside a survey) shows its conversation inline: the UI lists the
+messages of all unanchored threads for `itemType: "decision"` + the item id, and a new message goes
+to the most recently updated one (a first message creates it). The standing **Anything else**
+conversation on the Decisions tab is `itemType: "general"`, `itemId: "anything-else"`, for messages
+that fit no item. Unsent text is kept server-side as a draft (`/api/drafts/:itemType/:itemId`, see
+"Answers and drafts") and cleared when the message is sent.
+
 Every route below returns a **thread**:
 
 ```json

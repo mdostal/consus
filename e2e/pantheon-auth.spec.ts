@@ -122,9 +122,9 @@ test("the web UI signs in once, then answers, records a verdict, decides, closes
     .toMatchObject({ path: "/api/feed/events/webhook", operatorToken: OPERATOR_TOKEN });
 
   // Relay: a thread message to an agent goes out to core-api.
-  await page.locator("summary").filter({ hasText: "Discussion" }).click();
-  await page.getByLabel("Ask an agent").fill("Is Basalt free to use as a fictional product name?");
-  await page.getByRole("button", { name: "Ask agent" }).click();
+  // The conversation sits inline on the decision (PANT-3297), no fold to open.
+  await page.getByLabel("Message about this decision").fill("Is Basalt free to use as a fictional product name?");
+  await page.getByRole("region", { name: "Conversation" }).getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("Is Basalt free to use as a fictional product name?").first()).toBeVisible();
   await expect
     .poll(async () => (await coreHits(request)).some((h) => h.path === "/api/consus/threads/events" && JSON.stringify(h.body).includes("Is Basalt free")))
