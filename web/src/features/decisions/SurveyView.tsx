@@ -4,7 +4,18 @@ import { NoContextWarning } from "./NoContextWarning";
 import { AttachmentsPanel } from "./attachments/AttachmentsPanel";
 import { ArtifactLinksPanel } from "../artifact-links/ArtifactLinksPanel";
 import { CommentsPanel } from "../comments/CommentsPanel";
-import type { DecisionPayload, Verdict } from "./answer-shapes/types";
+import type { DecisionPayload, ProposalPayload, Verdict } from "./answer-shapes/types";
+import { ItemConversation, type ItemConversationHandle } from "../conversation/ItemConversation";
+import { ProposalAnswer, type AnswerChoice } from "../conversation/ProposalAnswer";
+import { needsAnswer } from "../conversation/needsAnswer";
+
+const ANSWER_TEXT: Record<AnswerChoice, string> = { agree: "Agreed", disagree: "Disagreed", talk: "Talking about it" };
+
+function asProposal(payload: unknown): ProposalPayload | null {
+  return payload && typeof payload === "object" && (payload as { version?: unknown }).version === "dostal:proposal/v1"
+    ? (payload as ProposalPayload)
+    : null;
+}
 
 export interface SurveyDecisionItem {
   id: string;
@@ -18,6 +29,8 @@ export interface SurveyDecisionItem {
   supporting_material_count?: number;
   /** When Consus sent its needs-context event (PANT-938); null if never. */
   needs_context_requested_at?: string | null;
+  /** PANT-3297: Agree / Disagree / Talk about it, if answered. */
+  answer_choice?: AnswerChoice | null;
 }
 
 export interface SurveyViewProps {
@@ -70,6 +83,11 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
   // hand focus to its "Recorded" note instead of letting it drop to <body>
   // (PANT-812), so Tab continues on to the next member.
   const focusRecordedFor = useRef<string | null>(null);
+  // PANT-3297: answers changed in this session, and the filter.
+  const [answers, setAnswers] = useState<Record<string, AnswerChoice | null>>({});
+  const [onlyNeedsAnswer, setOnlyNeedsAnswer] = useState(false);
+  const memberEls = useRef<Record<string, HTMLElement | null>>({});
+  const conversations = useRef<Record<string, ItemConversationHandle | null>>({});
 
   const loadMembers = useCallback(() => {
     setFetchError(null);
@@ -133,8 +151,22 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
     );
   }
 
+  const choiceOf = (m: SurveyDecisionItem): AnswerChoice | null =>
+    m.id in answers ? answers[m.id] : (m.answer_choice ?? null);
+  const isMemberAnswered = (m: SurveyDecisionItem): boolean =>
+    Boolean(recorded[m.id]) || !needsAnswer({ decided_at: m.decided_at, answer_choice: choiceOf(m) });
   const totalCount = members.length;
-  const answeredCount = members.filter((m) => m.decided_at || recorded[m.id]).length;
+  const answeredCount = members.filter(isMemberAnswered).length;
+  // A member being typed in or just answered stays visible under the filter,
+  // so the field in use is never pulled out from under the operator.
+  const active = typeof document !== "undefined" ? document.activeElement : null;
+  const visible = members.filter(
+    (m) =>
+      !onlyNeedsAnswer ||
+      !isMemberAnswered(m) ||
+      focusRecordedFor.current === m.id ||
+      Boolean(active && memberEls.current[m.id]?.contains(active)),
+  );
   const allAnswered = totalCount > 0 && answeredCount === totalCount;
 
   return (
@@ -175,7 +207,11 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
                 <li key={m.id} className="survey-view__summary-item">
                   <span className="survey-view__summary-title">{m.title}</span>
                   <span className="survey-view__summary-verdict">
-                    {sessionVerdict ? verdictLabel(sessionVerdict) : `Decided ${new Date(m.decided_at as string).toLocaleString()}`}
+                    {sessionVerdict
+                      ? verdictLabel(sessionVerdict)
+                      : choiceOf(m)
+                        ? ANSWER_TEXT[choiceOf(m) as AnswerChoice]
+                        : `Decided ${new Date(m.decided_at as string).toLocaleString()}`}
                   </span>
                 </li>
               );
@@ -184,14 +220,25 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
         </section>
       ) : null}
 
+      <label className="needs-answer-filter">
+        <input type="checkbox" checked={onlyNeedsAnswer} onChange={(e) => setOnlyNeedsAnswer(e.target.checked)} />
+        Show only what still needs an answer
+      </label>
+      {onlyNeedsAnswer && visible.length === 0 ? <p className="state">Nothing here needs an answer.</p> : null}
+
       <div className="survey-view__members">
-        {members.map((member, idx) => {
-          const isAnswered = Boolean(member.decided_at || recorded[member.id]);
+        {visible.map((member) => {
+          const idx = members.indexOf(member);
+          const isAnswered = isMemberAnswered(member);
           const sessionVerdict = recorded[member.id];
+          const proposal = asProposal(member.decision_payload);
 
           return (
             <section
               key={member.id}
+              ref={(el) => {
+                memberEls.current[member.id] = el;
+              }}
               className={`survey-view__member ${isAnswered ? "survey-view__member--answered" : ""}`}
               data-testid={`survey-member-${member.id}`}
             >
@@ -211,7 +258,21 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
                 requestedAt={member.needs_context_requested_at}
               />
 
-              {member.decision_payload ? (
+              {proposal ? (
+                <>
+                  <h3 className="survey-view__member-title">{member.title}</h3>
+                  {proposal.context ? <p className="dv__context">{proposal.context}</p> : null}
+                  <ProposalAnswer
+                    itemId={member.id}
+                    then={proposal.then}
+                    onTalk={() => conversations.current[member.id]?.focus()}
+                    onChanged={(a) => {
+                      setAnswers((prev) => ({ ...prev, [member.id]: a.choice }));
+                      onVerdictRecorded?.();
+                    }}
+                  />
+                </>
+              ) : member.decision_payload ? (
                 <>
                   {sessionVerdict ? (
                     <div
@@ -251,6 +312,19 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
                 </p>
               ) : null}
 
+              <section className="survey-view__member-conversation" aria-label={`Conversation about ${member.title}`}>
+                <h3 className="dv__section-title">Conversation</h3>
+                <ItemConversation
+                  ref={(h) => {
+                    conversations.current[member.id] = h;
+                  }}
+                  itemType="decision"
+                  itemId={member.id}
+                  label={`Message about ${member.title}`}
+                  emptyText="No messages yet."
+                />
+              </section>
+
               {/* Collapsed by default (s3 design call): a multi-member survey with
                   always-expanded, mostly-empty panels per question is visual noise --
                   most questions won't have attachments/links. Kept outside the
@@ -260,7 +334,7 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
               <details className="survey-view__member-supporting">
                 <summary>Supporting material</summary>
                 <div className="survey-view__member-supporting-body">
-                  <h3 className="dv__section-title">Discussion</h3>
+                  <h3 className="dv__section-title">Notes</h3>
                   <CommentsPanel itemId={member.id} />
                   <h3 className="dv__section-title">Attachments</h3>
                   <AttachmentsPanel itemId={member.id} />

@@ -55,7 +55,7 @@ export function anchorLabel(anchor: ThreadAnchor | null): string | null {
   return parts.length ? parts.join(", ") : JSON.stringify(anchor);
 }
 
-function upsert(list: Thread[], thread: Thread): Thread[] {
+export function upsert(list: Thread[], thread: Thread): Thread[] {
   const i = list.findIndex((t) => t.id === thread.id);
   if (i === -1) return [...list, thread];
   // A POST response and the SSE stream race on separate connections; never
@@ -245,7 +245,7 @@ interface ProposalRow {
 
 /** "View change": expands the linked Consus proposal's diff inline; an
  *  external proposalUrl is a plain link. */
-function LinkedChange({ message }: { message: ThreadMessage }) {
+export function LinkedChange({ message }: { message: ThreadMessage }) {
   const [open, setOpen] = useState(false);
   const [proposal, setProposal] = useState<ProposalRow | null>(null);
   const [failed, setFailed] = useState(false);

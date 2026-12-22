@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { marked } from "marked";
 import { AnswerControl } from "./features/decisions/answer-shapes/AnswerControl";
 import { CommentsPanel } from "./features/comments/CommentsPanel";
 import { AgentThreadsSection } from "./features/threads/ThreadsPanel";
+import { ItemConversation, type ItemConversationHandle } from "./features/conversation/ItemConversation";
+import { ProposalAnswer, type AnswerChoice } from "./features/conversation/ProposalAnswer";
+import { needsAnswer } from "./features/conversation/needsAnswer";
 import { docSectionAnchors, diagramNodeAnchors } from "./features/threads/anchors";
 import { GlobalView, type KbEntrySummary } from "./features/projects/GlobalView";
 import { ProjectView } from "./features/projects/ProjectView";
@@ -132,6 +135,8 @@ interface DecisionItem {
   /** When Consus sent its needs-context event (PANT-938); null if never. */
   needs_context_requested_at?: string | null;
   survey_id?: string | null;
+  /** PANT-3297: the Agree / Disagree / Talk about it answer, if any. */
+  answer_choice?: AnswerChoice | null;
 }
 
 function verdictLabel(v: Verdict): string {
@@ -207,6 +212,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
   const [recorded, setRecorded] = useState<Verdict | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [auditEntries, setAuditEntries] = useState<AuditTrailEntry[]>([]);
+  const conversationRef = useRef<ItemConversationHandle>(null);
 
   const loadAuditTrail = useCallback(async () => {
     try {
@@ -239,6 +245,8 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
   // `version` before touching either field; see AnyDecisionPayload's doc
   // comment in types.ts for the crash this replaces.
   const isDecisionRequest = payload?.version === "dostal:decision-request/v1";
+  // PANT-3297: a proposal is answered Agree / Disagree / Talk about it, not with a verdict.
+  const proposal = payload?.version === "dostal:proposal/v1" ? payload : null;
   const recommendedTitle = isDecisionRequest
     ? payload.options.find((o) => o.id === payload.recommended)?.title
     : undefined;
@@ -298,6 +306,20 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
         </section>
       ) : null}
 
+      {proposal ? (
+        <section>
+          <h3 className="dv__section-title">Your answer</h3>
+          <ProposalAnswer
+            itemId={item.id}
+            then={proposal.then}
+            onTalk={() => conversationRef.current?.focus()}
+            onChanged={() => {
+              loadAuditTrail();
+              onDecided();
+            }}
+          />
+        </section>
+      ) : (
       <section>
         <h3 className="dv__section-title">Your decision</h3>
         {isDecided && !recorded ? (
@@ -306,7 +328,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
             verdict re-records it.
           </p>
         ) : null}
-        {payload ? (
+        {payload && payload.version !== "dostal:proposal/v1" ? (
           <>
             <p className="dv__hint">
               {isDecisionRequest ? (
@@ -328,7 +350,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
         ) : (
           <>
             <p className="dv__hint">
-              No structured decision-request on this item. Accept to mark it reviewed, or use Discussion below.
+              No structured decision-request on this item. Accept to mark it reviewed, or write in the conversation below.
             </p>
             {recorded ? (
               <div className="dv__recorded" role="status"><RecordedCheck />Recorded: {verdictLabel(recorded)}</div>
@@ -341,10 +363,21 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
         )}
         {err ? <p className="dv__err">{err}</p> : null}
       </section>
+      )}
 
-      <Fold title="Discussion" hint="notes and agent replies">
+      <section className="dv__conversation" aria-label="Conversation">
+        <h3 className="dv__section-title">Conversation</h3>
+        <ItemConversation
+          ref={conversationRef}
+          itemType="decision"
+          itemId={item.id}
+          label="Message about this decision"
+          emptyText="No messages yet. Ask a question or say what you think; the agent replies here."
+        />
+      </section>
+
+      <Fold title="Notes" hint="your own notes on this decision">
         <CommentsPanel itemId={item.id} />
-        <AgentThreadsSection itemType="decision" itemId={item.id} />
       </Fold>
 
       <Fold title="Attachments" hint="files and wireframes">
@@ -384,6 +417,8 @@ function DecisionsSection({
   const [justCreatedSurveyId, setJustCreatedSurveyId] = useState<string | null>(null);
   // PANT-960: only the selected client's repos (all of them under "All clients").
   const { inScope } = useClientScope();
+  // PANT-3297: "Show only what still needs an answer".
+  const [onlyNeedsAnswer, setOnlyNeedsAnswer] = useState(false);
 
   const loadSurveys = useCallback(() => {
     fetch("/api/surveys")
@@ -467,8 +502,17 @@ function DecisionsSection({
 
       <div className="decisions-two-pane">
         <div className="decisions-two-pane__list">
+          <label className="needs-answer-filter">
+            <input type="checkbox" checked={onlyNeedsAnswer} onChange={(e) => setOnlyNeedsAnswer(e.target.checked)} />
+            Show only what still needs an answer
+          </label>
           <DecisionListPane
-            items={decisions}
+            items={
+              onlyNeedsAnswer
+                ? // The open decision stays listed, so answering it never pulls it out from under you.
+                  decisions.filter((d) => needsAnswer(d) || (!showSurveyView && d.id === effectiveId))
+                : decisions
+            }
             selectedId={showSurveyView ? null : effectiveId}
             onSelect={handleSelectDecision}
             surveys={surveys ?? []}
@@ -502,6 +546,17 @@ function DecisionsSection({
           )}
         </div>
       </div>
+
+      <section className="anything-else" aria-labelledby="anything-else-title">
+        <h2 id="anything-else-title" className="dv__section-title">Anything else</h2>
+        <p className="anything-else__lead">For anything that fits no decision above. It stays here; the agent replies in it.</p>
+        <ItemConversation
+          itemType="general"
+          itemId="anything-else"
+          label="Message: anything else"
+          emptyText="Nothing here yet."
+        />
+      </section>
     </div>
   );
 }

@@ -11,6 +11,8 @@ export interface DecisionListItem {
   decision_type?: string | null;
   survey_id?: string | null;
   created_at?: string;
+  /** PANT-3297: Agree / Disagree / Talk about it, if answered. */
+  answer_choice?: "agree" | "disagree" | "talk" | null;
 }
 
 export interface SurveyListItem {
@@ -21,6 +23,8 @@ export interface SurveyListItem {
   /** Set when the survey was imported from an operator question ticket. */
   question_ticket?: { ticket_id: string; identifier: string } | null;
 }
+
+const ANSWER_LABEL = { agree: "agreed", disagree: "disagreed", talk: "talking" } as const;
 
 function Row({
   item,
@@ -59,6 +63,7 @@ function Row({
       <span className="decision-list__row-title">{item.title}</span>
       <span className="decision-list__row-meta">
         <span className={`dv__pill ${item.decided_at ? "dv__pill--done" : ""}`}>{item.status}</span>
+        {item.answer_choice ? <span className="dv__pill">{ANSWER_LABEL[item.answer_choice]}</span> : null}
         {item.decision_type ? <span className="decision-list__row-type">{item.decision_type}</span> : null}
       </span>
     </li>
