@@ -4,6 +4,7 @@ import { AnswerControl } from "./features/decisions/answer-shapes/AnswerControl"
 import { CommentsPanel } from "./features/comments/CommentsPanel";
 import { AgentThreadsSection } from "./features/threads/ThreadsPanel";
 import { ItemConversation, type ItemConversationHandle } from "./features/conversation/ItemConversation";
+import { RecordingBar } from "./features/recording/RecordingBar";
 import { ProposalAnswer, type AnswerChoice } from "./features/conversation/ProposalAnswer";
 import { needsAnswer } from "./features/conversation/needsAnswer";
 import { docSectionAnchors, diagramNodeAnchors } from "./features/threads/anchors";
@@ -371,6 +372,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
           ref={conversationRef}
           itemType="decision"
           itemId={item.id}
+          itemName={item.title}
           label="Message about this decision"
           emptyText="No messages yet. Ask a question or say what you think; the agent replies here."
         />
@@ -554,6 +556,7 @@ function DecisionsSection({
           itemType="general"
           itemId="anything-else"
           label="Message: anything else"
+          itemName="Anything else"
           emptyText="Nothing here yet."
         />
       </section>
@@ -2145,6 +2148,8 @@ export function App() {
       <AppContent />
       {/* Under Pantheon: asks for the operator token once, on the first refused action (shell/operatorSession.ts). */}
       <OperatorSignInDialog />
+      {/* PANT-3299: one recording at a time, outside every list so nothing else on the page can stop it. */}
+      <RecordingBar />
     </ClientScopeProvider>
   );
 }

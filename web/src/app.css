@@ -3679,6 +3679,84 @@ button:focus-visible {
   min-height: 1em;
   color: var(--consus-ink-muted);
 }
+/* PANT-3299: the recording bar sits over the page while a voice message
+   records, so it stays visible whatever the operator scrolls to or filters. */
+.recording-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(40rem, calc(100vw - 32px));
+  padding: 10px 14px;
+  border: 1px solid var(--consus-line);
+  border-radius: calc(12px * var(--consus-radius-scale, 1));
+  background: var(--consus-bg);
+  color: var(--consus-ink);
+  font-family: var(--consus-font-ui);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+.recording-bar__dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--consus-bad);
+  animation: recording-pulse 1.2s ease-in-out infinite;
+}
+.recording-bar__dot--off {
+  animation: none;
+  opacity: 0.4;
+}
+@keyframes recording-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recording-bar__dot {
+    animation: none;
+  }
+}
+.recording-bar__text {
+  min-width: 0;
+  flex: 1;
+}
+.recording-bar__line,
+.recording-bar__saved {
+  margin: 0;
+  font-size: 13px;
+}
+.recording-bar__item {
+  overflow-wrap: anywhere;
+}
+.recording-bar__clock {
+  font-variant-numeric: tabular-nums;
+}
+.recording-bar__saved {
+  color: var(--consus-ink-muted);
+  font-size: 12px;
+}
+.recording-message {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0;
+}
+.recording-message p {
+  margin: 0;
+  font-size: 13px;
+}
+.recording-message__note,
+.recording-message__cut {
+  color: var(--consus-ink-muted);
+}
+.recording-message__audio {
+  max-width: 100%;
+}
 .proposal-answer__then {
   padding: 10px 12px;
   border-left: 3px solid var(--consus-accent);

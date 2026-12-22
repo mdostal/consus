@@ -1,9 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
+import { RecordingMessage } from "../recording/RecordingMessage";
 
 // Same single local operator every other write path uses (no auth layer).
 const ACTOR = "operator";
 
-export type ThreadState = "awaiting_agent" | "delivery_failed" | "answered";
+export type ThreadState = "awaiting_agent" | "delivery_failed" | "answered" | "recording";
+
+/** PANT-3299: a voice message's recording (server/recordings/summary.ts). */
+export interface RecordingSummary {
+  state: "recording" | "done" | "cut_short";
+  cutShort: boolean;
+  sent: boolean;
+  mime: string;
+  parts: number;
+  bytes: number;
+  seconds: number;
+  startedAt: string;
+  lastPartAt: string | null;
+  finishedAt: string | null;
+}
 export type ThreadAnchor = Record<string, unknown>;
 
 export interface ThreadMessage {
@@ -16,6 +31,8 @@ export interface ThreadMessage {
   proposalUrl: string | null;
   proposal: { id: string; status: string; description: string; targetType: string } | null;
   delivery: { status: "pending" | "delivered" | "failed"; error: string | null; target: string | null; attemptedAt: string | null } | null;
+  /** PANT-3299: set when the message is a voice recording. */
+  recording?: RecordingSummary | null;
   createdAt: string;
 }
 
@@ -205,7 +222,11 @@ function ThreadView({
             <time className="comment-thread__time" dateTime={m.createdAt}>
               {new Date(m.createdAt).toLocaleString()}
             </time>
-            <p className="comment-thread__body">{m.body}</p>
+            {m.recording ? (
+              <RecordingMessage message={m} onSent={onChange} />
+            ) : (
+              <p className="comment-thread__body">{m.body}</p>
+            )}
             {m.proposalId || m.proposalUrl ? <LinkedChange message={m} /> : null}
           </li>
         ))}

@@ -1,5 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { LinkedChange, upsert, type Thread, type ThreadMessage } from "../threads/ThreadsPanel";
+import { RecordingMessage } from "../recording/RecordingMessage";
+import { dismissRecorderError, isBusy, startRecording, useRecorder } from "../recording/recorder";
 
 // Same single local operator every other write path uses.
 const ACTOR = "operator";
@@ -15,6 +17,8 @@ export interface ItemConversationProps {
   label?: string;
   /** Shown when the conversation has no messages yet. */
   emptyText?: string;
+  /** The item's name, shown in the recording bar (PANT-3299). */
+  itemName?: string;
 }
 
 export interface ItemConversationHandle {
@@ -34,7 +38,7 @@ export interface ItemConversationHandle {
  * stream cannot disturb what is being typed.
  */
 export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversationProps>(function ItemConversation(
-  { itemType, itemId, label, emptyText = "No messages yet." },
+  { itemType, itemId, label, emptyText = "No messages yet.", itemName },
   ref,
 ) {
   const [threads, setThreads] = useState<Thread[] | null>(null);
@@ -43,6 +47,10 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
   const [sendError, setSendError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const recorder = useRecorder();
+  const recordingHere =
+    recorder.status !== "idle" && recorder.itemType === itemType && recorder.itemId === itemId;
+  const recorderBusy = isBusy(recorder);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Bumped on every keystroke and send, so a slow draft load or save that
   // finishes late can never overwrite newer text or a newer status.
@@ -229,7 +237,11 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
               <time className="comment-thread__time" dateTime={m.createdAt}>
                 {new Date(m.createdAt).toLocaleString()}
               </time>
-              <p className="comment-thread__body">{m.body}</p>
+              {m.recording ? (
+                <RecordingMessage message={m} onSent={(t) => setThreads((prev) => upsert(prev ?? [], t))} />
+              ) : (
+                <p className="comment-thread__body">{m.body}</p>
+              )}
               {m.proposalId || m.proposalUrl ? <LinkedChange message={m} /> : null}
             </li>
           ))}
@@ -266,8 +278,32 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
         <button type="button" onClick={() => void send()} disabled={sending || !text.trim()}>
           {sending ? "Sending…" : "Send"}
         </button>
+        <button
+          type="button"
+          className="item-conversation__record"
+          onClick={() => {
+            dismissRecorderError();
+            void startRecording({ itemType, itemId, itemName: itemName ?? label ?? itemId });
+          }}
+          disabled={recorderBusy}
+          title={
+            recorderBusy && !recordingHere
+              ? "Another recording is running. Stop and send it first."
+              : "Record a voice message about this item"
+          }
+        >
+          {recorderBusy ? (recordingHere ? "Recording…" : "Recording elsewhere") : "Record"}
+        </button>
       </div>
       <div className="item-conversation__status">
+        {recorder.status === "error" && recordingHere ? (
+          <p className="state state--err" role="alert">
+            {recorder.message}{" "}
+            <button type="button" onClick={dismissRecorderError}>
+              Dismiss
+            </button>
+          </p>
+        ) : null}
         {sendError ? (
           <p className="state state--err" role="alert">
             {sendError}
