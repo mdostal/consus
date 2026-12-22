@@ -66,6 +66,27 @@ Sent once for every operator message, to:
 | `context` | Up to 10 earlier messages in the thread, oldest first, including earlier agent replies. |
 | `replyUrl` | Where to POST the answer. Built from `CONSUS_PUBLIC_URL` when set, else from the host the operator's request came in on. |
 
+### Voice messages (`message.recording`)
+
+A message the operator recorded (PANT-3299) carries a `recording` object, and its `body` is empty
+until speech to text fills it in (consus#233):
+
+```json
+"message": {
+  "id": 21, "role": "operator", "author": "operator", "body": "", "createdAt": "…",
+  "recording": {
+    "url": "http://127.0.0.1:8722/api/recordings/21/audio",
+    "mime": "audio/webm",
+    "seconds": 42,
+    "cutShort": false
+  }
+}
+```
+
+`url` plays the whole recording (open `GET`, like attachments). `cutShort: true` means the tab
+closed before Stop and send, and the operator sent what was saved; it may stop mid-sentence.
+The event is sent once, when the operator presses Stop and send, never while recording.
+
 Delivery is one attempt. The outcome is stored on the message (`delivery.status` `delivered` / `failed`, `delivery.error`). A failed message is retried only by hand: **Retry** in the UI or `POST /api/threads/:id/redeliver`. Consus runs no retry timer, so a receiver that wants at-least-once handling should accept quickly and do the work asynchronously.
 
 ---
@@ -115,6 +136,7 @@ An agent may reply more than once, and may reply without being asked. Each reply
 | `awaiting_agent` | The last message is the operator's and it was delivered, or is being sent. The UI shows "Waiting for agent…". |
 | `delivery_failed` | The last message is the operator's and it never reached an agent. The UI shows the error and **Retry**. |
 | `answered` | The last message is an agent reply. |
+| `recording` | The last message is the operator's voice message and it is not sent yet: still recording, or cut short and waiting for **Send what was saved**. Nothing has gone to an agent. |
 
 ---
 

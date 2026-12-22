@@ -1295,6 +1295,60 @@ download). Idempotent for an already-deleted attachment.
 
 **Response 204** (no body). **404** if the attachment id was never known.
 
+## Recordings (voice messages on any item)
+
+PANT-3299 (consus#232). A voice message is an operator message in the item's conversation
+thread (the item's latest thread with no anchor, else a new one). It exists from the first
+click and fills up while the operator talks: the browser uploads a part about every 5 seconds,
+so closing the tab keeps everything up to the last saved part. The message is sent to the agent
+once, on Stop and send (`consus.thread.message` with `message.recording`, see
+[agent-integration/threads.md](agent-integration/threads.md)).
+
+Parts are stored through the same storage as attachments (`CONSUS_ATTACHMENTS_DIR`), and the
+audio is read the same way: an open `GET` with a server-chosen type and `nosniff`. Starting,
+adding to and sending a recording are operator routes.
+
+**Size limits:** a part may be at most 1 MiB (1,048,576 bytes) and a whole recording at most
+50 MiB (52,428,800 bytes), about 4.5 hours at the 24 kbit/s the UI asks for. Over either gets **413**.
+
+**Cut short:** a recording that gets no new part for 30 seconds without Stop and send (the tab
+closed, the machine slept) reads `recording.state: "cut_short"`. Everything saved plays; the UI
+offers **Send what was saved** (`finish` with `cutShort: true`).
+
+### `POST /api/recordings`
+Starts a recording. Body: `{ "itemType", "itemId", "mime", "author"? }`. `mime` is the
+browser's MediaRecorder type; only `audio/webm`, `audio/ogg` and `audio/mp4` are accepted (codec
+parameters are dropped), and that is the type the audio is later served as.
+
+**Response 201:** `{ "messageId", "threadId", "maxPartBytes", "maxBytes", "thread" }`. The
+thread's `state` is `recording` and the message has `delivery: null` and a `recording` summary.
+**400** for a bad `itemType`, a missing `itemId`, or a type outside the list.
+
+### `PUT /api/recordings/:messageId/parts/:n`
+Adds part `n` (0, 1, 2, …) as the raw request body (`Content-Type: application/octet-stream`).
+Parts must arrive in order. Sending a part that is already stored again is harmless, so a client
+retries the same `n` after a dropped connection without checking first.
+
+**Response 201** (stored) or **200** (already stored): `{ "n", "stored", "parts", "bytes" }`.
+**409** `{ "expected" }` when `n` skips ahead, or the recording was already sent. **413** over a
+size limit. **400** for an empty part. **404** for an unknown recording.
+
+### `POST /api/recordings/:messageId/finish`
+Stop and send. Body: `{ "parts", "durationMs"?, "cutShort"? }`, where `parts` is how many parts
+the client sent. Refused with **409** `{ "expected" }` when fewer are stored, so nothing the
+operator said is dropped without them knowing, and with **409** when nothing was recorded.
+Sends the message to the agent the first time; a repeated call returns the thread without
+sending again. A failed send is retried like any message (`POST /api/threads/:id/redeliver`).
+
+**Response 200:** the thread.
+
+### `GET /api/recordings/:messageId/audio`
+The whole recording so far, its parts joined in order, with the stored type,
+`X-Content-Type-Options: nosniff` and `Content-Disposition: inline`. While it is still
+recording, `Cache-Control: no-store`.
+
+**404** for an unknown recording.
+
 ## Harness transports
 
 Selected once at server startup from env (`selectHarnessTransport` in `server/index.ts`).
