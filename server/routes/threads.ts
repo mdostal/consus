@@ -4,6 +4,7 @@ import type Database from "better-sqlite3";
 import { ThreadBus } from "../threads/bus.js";
 import type { ThreadNotifier } from "../threads/notifier.js";
 import { DEFAULT_ACTOR } from "../lib/actor.js";
+import { deleteDraft } from "../answers/store.js";
 import {
   addMessage,
   anchorError,
@@ -131,6 +132,9 @@ export function registerThreadRoutes(app: FastifyInstance, { db, notifier, publi
       author: nonEmpty(author) ? author.trim() : DEFAULT_OPERATOR,
       body: body.trim(),
     });
+    // PANT-3297: the item's unsent draft is now sent — drop it so it does not
+    // come back in the compose box.
+    if (!anchor) deleteDraft(db, itemType, itemId);
     const thread = await sendOut(request, threadId, messageId);
     return reply.code(201).send(thread);
   });
@@ -140,13 +144,16 @@ export function registerThreadRoutes(app: FastifyInstance, { db, notifier, publi
     async (request, reply) => {
       const { id } = request.params;
       const { author, body } = request.body ?? {};
-      if (!getThread(db, id)) return reply.code(404).send({ error: "thread not found" });
+      const existing = getThread(db, id);
+      if (!existing) return reply.code(404).send({ error: "thread not found" });
       if (!nonEmpty(body)) return reply.code(400).send({ error: "body is required" });
       const messageId = addMessage(db, id, {
         role: "operator",
         author: nonEmpty(author) ? author.trim() : DEFAULT_OPERATOR,
         body: body.trim(),
       });
+      // PANT-3297: a sent message replaces the item's server-side draft.
+      if (!existing.anchor) deleteDraft(db, existing.itemType, existing.itemId);
       const thread = await sendOut(request, id, messageId);
       return reply.code(201).send(thread);
     },
