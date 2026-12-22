@@ -21,7 +21,7 @@ class FakeEventSource {
 
 const T0 = "2026-12-22T10:00:00.000Z";
 
-function msg(id: number, body: string, role: "operator" | "agent" = "operator") {
+function msg(id: number, body: string, role: "operator" | "agent" = "operator"): Thread["messages"][number] {
   return {
     id,
     threadId: "t1",
@@ -31,7 +31,7 @@ function msg(id: number, body: string, role: "operator" | "agent" = "operator") 
     proposalId: null,
     proposalUrl: null,
     proposal: null,
-    delivery: role === "operator" ? { status: "delivered" as const, error: null, target: "webhook", attemptedAt: T0 } : null,
+    delivery: role === "operator" ? { status: "delivered", error: null, target: "webhook", attemptedAt: T0 } : null,
     createdAt: T0,
   };
 }
