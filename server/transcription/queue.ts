@@ -97,7 +97,9 @@ export class TranscriptionQueue {
     try {
       const { mime, data } = await readAudio(db, storage, messageId);
       dir = await mkdtemp(join(this.options.tmpDir ?? tmpdir(), "consus-transcribe-"));
-      const path = join(dir, `recording-${messageId}.${mime.split("/")[1]}`);
+      // "audio/webm;codecs=opus" -> "webm": engines (and ffmpeg) go by the extension.
+      const ext = (mime.split(";")[0].split("/")[1] ?? "").replace(/[^a-z0-9]/gi, "") || "audio";
+      const path = join(dir, `recording-${messageId}.${ext}`);
       await writeFile(path, data, { mode: 0o600 });
       const text = await engine.transcribe({ path, mime });
       completeTranscript(db, messageId, text, claim.parts);
