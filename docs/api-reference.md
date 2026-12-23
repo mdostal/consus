@@ -1331,7 +1331,7 @@ once, on Stop and send (`consus.thread.message` with `message.recording`, see
 
 Parts are stored through the same storage as attachments (`CONSUS_ATTACHMENTS_DIR`), and the
 audio is read the same way: an open `GET` with a server-chosen type and `nosniff`. Starting,
-adding to and sending a recording are operator routes.
+adding to and sending a recording, and retrying or correcting its text, are operator routes.
 
 **Size limits:** a part may be at most 1 MiB (1,048,576 bytes) and a whole recording at most
 50 MiB (52,428,800 bytes), about 4.5 hours at the 24 kbit/s the UI asks for. Over either gets **413**.
@@ -1374,6 +1374,47 @@ The whole recording so far, its parts joined in order, with the stored type,
 recording, `Cache-Control: no-store`.
 
 **404** for an unknown recording.
+
+### Recording text (speech to text, consus#233)
+
+With `CONSUS_TRANSCRIBE_COMMAND` or `CONSUS_TRANSCRIBE_URL` set (see
+[configuration](configuration.md#environment-variables)), every recording that ended (Stop and
+send, or cut short) is written out on this machine, one at a time, and the text shows under it.
+No sound leaves the machine unless `CONSUS_TRANSCRIBE_ALLOW_REMOTE=1`. A recording that gets
+more sound after its text was made is written out again. The recording summary in a thread
+carries `transcript` once the recording has ended (or has text):
+
+```json
+"transcript": {
+  "state": "done",
+  "text": "ship it on monday",
+  "original": "ship it on friday",
+  "corrected": true,
+  "correctedBy": "operator",
+  "correctedAt": "…",
+  "engine": "command",
+  "error": null,
+  "parts": 3,
+  "finishedAt": "…"
+}
+```
+
+`state` is `off` (no engine set up: the recording is sent and plays, and says it was not written
+out), `pending`, `working`, `done` or `failed` (`error` says why; the sound is kept). `text` is the
+latest correction when there is one, else `original`, what the engine heard. Neither is ever
+overwritten by a correction: every correction is kept (`recording_transcript_corrections`) and
+written to the audit log when the item exists.
+
+### `POST /api/recordings/:messageId/transcript/retry`
+Writes the recording out again, after a failure or on request. **202** with the thread.
+**409** when no engine is set up, the recording is still running, nothing was recorded, or it is
+being written out now. **404** for an unknown recording. A failure is never retried on its own.
+
+### `PUT /api/recordings/:messageId/transcript`
+The operator's correction. Body: `{ "text", "author"? }` (at most 100,000 characters, trimmed).
+**200** `{ "changed", "thread" }`; `changed` is `false` when the text matches the current one.
+**409** while the recording is still running. Works with no engine too (the operator types what
+was said; `original` stays `null`).
 
 ## Harness transports
 

@@ -13,6 +13,9 @@ import {
   RECORDING_MAX_BYTES,
   RECORDING_MIME_TYPES,
 } from "../recordings/summary.js";
+import type { TranscriptionQueue } from "../transcription/queue.js";
+import { correctTranscript, retryTranscript, TranscriptError } from "../transcription/store.js";
+import { isTranscriptionAvailable } from "../transcription/summary.js";
 
 export interface RecordingRoutesOptions {
   db: Database.Database;
@@ -20,6 +23,9 @@ export interface RecordingRoutesOptions {
   notifier: ThreadNotifier;
   bus: ThreadBus;
   publicUrl?: string;
+  /** PANT-3300: writes finished recordings out as text; null when no
+   *  speech-to-text engine is set up. */
+  transcription?: TranscriptionQueue | null;
 }
 
 function nonEmpty(value: unknown): value is string {
@@ -31,8 +37,9 @@ function idParam(raw: string): number | null {
 }
 
 function sendError(reply: FastifyReply, error: unknown) {
-  if (error instanceof RecordingError) {
-    return reply.code(error.status).send({ error: error.message, ...error.extra });
+  if (error instanceof RecordingError || error instanceof TranscriptError) {
+    const extra = error instanceof RecordingError ? error.extra : {};
+    return reply.code(error.status).send({ error: error.message, ...extra });
   }
   throw error;
 }
@@ -46,13 +53,15 @@ function sendError(reply: FastifyReply, error: unknown) {
  *   PUT  /api/recordings/:messageId/parts/:n   one ~5 s part, raw bytes, in order
  *   POST /api/recordings/:messageId/finish     Stop and send: the message goes out
  *   GET  /api/recordings/:messageId/audio      the whole recording so far
+ *   POST /api/recordings/:messageId/transcript/retry   write it out again (PANT-3300)
+ *   PUT  /api/recordings/:messageId/transcript         the operator's correction
  *
  * Parts are stored through the attachments StorageAdapter. Contract:
  * docs/api-reference.md "Recordings" and docs/agent-integration/threads.md.
  */
 export function registerRecordingRoutes(
   app: FastifyInstance,
-  { db, storageAdapter, notifier, bus, publicUrl }: RecordingRoutesOptions,
+  { db, storageAdapter, notifier, bus, publicUrl, transcription }: RecordingRoutesOptions,
 ): void {
   const baseUrlFor = (request: FastifyRequest) => publicUrl ?? `${request.protocol}://${request.host}`;
   const publish = (threadId: string | null) => {
@@ -139,6 +148,8 @@ export function registerRecordingRoutes(
           publish(threadId);
           await deliverMessage(db, notifier, threadId, messageId, baseUrlFor(request));
         }
+        // Written out on this machine, after the reply: never holds up Stop and send.
+        transcription?.kick();
         return reply.send(publish(threadId));
       } catch (error) {
         return sendError(reply, error);
@@ -163,4 +174,41 @@ export function registerRecordingRoutes(
       return sendError(reply, error);
     }
   });
+
+  app.post<{ Params: { messageId: string } }>("/api/recordings/:messageId/transcript/retry", async (request, reply) => {
+    const messageId = idParam(request.params.messageId);
+    if (messageId === null) return reply.code(400).send({ error: "messageId must be a whole number" });
+    if (!transcription || !isTranscriptionAvailable()) {
+      return reply.code(409).send({
+        error: "no speech-to-text engine is set up: set CONSUS_TRANSCRIBE_COMMAND or CONSUS_TRANSCRIBE_URL",
+      });
+    }
+    try {
+      retryTranscript(db, messageId);
+      transcription.kick();
+      return reply.code(202).send(publish(threadIdOf(db, messageId)));
+    } catch (error) {
+      return sendError(reply, error);
+    }
+  });
+
+  app.put<{ Params: { messageId: string }; Body: { text?: unknown; author?: unknown } }>(
+    "/api/recordings/:messageId/transcript",
+    async (request, reply) => {
+      const messageId = idParam(request.params.messageId);
+      if (messageId === null) return reply.code(400).send({ error: "messageId must be a whole number" });
+      const { text, author } = request.body ?? {};
+      if (typeof text !== "string") return reply.code(400).send({ error: "text is required" });
+      try {
+        const changed = correctTranscript(db, messageId, {
+          text,
+          author: nonEmpty(author) ? author.trim() : DEFAULT_ACTOR,
+        });
+        const thread = changed ? publish(threadIdOf(db, messageId)) : getThread(db, threadIdOf(db, messageId) ?? "");
+        return reply.send({ changed, thread });
+      } catch (error) {
+        return sendError(reply, error);
+      }
+    },
+  );
 }

@@ -163,6 +163,11 @@ describe("recording routes", () => {
       mime: "audio/webm",
       seconds: 9,
       cutShort: false,
+      // PANT-3300: no speech-to-text engine in this suite.
+      text: null,
+      originalText: null,
+      corrected: false,
+      transcriptState: "off",
     });
 
     expect((await finish(messageId, { parts: 2, durationMs: 9400 })).statusCode).toBe(200);
