@@ -71,6 +71,9 @@ export function setAnswer(
   actor: string,
 ): SetAnswerResult {
   const current = getAnswer(db, itemId);
+  // PANT-3301: a done item asks nothing.
+  const done = db.prepare("SELECT done_at FROM items WHERE id = ?").get(itemId) as { done_at: string | null } | undefined;
+  if (done?.done_at) return { ok: false, code: 409, error: "this item is done, so it no longer takes an answer" };
   if (current.locked) {
     return { ok: false, code: 409, error: "the agent already acted on this answer, so it can no longer be changed" };
   }

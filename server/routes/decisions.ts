@@ -49,6 +49,13 @@ interface ItemRow {
   source_branch: string | null;
   survey_id: string | null;
   needs_context_requested_at: string | null;
+  /** PANT-3301: the situation as the agent last described it (replaces the
+   *  payload's context on screen), and how the agent closed the item. */
+  situation?: string | null;
+  situation_at?: string | null;
+  outcome?: string | null;
+  done_at?: string | null;
+  done_by?: string | null;
   supporting_material_count: number;
   /** PANT-3297: the operator's Agree / Disagree / Talk about it, if any. */
   answer_choice: "agree" | "disagree" | "talk" | null;
@@ -255,8 +262,8 @@ export function registerDecisionRoutes(
     const survey = request.query?.survey;
 
     const baseSql = includeDecided
-      ? `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL ORDER BY (decided_at IS NULL) DESC, updated_at DESC, created_at ASC`
-      : `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL AND decided_at IS NULL AND status != 'closed' ORDER BY created_at ASC`;
+      ? `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, situation, situation_at, outcome, done_at, done_by, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL ORDER BY (decided_at IS NULL) DESC, updated_at DESC, created_at ASC`
+      : `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, situation, situation_at, outcome, done_at, done_by, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL AND decided_at IS NULL AND status != 'closed' ORDER BY created_at ASC`;
 
     let sql = baseSql;
     const params: unknown[] = [];
@@ -372,7 +379,7 @@ export function registerDecisionRoutes(
 
     const row = db
       .prepare(
-        "SELECT id, type, title, status, source_repo, source_body, decided_at, decision_payload, decision_type, triage_bucket, survey_id, needs_context_requested_at FROM items WHERE id = ?",
+        "SELECT id, type, title, status, source_repo, source_body, decided_at, decision_payload, decision_type, triage_bucket, survey_id, needs_context_requested_at, situation, situation_at, outcome, done_at, done_by FROM items WHERE id = ?",
       )
       .get(id) as ItemRow;
 
@@ -452,7 +459,7 @@ export function registerDecisionRoutes(
 
       const row = db
         .prepare(
-          `SELECT id, type, title, status, source_repo, source_body, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, ${SUPPORTING_MATERIAL_COUNT_SQL} FROM items WHERE id = ?`,
+          `SELECT id, type, title, status, source_repo, source_body, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, situation, situation_at, outcome, done_at, done_by, ${SUPPORTING_MATERIAL_COUNT_SQL} FROM items WHERE id = ?`,
         )
         .get(id) as ItemRow;
       return reply.code(200).send({

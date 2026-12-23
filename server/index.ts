@@ -26,7 +26,7 @@ import { registerMetricsRoutes } from "./routes/metrics.js";
 import { registerThreadRoutes } from "./routes/threads.js";
 import { registerRecordingRoutes } from "./routes/recordings.js";
 import { threadIdOf } from "./recordings/store.js";
-import { getThread } from "./threads/store.js";
+import { deliverMessage, getThread, heldMessagesReady, releaseHeldMessage } from "./threads/store.js";
 import { engineFromEnv, type TranscriptionEngine } from "./transcription/engine.js";
 import { TranscriptionQueue } from "./transcription/queue.js";
 import { setTranscriptionAvailable } from "./transcription/summary.js";
@@ -202,6 +202,14 @@ export interface BuildServerOptions {
   transcriptionSweepMs?: number;
 }
 
+/** The base URL for replyUrl when no request is at hand (a held recording
+ *  sent from the transcription queue) and CONSUS_PUBLIC_URL is unset. */
+function listeningBase(app: { addresses(): Array<{ address: string; family: string; port: number }> }): string {
+  const a = app.addresses()[0];
+  if (!a) return "http://127.0.0.1";
+  return a.family === "IPv6" ? `http://[${a.address}]:${a.port}` : `http://${a.address}:${a.port}`;
+}
+
 export function buildServer({
   dbPath,
   repos = {},
@@ -238,7 +246,6 @@ export function buildServer({
   registerArtifactLinkRoutes(app, { db });
   registerDecisionRoutes(app, { db, publicUrl });
   registerInteractionRoutes(app, { db });
-  registerAnswerRoutes(app, { db });
   registerProposalRoutes(app, { db, transport });
   registerDiagramRoutes(app, { db, repos });
   registerSendOutRoutes(app, { db, repos, transport });
@@ -254,6 +261,18 @@ export function buildServer({
   const threadBus = new ThreadBus();
   const notifier = threadNotifier ?? new HarnessThreadNotifier(transport, activeTransport);
   registerThreadRoutes(app, { db, notifier, publicUrl, bus: threadBus });
+  registerAnswerRoutes(app, { db, notifier, bus: threadBus, publicUrl });
+  // PANT-3301: a recording held for its text goes to the agent once the text
+  // is done or failed. releaseHeldMessage is true once, so it is sent once.
+  const sendHeld = (messageId: number) => {
+    if (!releaseHeldMessage(db, messageId)) return;
+    const threadId = threadIdOf(db, messageId);
+    if (!threadId) return;
+    void deliverMessage(db, notifier, threadId, messageId, publicUrl ?? listeningBase(app)).then(() => {
+      const thread = getThread(db, threadId);
+      if (thread) threadBus.publish(thread);
+    });
+  };
   setTranscriptionAvailable(Boolean(transcriptionEngine));
   const transcription = transcriptionEngine
     ? new TranscriptionQueue({
@@ -266,10 +285,15 @@ export function buildServer({
           const threadId = threadIdOf(db, messageId);
           const thread = threadId ? getThread(db, threadId) : null;
           if (thread) threadBus.publish(thread);
+          const state = thread?.messages.find((m) => m.id === messageId)?.recording?.transcript?.state;
+          if (state === "done" || state === "failed") sendHeld(messageId);
         },
       })
     : null;
   transcription?.start();
+  // Held across a restart: send what has its text now (all of them when
+  // speech-to-text is no longer set up).
+  for (const messageId of heldMessagesReady(db, Boolean(transcriptionEngine))) sendHeld(messageId);
   registerRecordingRoutes(app, { db, storageAdapter, notifier, bus: threadBus, publicUrl, transcription });
   const eventsWebhook = Boolean(eventsWebhookUrl);
   registerMetricsRoutes(app, { db, repos, transport: activeTransport, eventsWebhook, now });

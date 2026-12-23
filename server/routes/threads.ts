@@ -10,8 +10,10 @@ import {
   anchorError,
   createThread,
   deliverMessage,
+  failedOperatorMessage,
   getThread,
   lastFailedOperatorMessage,
+  replyForKey,
   listThreads,
   validateItemType,
   withAttachmentUrls,
@@ -19,6 +21,7 @@ import {
   type ThreadAnchor,
 } from "../threads/store.js";
 import { AttachmentClaimError, attachmentIdsError } from "../threads/attachments.js";
+import { CloseoutError, markDone, MAX_SITUATION_CHARS, updateSituation } from "../answers/closeout.js";
 
 export interface ThreadRoutesOptions {
   db: Database.Database;
@@ -27,6 +30,9 @@ export interface ThreadRoutesOptions {
    *  request's own protocol + host when unset (CONSUS_PUBLIC_URL). */
   publicUrl?: string;
   bus?: ThreadBus;
+  /** PANT-3301: called after an agent reply changed the item itself
+   *  (situation or done), so its list views can refresh. */
+  onItemChanged?: (itemId: string) => void;
 }
 
 // Matches every other write path: one local operator.
@@ -47,7 +53,18 @@ interface ReplyBody {
   body?: string;
   proposalId?: string;
   proposalUrl?: string;
+  /** PANT-3301: the event this reply answers; a second reply with the same
+   *  eventId is not applied again. */
+  eventId?: string;
+  /** PANT-3301: a new account of where the item stands (decisions only). */
+  situation?: string;
+  /** PANT-3301: close the item out; `outcome` says what happened. */
+  done?: boolean;
+  outcome?: string;
 }
+
+const MAX_EVENT_ID_CHARS = 200;
+const MAX_OUTCOME_CHARS = 4000;
 
 function nonEmpty(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -60,7 +77,7 @@ function nonEmpty(value: unknown): value is string {
  * GET /api/threads/stream pushes every change to the UI over SSE.
  * Contract: docs/agent-integration/threads.md.
  */
-export function registerThreadRoutes(app: FastifyInstance, { db, notifier, publicUrl, bus = new ThreadBus() }: ThreadRoutesOptions): void {
+export function registerThreadRoutes(app: FastifyInstance, { db, notifier, publicUrl, bus = new ThreadBus(), onItemChanged }: ThreadRoutesOptions): void {
   const baseUrlFor = (request: FastifyRequest) => publicUrl ?? `${request.protocol}://${request.host}`;
 
   // Every thread that leaves the server carries an absolute URL per file
@@ -197,32 +214,80 @@ export function registerThreadRoutes(app: FastifyInstance, { db, notifier, publi
 
   app.post<{ Params: { id: string }; Body: ReplyBody }>("/api/threads/:id/replies", async (request, reply) => {
     const { id } = request.params;
-    const { author, body, proposalId, proposalUrl } = request.body ?? {};
-    if (!getThread(db, id)) return reply.code(404).send({ error: "thread not found" });
+    const { author, body, proposalId, proposalUrl, eventId, situation, done, outcome } = request.body ?? {};
+    const thread = getThread(db, id);
+    if (!thread) return reply.code(404).send({ error: "thread not found" });
     if (!nonEmpty(author)) return reply.code(400).send({ error: "author is required" });
     if (!nonEmpty(body)) return reply.code(400).send({ error: "body is required" });
+    if (eventId !== undefined && eventId !== null && !(nonEmpty(eventId) && eventId.length <= MAX_EVENT_ID_CHARS)) {
+      return reply.code(400).send({ error: `eventId must be a non-empty string of at most ${MAX_EVENT_ID_CHARS} characters` });
+    }
+    if (situation !== undefined && situation !== null && !(nonEmpty(situation) && situation.length <= MAX_SITUATION_CHARS)) {
+      return reply.code(400).send({ error: `situation must be non-empty text of at most ${MAX_SITUATION_CHARS} characters` });
+    }
+    if (done !== undefined && done !== null && typeof done !== "boolean") {
+      return reply.code(400).send({ error: "done must be true or false" });
+    }
+    if (outcome !== undefined && outcome !== null && !(nonEmpty(outcome) && outcome.length <= MAX_OUTCOME_CHARS)) {
+      return reply.code(400).send({ error: `outcome must be non-empty text of at most ${MAX_OUTCOME_CHARS} characters` });
+    }
+    if (nonEmpty(outcome) && done !== true) return reply.code(400).send({ error: "outcome goes with done: true" });
+    if (done === true && !nonEmpty(outcome)) return reply.code(400).send({ error: "done: true needs an outcome: what happened" });
+    const closesOut = nonEmpty(situation) || done === true;
+    if (closesOut && thread.itemType !== "decision") {
+      return reply.code(400).send({ error: "situation and done apply to decision items only" });
+    }
+    if (closesOut && !db.prepare("SELECT 1 FROM items WHERE id = ?").get(thread.itemId)) {
+      return reply.code(404).send({ error: "item not found" });
+    }
+    // A repeated delivery: the reply is already here, so apply nothing.
+    const replyKey = nonEmpty(eventId) ? eventId.trim() : null;
+    if (replyKey && replyForKey(db, id, replyKey) !== null) {
+      return reply.code(200).send(withAttachmentUrls(thread, baseUrlFor(request)));
+    }
     if (proposalId !== undefined && proposalId !== null && !nonEmpty(proposalId)) {
       return reply.code(400).send({ error: "proposalId must be a non-empty string" });
     }
     if (proposalUrl !== undefined && proposalUrl !== null && !(nonEmpty(proposalUrl) && URL.canParse(proposalUrl))) {
       return reply.code(400).send({ error: "proposalUrl must be an absolute URL" });
     }
-    addMessage(db, id, {
-      role: "agent",
-      author: author.trim(),
-      body: body.trim(),
-      proposalId: proposalId ?? null,
-      proposalUrl: proposalUrl ?? null,
-    });
+    const agent = author.trim();
+    try {
+      db.transaction(() => {
+        addMessage(db, id, {
+          role: "agent",
+          author: agent,
+          body: body.trim(),
+          proposalId: proposalId ?? null,
+          proposalUrl: proposalUrl ?? null,
+          replyKey,
+        });
+        if (nonEmpty(situation)) updateSituation(db, thread.itemId, situation, agent);
+        if (done === true) markDone(db, thread.itemId, outcome!, agent);
+      })();
+    } catch (err) {
+      if (err instanceof CloseoutError) return reply.code(err.status).send({ error: err.message });
+      // Two copies raced past the check: the unique index kept one.
+      if (replyKey && err instanceof Error && /UNIQUE/.test(err.message)) {
+        return reply.code(200).send(publish(request, id));
+      }
+      throw err;
+    }
+    if (closesOut) onItemChanged?.(thread.itemId);
     return reply.code(201).send(publish(request, id));
   });
 
-  // Manual retry when the latest operator message never reached an agent.
-  app.post<{ Params: { id: string } }>("/api/threads/:id/redeliver", async (request, reply) => {
+  // Manual retry when an operator message never reached an agent: the one
+  // named by messageId (PANT-3301), else the latest.
+  app.post<{ Params: { id: string }; Body: { messageId?: unknown } | null }>("/api/threads/:id/redeliver", async (request, reply) => {
     const { id } = request.params;
+    const messageId = request.body?.messageId;
+    if (messageId !== undefined && messageId !== null && !(typeof messageId === "number" && Number.isInteger(messageId))) {
+      return reply.code(400).send({ error: "messageId must be an integer" });
+    }
     const thread = getThread(db, id);
     if (!thread) return reply.code(404).send({ error: "thread not found" });
-    const failed = lastFailedOperatorMessage(thread);
+    const failed = typeof messageId === "number" ? failedOperatorMessage(thread, messageId) : lastFailedOperatorMessage(thread);
     if (!failed) return reply.code(409).send({ error: "nothing to redeliver" });
     return sendOut(request, id, failed.id);
   });

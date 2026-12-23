@@ -2,7 +2,17 @@ import type { FastifyInstance } from "fastify";
 import type Database from "better-sqlite3";
 import { DEFAULT_ACTOR } from "../lib/actor.js";
 import { markInboxSeen } from "../inbox/query.js";
-import { validateItemType } from "../threads/store.js";
+import {
+  addMessage,
+  conversationThreadId,
+  createThread,
+  deliverMessage,
+  getThread,
+  validateItemType,
+  type MessageAnswer,
+} from "../threads/store.js";
+import type { ThreadNotifier } from "../threads/notifier.js";
+import type { ThreadBus } from "../threads/bus.js";
 import { pendingAttachments } from "../threads/attachments.js";
 import {
   MAX_DRAFT_BYTES,
@@ -17,7 +27,19 @@ import {
 
 export interface AnswerRoutesOptions {
   db: Database.Database;
+  /** PANT-3301: a changed answer is sent to the agent as a message on the
+   *  item's conversation. Without a notifier, answers are only stored. */
+  notifier?: ThreadNotifier;
+  bus?: ThreadBus;
+  publicUrl?: string;
 }
+
+const ANSWER_TEXT: Record<MessageAnswer, string> = {
+  agree: "Agree",
+  disagree: "Disagree",
+  talk: "Talk about it",
+  cleared: "Took back my answer",
+};
 
 function nonEmpty(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
@@ -29,7 +51,7 @@ function nonEmpty(value: unknown): value is string {
  * it never changes the item's status and never fires
  * `consus.decision.decided`; it can be changed until the agent acts on it.
  */
-export function registerAnswerRoutes(app: FastifyInstance, { db }: AnswerRoutesOptions): void {
+export function registerAnswerRoutes(app: FastifyInstance, { db, notifier, bus, publicUrl }: AnswerRoutesOptions): void {
   const itemExists = (id: string) => Boolean(db.prepare("SELECT 1 FROM items WHERE id = ?").get(id));
 
   app.get<{ Params: { id: string } }>("/api/decisions/:id/answer", async (request, reply) => {
@@ -50,7 +72,32 @@ export function registerAnswerRoutes(app: FastifyInstance, { db }: AnswerRoutesO
       const who = nonEmpty(actor) ? actor.trim() : DEFAULT_ACTOR;
       const result = setAnswer(db, id, choice, who);
       if (!result.ok) return reply.code(result.code).send({ error: result.error, answer: getAnswer(db, id) });
-      if (result.changed) markInboxSeen(db, id, new Date().toISOString());
+      if (result.changed) {
+        markInboxSeen(db, id, new Date().toISOString());
+        if (notifier) {
+          const answer: MessageAnswer = choice ?? "cleared";
+          const message = { role: "operator" as const, author: who, body: ANSWER_TEXT[answer], answer };
+          let threadId = conversationThreadId(db, "decision", id);
+          let messageId: number;
+          if (threadId) {
+            messageId = addMessage(db, threadId, message);
+          } else {
+            ({ threadId, messageId } = createThread(db, { itemType: "decision", itemId: id, anchor: null, ...message }));
+          }
+          const target = threadId;
+          const publish = () => {
+            const thread = getThread(db, target);
+            if (thread) bus?.publish(thread);
+          };
+          publish();
+          // Not awaited: the answer is saved whatever the agent's endpoint
+          // does; the message shows sending, delivered or Retry live.
+          void deliverMessage(db, notifier, target, messageId, publicUrl ?? `${request.protocol}://${request.host}`).then(
+            publish,
+            publish,
+          );
+        }
+      }
       return result.answer;
     },
   );

@@ -4,6 +4,8 @@ import type { ThreadNotifier } from "./notifier.js";
 import { getRecordingSummary, recordingAudioPath, type RecordingSummary } from "../recordings/summary.js";
 import { isTranscriptionAvailable, type TranscriptState } from "../transcription/summary.js";
 import { claimAttachments, messageAttachments, withUrl, type MessageAttachment } from "./attachments.js";
+import type { AnswerChoice } from "../answers/store.js";
+import { eventItemInfo, type EventItemInfo } from "../answers/closeout.js";
 
 /**
  * d4-consus-threads-generic (PANT-962): comment threads an outside agent can
@@ -17,7 +19,13 @@ import { claimAttachments, messageAttachments, withUrl, type MessageAttachment }
  */
 
 export type ThreadRole = "operator" | "agent";
-export type DeliveryStatus = "pending" | "delivered" | "failed";
+/** `waiting`: a finished recording held until its text is written out or
+ *  fails (PANT-3301); it is sent once that happens. */
+export type DeliveryStatus = "pending" | "waiting" | "delivered" | "failed";
+
+/** PANT-3301: an answer sent as a message. `cleared` = the operator took
+ *  their answer back. */
+export type MessageAnswer = AnswerChoice | "cleared";
 
 /** Where a thread stands, derived from its last message:
  *  - awaiting_agent: last message is the operator's and it was (or is being) sent
@@ -52,6 +60,8 @@ export interface ThreadMessage {
   recording: RecordingSummary | null;
   /** PANT-3298: files the message carries (screenshots, PDFs, ...). */
   attachments: MessageAttachment[];
+  /** PANT-3301: set when the message is the operator's answer. */
+  answer: MessageAnswer | null;
   /** Outbound delivery of an operator message; null on agent replies and on
    *  a recording that has not been sent yet. */
   delivery: { status: DeliveryStatus; error: string | null; target: string | null; attemptedAt: string | null } | null;
@@ -108,6 +118,9 @@ interface MessageRow {
   delivery_error: string | null;
   delivery_target: string | null;
   delivery_attempted_at: string | null;
+  answer?: MessageAnswer | null;
+  deliver_after?: string | null;
+  reply_key?: string | null;
   created_at: string;
 }
 
@@ -131,10 +144,11 @@ function toMessage(db: Database.Database, row: MessageRow): ThreadMessage {
     proposal: lookupProposal(db, row.proposal_id),
     recording: getRecordingSummary(db, row.id),
     attachments: messageAttachments(db, row.id),
+    answer: row.answer ?? null,
     delivery:
       row.role === "operator" && row.delivery_status
         ? {
-            status: row.delivery_status,
+            status: row.delivery_status === "pending" && row.deliver_after ? "waiting" : row.delivery_status,
             error: row.delivery_error,
             target: row.delivery_target,
             attemptedAt: row.delivery_attempted_at,
@@ -199,6 +213,10 @@ export interface NewMessageInput {
   /** PANT-3298: pending files of this conversation to send with the
    *  message. Check them with attachmentIdsError first. */
   attachmentIds?: readonly string[];
+  /** PANT-3301: the operator's answer, sent as a message. */
+  answer?: MessageAnswer | null;
+  /** PANT-3301: the eventId an agent reply answers (idempotency). */
+  replyKey?: string | null;
 }
 
 /** Appends a message and bumps the thread's updated_at. Operator messages
@@ -209,8 +227,8 @@ export function addMessage(db: Database.Database, threadId: string, input: NewMe
   db.transaction(() => {
     const info = db
       .prepare(
-        `INSERT INTO thread_messages (thread_id, role, author, body, proposal_id, proposal_url, delivery_status, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO thread_messages (thread_id, role, author, body, proposal_id, proposal_url, delivery_status, answer, reply_key, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         threadId,
@@ -220,6 +238,8 @@ export function addMessage(db: Database.Database, threadId: string, input: NewMe
         input.proposalId ?? null,
         input.proposalUrl ?? null,
         input.role === "operator" && !input.holdDelivery ? "pending" : null,
+        input.answer ?? null,
+        input.replyKey ?? null,
         now,
       );
     id = Number(info.lastInsertRowid);
@@ -269,8 +289,14 @@ export function createThread(
 export interface ThreadMessageEvent {
   type: "consus.thread.message";
   version: 1;
+  /** PANT-3301: stable per message, the same on every resend. A receiver
+   *  that sees it twice should act once; pass it back as a reply's
+   *  `eventId` and Consus applies that reply once. */
+  eventId: string;
   threadId: string;
-  item: { type: string; id: string };
+  /** PANT-3301: for a `decision` item, also its title, status, situation,
+   *  `then`, the operator's current answer and whether it is done. */
+  item: { type: string; id: string } & Partial<EventItemInfo>;
   anchor: ThreadAnchor | null;
   /** `attachments[].url` is an absolute URL the agent can fetch (PANT-3298). */
   message: {
@@ -280,6 +306,8 @@ export interface ThreadMessageEvent {
     body: string;
     attachments: MessageAttachment[];
     createdAt: string;
+    /** PANT-3301: present when the message is the operator's answer. */
+    answer?: MessageAnswer;
     /** PANT-3299: present when the message is a voice recording. `url` plays
      *  the whole recording; `cutShort` means the tab closed before Stop.
      *  PANT-3300: `text` is what was said (the operator's correction when
@@ -311,7 +339,16 @@ export interface ThreadMessageEvent {
   replyUrl: string;
 }
 
-export function buildMessageEvent(thread: Thread, messageId: number, baseUrl: string): ThreadMessageEvent | null {
+export function messageEventId(messageId: number): string {
+  return `consus:thread-message:${messageId}`;
+}
+
+export function buildMessageEvent(
+  thread: Thread,
+  messageId: number,
+  baseUrl: string,
+  itemInfo: EventItemInfo | null = null,
+): ThreadMessageEvent | null {
   const index = thread.messages.findIndex((m) => m.id === messageId);
   if (index === -1) return null;
   const message = thread.messages[index];
@@ -321,8 +358,9 @@ export function buildMessageEvent(thread: Thread, messageId: number, baseUrl: st
   return {
     type: "consus.thread.message",
     version: 1,
+    eventId: messageEventId(message.id),
     threadId: thread.id,
-    item: { type: thread.itemType, id: thread.itemId },
+    item: { type: thread.itemType, id: thread.itemId, ...(itemInfo ?? {}) },
     anchor: thread.anchor,
     message: {
       id: message.id,
@@ -331,6 +369,7 @@ export function buildMessageEvent(thread: Thread, messageId: number, baseUrl: st
       body: message.body,
       attachments: files(message),
       createdAt: message.createdAt,
+      ...(message.answer ? { answer: message.answer } : {}),
       ...(message.recording
         ? {
             recording: {
@@ -371,8 +410,15 @@ export async function deliverMessage(
   messageId: number,
   baseUrl: string,
 ): Promise<void> {
+  // A recording held for its text goes out through releaseHeldMessage.
+  const held = db.prepare("SELECT deliver_after FROM thread_messages WHERE id = ?").get(messageId) as
+    | { deliver_after: string | null }
+    | undefined;
+  if (!held || held.deliver_after) return;
   const thread = getThread(db, threadId);
-  const event = thread ? buildMessageEvent(thread, messageId, baseUrl) : null;
+  const event = thread
+    ? buildMessageEvent(thread, messageId, baseUrl, eventItemInfo(db, thread.itemType, thread.itemId))
+    : null;
   if (!event) return;
   const result = await notifier.notify(event);
   db.prepare(
@@ -386,6 +432,60 @@ export async function deliverMessage(
     new Date().toISOString(),
     messageId,
   );
+}
+
+/** PANT-3301: holds a finished recording until its text is written out. */
+export function holdForTranscript(db: Database.Database, messageId: number): void {
+  db.prepare("UPDATE thread_messages SET deliver_after = 'transcript' WHERE id = ?").run(messageId);
+}
+
+/** PANT-3301: lets a held recording go. True exactly once per message, so
+ *  only one caller ever delivers it. */
+export function releaseHeldMessage(db: Database.Database, messageId: number): boolean {
+  return (
+    db.prepare("UPDATE thread_messages SET deliver_after = NULL WHERE id = ? AND deliver_after = 'transcript'").run(messageId)
+      .changes === 1
+  );
+}
+
+/** PANT-3301: held recordings whose text is done or failed (or that have
+ *  nothing to wait for any more), for a sweep after a restart. */
+export function heldMessagesReady(db: Database.Database, transcriptionOn: boolean): number[] {
+  const rows = db
+    .prepare(
+      `SELECT m.id FROM thread_messages m
+         LEFT JOIN recording_transcripts t ON t.message_id = m.id
+        WHERE m.deliver_after = 'transcript'
+          AND (? = 0 OR t.state IN ('done', 'failed'))
+        ORDER BY m.id ASC`,
+    )
+    .all(transcriptionOn ? 1 : 0) as Array<{ id: number }>;
+  return rows.map((r) => r.id);
+}
+
+/** PANT-3301: the item's conversation (its latest unanchored thread), the
+ *  one the message box, the recorder and answers write to; null if none. */
+export function conversationThreadId(db: Database.Database, itemType: string, itemId: string): string | null {
+  const row = db
+    .prepare(
+      "SELECT id FROM threads WHERE item_type = ? AND item_id = ? AND anchor IS NULL ORDER BY created_at DESC, id DESC LIMIT 1",
+    )
+    .get(itemType, itemId) as { id: string } | undefined;
+  return row?.id ?? null;
+}
+
+/** PANT-3301: the agent reply already stored for this eventId, if any. */
+export function replyForKey(db: Database.Database, threadId: string, replyKey: string): number | null {
+  const row = db
+    .prepare("SELECT id FROM thread_messages WHERE thread_id = ? AND reply_key = ?")
+    .get(threadId, replyKey) as { id: number } | undefined;
+  return row?.id ?? null;
+}
+
+/** PANT-3301: an operator message that can be sent again: it failed. */
+export function failedOperatorMessage(thread: Thread, messageId: number): ThreadMessage | null {
+  const m = thread.messages.find((x) => x.id === messageId);
+  return m && m.role === "operator" && m.delivery?.status === "failed" ? m : null;
 }
 
 /** The latest operator message, if it is the one awaiting a (re)delivery. */
