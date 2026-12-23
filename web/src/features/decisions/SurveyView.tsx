@@ -320,6 +320,7 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
                   }}
                   itemType="decision"
                   itemId={member.id}
+                  itemName={member.title}
                   label={`Message about ${member.title}`}
                   emptyText="No messages yet."
                 />

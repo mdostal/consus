@@ -24,6 +24,8 @@ import { registerSurveyRoutes } from "./routes/surveys.js";
 import { registerQuestionRoutes } from "./routes/questions.js";
 import { registerMetricsRoutes } from "./routes/metrics.js";
 import { registerThreadRoutes } from "./routes/threads.js";
+import { registerRecordingRoutes } from "./routes/recordings.js";
+import { ThreadBus } from "./threads/bus.js";
 import { HarnessThreadNotifier, selectThreadNotifier, type ThreadNotifier } from "./threads/notifier.js";
 import { registerSendOutRoutes } from "./routes/send-out.js";
 import { registerInboxRoutes } from "./routes/inbox.js";
@@ -233,11 +235,11 @@ export function buildServer({
   registerQuestionRoutes(app, { db, publicUrl });
   registerInboxRoutes(app, { db, repos });
   const activeTransport = transportName(transport);
-  registerThreadRoutes(app, {
-    db,
-    notifier: threadNotifier ?? new HarnessThreadNotifier(transport, activeTransport),
-    publicUrl,
-  });
+  // One bus for both: a recording's progress shows in the same SSE stream.
+  const threadBus = new ThreadBus();
+  const notifier = threadNotifier ?? new HarnessThreadNotifier(transport, activeTransport);
+  registerThreadRoutes(app, { db, notifier, publicUrl, bus: threadBus });
+  registerRecordingRoutes(app, { db, storageAdapter, notifier, bus: threadBus, publicUrl });
   const eventsWebhook = Boolean(eventsWebhookUrl);
   registerMetricsRoutes(app, { db, repos, transport: activeTransport, eventsWebhook, now });
 

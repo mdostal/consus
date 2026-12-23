@@ -1,5 +1,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { LinkedChange, upsert, type Thread, type ThreadMessage } from "../threads/ThreadsPanel";
+import { RecordingMessage } from "../recording/RecordingMessage";
+import { dismissRecorderError, isBusy, startRecording, useRecorder } from "../recording/recorder";
 import {
   ACCEPTED_FILE_TYPES,
   MessageAttachments,
@@ -34,6 +36,8 @@ export interface ItemConversationProps {
   label?: string;
   /** Shown when the conversation has no messages yet. */
   emptyText?: string;
+  /** The item's name, shown in the recording bar (PANT-3299). */
+  itemName?: string;
 }
 
 export interface ItemConversationHandle {
@@ -58,7 +62,7 @@ export interface ItemConversationHandle {
  * to the message. Images show inline and open full size.
  */
 export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversationProps>(function ItemConversation(
-  { itemType, itemId, label, emptyText = "No messages yet." },
+  { itemType, itemId, label, emptyText = "No messages yet.", itemName },
   ref,
 ) {
   const [threads, setThreads] = useState<Thread[] | null>(null);
@@ -69,6 +73,10 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
   const [pending, setPending] = useState<PendingFile[]>([]);
   const [dragging, setDragging] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const recorder = useRecorder();
+  const recordingHere =
+    recorder.status !== "idle" && recorder.itemType === itemType && recorder.itemId === itemId;
+  const recorderBusy = isBusy(recorder);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const uploadCounter = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -332,6 +340,9 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
               <time className="comment-thread__time" dateTime={m.createdAt}>
                 {new Date(m.createdAt).toLocaleString()}
               </time>
+              {m.recording ? (
+                <RecordingMessage message={m} onSent={(t) => setThreads((prev) => upsert(prev ?? [], t))} />
+              ) : null}
               {m.body ? <p className="comment-thread__body">{m.body}</p> : null}
               <MessageAttachments attachments={m.attachments} />
               {m.proposalId || m.proposalUrl ? <LinkedChange message={m} /> : null}
@@ -396,6 +407,22 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
         >
           {sending ? "Sending…" : uploading ? "Uploading…" : "Send"}
         </button>
+        <button
+          type="button"
+          className="item-conversation__record"
+          onClick={() => {
+            dismissRecorderError();
+            void startRecording({ itemType, itemId, itemName: itemName ?? label ?? itemId });
+          }}
+          disabled={recorderBusy}
+          title={
+            recorderBusy && !recordingHere
+              ? "Another recording is running. Stop and send it first."
+              : "Record a voice message about this item"
+          }
+        >
+          {recorderBusy ? (recordingHere ? "Recording…" : "Recording elsewhere") : "Record"}
+        </button>
       </div>
       {pending.length ? (
         <ul className="item-conversation__files" aria-label="Files to send">
@@ -428,6 +455,14 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
         </ul>
       ) : null}
       <div className="item-conversation__status">
+        {recorder.status === "error" && recordingHere ? (
+          <p className="state state--err" role="alert">
+            {recorder.message}{" "}
+            <button type="button" onClick={dismissRecorderError}>
+              Dismiss
+            </button>
+          </p>
+        ) : null}
         {sendError ? (
           <p className="state state--err" role="alert">
             {sendError}

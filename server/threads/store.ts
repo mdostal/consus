@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
 import type { ThreadNotifier } from "./notifier.js";
+import { getRecordingSummary, recordingAudioPath, type RecordingSummary } from "../recordings/summary.js";
 import { claimAttachments, messageAttachments, withUrl, type MessageAttachment } from "./attachments.js";
 
 /**
@@ -20,8 +21,10 @@ export type DeliveryStatus = "pending" | "delivered" | "failed";
 /** Where a thread stands, derived from its last message:
  *  - awaiting_agent: last message is the operator's and it was (or is being) sent
  *  - delivery_failed: last message is the operator's and it never reached an agent
- *  - answered: last message is an agent reply */
-export type ThreadState = "awaiting_agent" | "delivery_failed" | "answered";
+ *  - answered: last message is an agent reply
+ *  - recording: last message is the operator's voice message, not sent yet
+ *    (still recording, or cut short and not sent; PANT-3299) */
+export type ThreadState = "awaiting_agent" | "delivery_failed" | "answered" | "recording";
 
 /** Free-form JSON object locating the thread inside its item. Recommended
  *  keys (documented, not enforced): section, line, lineEnd, nodeId, quote. */
@@ -44,9 +47,12 @@ export interface ThreadMessage {
   proposalUrl: string | null;
   /** Resolved when proposalId names a proposal in this Consus instance. */
   proposal: ThreadProposalSummary | null;
+  /** PANT-3299: set when the message is a voice recording. */
+  recording: RecordingSummary | null;
   /** PANT-3298: files the message carries (screenshots, PDFs, ...). */
   attachments: MessageAttachment[];
-  /** Outbound delivery of an operator message; null on agent replies. */
+  /** Outbound delivery of an operator message; null on agent replies and on
+   *  a recording that has not been sent yet. */
   delivery: { status: DeliveryStatus; error: string | null; target: string | null; attemptedAt: string | null } | null;
   createdAt: string;
 }
@@ -122,6 +128,7 @@ function toMessage(db: Database.Database, row: MessageRow): ThreadMessage {
     proposalId: row.proposal_id,
     proposalUrl: row.proposal_url,
     proposal: lookupProposal(db, row.proposal_id),
+    recording: getRecordingSummary(db, row.id),
     attachments: messageAttachments(db, row.id),
     delivery:
       row.role === "operator" && row.delivery_status
@@ -139,6 +146,7 @@ function toMessage(db: Database.Database, row: MessageRow): ThreadMessage {
 function stateOf(messages: ThreadMessage[]): ThreadState {
   const last = messages[messages.length - 1];
   if (!last || last.role === "agent") return "answered";
+  if (!last.delivery) return "recording";
   return last.delivery?.status === "failed" ? "delivery_failed" : "awaiting_agent";
 }
 
@@ -184,13 +192,16 @@ export interface NewMessageInput {
   body: string;
   proposalId?: string | null;
   proposalUrl?: string | null;
+  /** PANT-3299: an operator message that is not sent yet (a recording in
+   *  progress). Delivery starts when the recording is finished. */
+  holdDelivery?: boolean;
   /** PANT-3298: pending files of this conversation to send with the
    *  message. Check them with attachmentIdsError first. */
   attachmentIds?: readonly string[];
 }
 
 /** Appends a message and bumps the thread's updated_at. Operator messages
- *  start 'pending' delivery; agent replies have no delivery state. */
+ *  start 'pending' delivery (unless held); agent replies have no delivery state. */
 export function addMessage(db: Database.Database, threadId: string, input: NewMessageInput): number {
   const now = new Date().toISOString();
   let id = 0;
@@ -207,7 +218,7 @@ export function addMessage(db: Database.Database, threadId: string, input: NewMe
         input.body,
         input.proposalId ?? null,
         input.proposalUrl ?? null,
-        input.role === "operator" ? "pending" : null,
+        input.role === "operator" && !input.holdDelivery ? "pending" : null,
         now,
       );
     id = Number(info.lastInsertRowid);
@@ -225,6 +236,7 @@ export function createThread(
     anchor?: ThreadAnchor | null;
     author: string;
     body: string;
+    holdDelivery?: boolean;
     attachmentIds?: readonly string[];
   },
 ): { threadId: string; messageId: number } {
@@ -244,6 +256,7 @@ export function createThread(
       role: "operator",
       author: input.author,
       body: input.body,
+      holdDelivery: input.holdDelivery,
       attachmentIds: input.attachmentIds,
     });
   })();
@@ -259,7 +272,17 @@ export interface ThreadMessageEvent {
   item: { type: string; id: string };
   anchor: ThreadAnchor | null;
   /** `attachments[].url` is an absolute URL the agent can fetch (PANT-3298). */
-  message: { id: number; role: ThreadRole; author: string; body: string; attachments: MessageAttachment[]; createdAt: string };
+  message: {
+    id: number;
+    role: ThreadRole;
+    author: string;
+    body: string;
+    attachments: MessageAttachment[];
+    createdAt: string;
+    /** PANT-3299: present when the message is a voice recording. `url` plays
+     *  the whole recording; `cutShort` means the tab closed before Stop. */
+    recording?: { url: string; mime: string; seconds: number; cutShort: boolean };
+  };
   /** Up to THREAD_CONTEXT_LIMIT earlier messages, oldest first. */
   context: Array<{
     id: number;
@@ -277,6 +300,7 @@ export function buildMessageEvent(thread: Thread, messageId: number, baseUrl: st
   const index = thread.messages.findIndex((m) => m.id === messageId);
   if (index === -1) return null;
   const message = thread.messages[index];
+  const base = baseUrl.replace(/\/+$/, "");
   const earlier = thread.messages.slice(Math.max(0, index - THREAD_CONTEXT_LIMIT), index);
   const files = (m: ThreadMessage) => m.attachments.map((a) => withUrl(baseUrl, a));
   return {
@@ -292,6 +316,16 @@ export function buildMessageEvent(thread: Thread, messageId: number, baseUrl: st
       body: message.body,
       attachments: files(message),
       createdAt: message.createdAt,
+      ...(message.recording
+        ? {
+            recording: {
+              url: `${base}${recordingAudioPath(message.id)}`,
+              mime: message.recording.mime,
+              seconds: message.recording.seconds,
+              cutShort: message.recording.cutShort,
+            },
+          }
+        : {}),
     },
     context: earlier.map((m) => ({
       id: m.id,
@@ -302,7 +336,7 @@ export function buildMessageEvent(thread: Thread, messageId: number, baseUrl: st
       attachments: files(m),
       createdAt: m.createdAt,
     })),
-    replyUrl: `${baseUrl.replace(/\/+$/, "")}/api/threads/${encodeURIComponent(thread.id)}/replies`,
+    replyUrl: `${base}/api/threads/${encodeURIComponent(thread.id)}/replies`,
   };
 }
 
