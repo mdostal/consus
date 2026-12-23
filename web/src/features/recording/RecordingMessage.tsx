@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Thread, ThreadMessage } from "../threads/ThreadsPanel";
 import { clock, useRecorder } from "./recorder";
+import { RecordingTranscript } from "./RecordingTranscript";
 
 /**
  * PANT-3299: a voice message in a conversation. It plays from the server
@@ -55,6 +56,9 @@ export function RecordingMessage({ message, onSent }: { message: ThreadMessage; 
           src={`/api/recordings/${message.id}/audio`}
           aria-label={`Play voice message, ${clock(rec.seconds)}`}
         />
+      ) : null}
+      {rec.transcript && !ours ? (
+        <RecordingTranscript messageId={message.id} transcript={rec.transcript} onChange={onSent} />
       ) : null}
       {rec.cutShort ? (
         <p className="recording-message__cut" role="note">

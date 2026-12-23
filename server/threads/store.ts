@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
 import type { ThreadNotifier } from "./notifier.js";
 import { getRecordingSummary, recordingAudioPath, type RecordingSummary } from "../recordings/summary.js";
+import { isTranscriptionAvailable, type TranscriptState } from "../transcription/summary.js";
 import { claimAttachments, messageAttachments, withUrl, type MessageAttachment } from "./attachments.js";
 
 /**
@@ -280,8 +281,22 @@ export interface ThreadMessageEvent {
     attachments: MessageAttachment[];
     createdAt: string;
     /** PANT-3299: present when the message is a voice recording. `url` plays
-     *  the whole recording; `cutShort` means the tab closed before Stop. */
-    recording?: { url: string; mime: string; seconds: number; cutShort: boolean };
+     *  the whole recording; `cutShort` means the tab closed before Stop.
+     *  PANT-3300: `text` is what was said (the operator's correction when
+     *  there is one, else what the speech-to-text engine heard; null until
+     *  written out), `originalText` what the engine heard, `corrected`
+     *  whether the operator changed it, `transcriptState` where writing it
+     *  out stands (off | pending | working | done | failed). */
+    recording?: {
+      url: string;
+      mime: string;
+      seconds: number;
+      cutShort: boolean;
+      text: string | null;
+      originalText: string | null;
+      corrected: boolean;
+      transcriptState: TranscriptState;
+    };
   };
   /** Up to THREAD_CONTEXT_LIMIT earlier messages, oldest first. */
   context: Array<{
@@ -323,6 +338,10 @@ export function buildMessageEvent(thread: Thread, messageId: number, baseUrl: st
               mime: message.recording.mime,
               seconds: message.recording.seconds,
               cutShort: message.recording.cutShort,
+              text: message.recording.transcript?.text ?? null,
+              originalText: message.recording.transcript?.original ?? null,
+              corrected: message.recording.transcript?.corrected ?? false,
+              transcriptState: message.recording.transcript?.state ?? (isTranscriptionAvailable() ? "pending" : "off"),
             },
           }
         : {}),

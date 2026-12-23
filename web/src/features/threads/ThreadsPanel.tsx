@@ -19,6 +19,23 @@ export interface RecordingSummary {
   startedAt: string;
   lastPartAt: string | null;
   finishedAt: string | null;
+  /** PANT-3300: the recording written out as text (server/transcription/summary.ts).
+   *  Null while still recording. */
+  transcript?: TranscriptSummary | null;
+}
+
+/** PANT-3300: off = no speech-to-text engine is set up. */
+export interface TranscriptSummary {
+  state: "off" | "pending" | "working" | "done" | "failed";
+  text: string | null;
+  original: string | null;
+  corrected: boolean;
+  correctedBy: string | null;
+  correctedAt: string | null;
+  engine: string | null;
+  error: string | null;
+  parts: number;
+  finishedAt: string | null;
 }
 export type ThreadAnchor = Record<string, unknown>;
 

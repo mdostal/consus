@@ -3745,6 +3745,37 @@ button:focus-visible {
 .recording-message__audio {
   max-width: 100%;
 }
+/* PANT-3300: what was said, written out under the recording. */
+.recording-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.recording-transcript__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.recording-transcript__status {
+  color: var(--consus-ink-muted);
+}
+.recording-transcript__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.recording-transcript__actions:empty {
+  display: none;
+}
+.recording-transcript__edit textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+.recording-transcript__original summary {
+  cursor: pointer;
+  color: var(--consus-ink-muted);
+  font-size: 12px;
+}
 /* PANT-3298: files dropped, pasted or picked into a conversation. */
 .item-conversation--dragging {
   outline: 2px dashed var(--consus-accent);
