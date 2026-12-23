@@ -479,6 +479,28 @@ export function runMigration(db: Database.Database): void {
       ON recording_transcript_corrections(message_id);
   `);
   migrateMessageAttachments(db);
+
+  // PANT-3301 (consus#234): agents hear about messages, reply on the item and
+  // close it out.
+  //  - thread_messages.answer: the operator's Agree / Disagree / Talk about it
+  //    (or 'cleared') sent as a message, so it rides the same delivery
+  //  - thread_messages.deliver_after = 'transcript': a finished recording
+  //    held until its text is written out (or fails), then sent once
+  //  - thread_messages.reply_key: the eventId an agent reply answers, so a
+  //    repeated delivery never adds (or applies) a reply twice
+  //  - items.situation / outcome / done_at / done_by: what the agent says the
+  //    situation is now, and what happened when it marked the item done
+  addColumnIfMissing(db, "thread_messages", "answer", "TEXT");
+  addColumnIfMissing(db, "thread_messages", "deliver_after", "TEXT");
+  addColumnIfMissing(db, "thread_messages", "reply_key", "TEXT");
+  db.exec(
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_thread_messages_reply_key ON thread_messages(thread_id, reply_key) WHERE reply_key IS NOT NULL",
+  );
+  addColumnIfMissing(db, "items", "situation", "TEXT");
+  addColumnIfMissing(db, "items", "situation_at", "TEXT");
+  addColumnIfMissing(db, "items", "outcome", "TEXT");
+  addColumnIfMissing(db, "items", "done_at", "TEXT");
+  addColumnIfMissing(db, "items", "done_by", "TEXT");
 }
 
 /**

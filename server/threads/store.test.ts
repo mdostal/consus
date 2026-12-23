@@ -125,6 +125,7 @@ describe("thread notifiers", () => {
   const event = {
     type: "consus.thread.message" as const,
     version: 1 as const,
+    eventId: "consus:thread-message:1",
     threadId: "t1",
     item: { type: "doc", id: "x" },
     anchor: null,

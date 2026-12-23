@@ -142,12 +142,15 @@ export function registerRecordingRoutes(
           parts: parts as number,
           durationMs: typeof durationMs === "number" ? durationMs : null,
           cutShort: cutShort === true,
+          // PANT-3301: the agent hears it once the text is ready (or failed).
+          holdForText: Boolean(transcription) && isTranscriptionAvailable(),
         });
         const threadId = threadIdOf(db, messageId);
         if (sendNow && threadId) {
           publish(threadId);
           await deliverMessage(db, notifier, threadId, messageId, baseUrlFor(request));
         }
+        // Held for its text: TranscriptionQueue's onChange sends it.
         // Written out on this machine, after the reply: never holds up Stop and send.
         transcription?.kick();
         return reply.send(publish(threadId));

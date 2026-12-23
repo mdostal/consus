@@ -3917,3 +3917,51 @@ button:focus-visible {
 .survey-view__member-title {
   margin: 0 0 6px;
 }
+
+/* PANT-3301: the agent closed the item out, or wrote down where it stands. */
+.item-done {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--consus-good);
+  border-radius: 6px;
+  background: var(--consus-bg-subtle);
+}
+.item-done__title {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--consus-good);
+}
+.item-done__outcome {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.item-situation {
+  margin: 0 0 12px;
+}
+.item-situation__meta {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--consus-ink-muted);
+}
+.item-situation__text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.conv__delivery {
+  margin-left: 6px;
+  font-size: 11.5px;
+  color: var(--consus-ink-muted);
+}
+.conv__delivery--failed {
+  color: var(--consus-bad);
+}
+.conv__delivery button {
+  margin-left: 4px;
+  padding: 0 6px;
+  font-size: 11.5px;
+}
+.conv__msg--answer {
+  font-size: 12.5px;
+  color: var(--consus-ink-muted);
+}

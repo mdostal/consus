@@ -1,6 +1,6 @@
 import type Database from "better-sqlite3";
 import type { StorageAdapter } from "../storage/adapter.js";
-import { addMessage, createThread, listThreads } from "../threads/store.js";
+import { addMessage, conversationThreadId, createThread } from "../threads/store.js";
 import {
   getRecordingRow,
   PART_MAX_BYTES,
@@ -38,12 +38,10 @@ export function startRecording(
   const now = new Date().toISOString();
   let result = { threadId: "", messageId: 0 };
   db.transaction(() => {
-    const target = listThreads(db, { itemType: input.itemType, itemId: input.itemId })
-      .filter((t) => !t.anchor)
-      .pop();
+    const target = conversationThreadId(db, input.itemType, input.itemId);
     if (target) {
-      const messageId = addMessage(db, target.id, { role: "operator", author: input.author, body: "", holdDelivery: true });
-      result = { threadId: target.id, messageId };
+      const messageId = addMessage(db, target, { role: "operator", author: input.author, body: "", holdDelivery: true });
+      result = { threadId: target, messageId };
     } else {
       result = createThread(db, {
         itemType: input.itemType,
@@ -145,12 +143,14 @@ export async function addPart(
  * Closes a recording. `parts` is how many the browser sent; finishing with
  * fewer stored is refused so nothing the operator said is dropped silently.
  * Returns `sendNow` true the first time only, so a retried finish never
- * delivers twice.
+ * delivers twice. With `holdForText` (PANT-3301: speech-to-text is set up)
+ * the message is held until its text is written out or fails, and
+ * `sendNow` is false: releaseHeldMessage sends it then.
  */
 export function finishRecording(
   db: Database.Database,
   messageId: number,
-  input: { parts: number; durationMs?: number | null; cutShort?: boolean },
+  input: { parts: number; durationMs?: number | null; cutShort?: boolean; holdForText?: boolean },
 ): { sendNow: boolean } {
   const row = requireRow(db, messageId);
   if (row.state === "done") return { sendNow: false };
@@ -173,8 +173,11 @@ export function finishRecording(
         messageId,
       );
     if (info.changes === 0) return;
-    db.prepare("UPDATE thread_messages SET delivery_status = 'pending' WHERE id = ?").run(messageId);
-    sendNow = true;
+    db.prepare("UPDATE thread_messages SET delivery_status = 'pending', deliver_after = ? WHERE id = ?").run(
+      input.holdForText ? "transcript" : null,
+      messageId,
+    );
+    sendNow = !input.holdForText;
   })();
   return { sendNow };
 }

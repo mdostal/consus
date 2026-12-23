@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Agents hear about answers and recordings, reply on the item and close it out** (PANT-3301,
+  consus#234). An answer change (Agree, Disagree, Talk about it, taken back) adds a message to the
+  item's conversation and sends one `consus.thread.message` event. A recording's event waits for its
+  text, or for the text to fail (`delivery.status: "waiting"`). Events carry `eventId` (also the
+  webhook's `Idempotency-Key`) and, on decisions, the item's title, status, situation, `then`,
+  answer and done state. `POST /api/threads/:id/replies` takes `eventId` (a repeat is not applied
+  twice), `situation`, and `done` + `outcome`, which marks the decision done: it asks nothing and stays
+  readable. Each operator message shows whether it was delivered; an earlier failed one can be resent
+  with `POST /api/threads/:id/redeliver {"messageId"}`.
+
 ### Security
 
 - **Answers, verdicts, decisions, closes and every relay to core-api need Pantheon's operator

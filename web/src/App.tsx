@@ -5,7 +5,7 @@ import { CommentsPanel } from "./features/comments/CommentsPanel";
 import { AgentThreadsSection } from "./features/threads/ThreadsPanel";
 import { ItemConversation, type ItemConversationHandle } from "./features/conversation/ItemConversation";
 import { RecordingBar } from "./features/recording/RecordingBar";
-import { ProposalAnswer, type AnswerChoice } from "./features/conversation/ProposalAnswer";
+import { DoneNote, ProposalAnswer, type AnswerChoice } from "./features/conversation/ProposalAnswer";
 import { needsAnswer } from "./features/conversation/needsAnswer";
 import { docSectionAnchors, diagramNodeAnchors } from "./features/threads/anchors";
 import { GlobalView, type KbEntrySummary } from "./features/projects/GlobalView";
@@ -138,6 +138,23 @@ interface DecisionItem {
   survey_id?: string | null;
   /** PANT-3297: the Agree / Disagree / Talk about it answer, if any. */
   answer_choice?: AnswerChoice | null;
+  /** PANT-3301: where things stand, as the agent last wrote it. */
+  situation?: string | null;
+  situation_at?: string | null;
+  /** PANT-3301: set when the agent marked the item done, with what happened. */
+  outcome?: string | null;
+  done_at?: string | null;
+  done_by?: string | null;
+}
+
+/** PANT-3301: the agent's latest note on where an item stands. */
+function SituationNote({ text, at }: { text: string; at: string | null | undefined }) {
+  return (
+    <div className="item-situation">
+      <p className="item-situation__meta">Where it stands{at ? ` · updated ${new Date(at).toLocaleString()}` : ""}</p>
+      <p className="item-situation__text">{text}</p>
+    </div>
+  );
 }
 
 function verdictLabel(v: Verdict): string {
@@ -252,6 +269,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
     ? payload.options.find((o) => o.id === payload.recommended)?.title
     : undefined;
   const isDecided = Boolean(item.decided_at);
+  const done = item.done_at && item.outcome ? { outcome: item.outcome, at: item.done_at, by: item.done_by } : null;
 
   return (
     <article className={`dv ${isDecided ? "dv--decided" : ""}`}>
@@ -267,7 +285,9 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
 
       <NoContextWarning count={item.supporting_material_count} requestedAt={item.needs_context_requested_at} />
 
-      {payload && payload.version === "dostal:free-text/v1" ? null : payload ? (
+      {item.situation ? <SituationNote text={item.situation} at={item.situation_at} /> : null}
+
+      {item.situation ? null : payload && payload.version === "dostal:free-text/v1" ? null : payload ? (
         <div className="dv__context" dangerouslySetInnerHTML={{ __html: contextHtml }} />
       ) : item.source_body ? (
         <p className="dv__context">{item.source_body}</p>
@@ -313,12 +333,18 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
           <ProposalAnswer
             itemId={item.id}
             then={proposal.then}
+            done={done}
             onTalk={() => conversationRef.current?.focus()}
             onChanged={() => {
               loadAuditTrail();
               onDecided();
             }}
           />
+        </section>
+      ) : done ? (
+        <section>
+          <h3 className="dv__section-title">Your decision</h3>
+          <DoneNote outcome={done.outcome} at={done.at} by={done.by} />
         </section>
       ) : (
       <section>
@@ -373,6 +399,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
           itemType="decision"
           itemId={item.id}
           itemName={item.title}
+          onAgentMessage={onDecided}
           label="Message about this decision"
           emptyText="No messages yet. Ask a question or say what you think; the agent replies here."
         />

@@ -30,7 +30,9 @@ export class WebhookThreadNotifier implements ThreadNotifier {
     try {
       const res = await doFetch(this.url, {
         method: "POST",
-        headers: { ...extra, "Content-Type": "application/json" },
+        // PANT-3301: the same key on every resend of one message, so a
+        // receiver can drop a repeat.
+        headers: { ...extra, "Content-Type": "application/json", "Idempotency-Key": event.eventId },
         body: JSON.stringify(event),
         signal: AbortSignal.timeout(this.opts.timeoutMs ?? 10_000),
       });

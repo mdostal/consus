@@ -31,6 +31,11 @@ export interface SurveyDecisionItem {
   needs_context_requested_at?: string | null;
   /** PANT-3297: Agree / Disagree / Talk about it, if answered. */
   answer_choice?: AnswerChoice | null;
+  /** PANT-3301: the agent's note on where it stands, and its close-out. */
+  situation?: string | null;
+  outcome?: string | null;
+  done_at?: string | null;
+  done_by?: string | null;
 }
 
 export interface SurveyViewProps {
@@ -261,10 +266,17 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
               {proposal ? (
                 <>
                   <h3 className="survey-view__member-title">{member.title}</h3>
-                  {proposal.context ? <p className="dv__context">{proposal.context}</p> : null}
+                  {member.situation || proposal.context ? (
+                    <p className="dv__context">{member.situation || proposal.context}</p>
+                  ) : null}
                   <ProposalAnswer
                     itemId={member.id}
                     then={proposal.then}
+                    done={
+                      member.done_at && member.outcome
+                        ? { outcome: member.outcome, at: member.done_at, by: member.done_by }
+                        : null
+                    }
                     onTalk={() => conversations.current[member.id]?.focus()}
                     onChanged={(a) => {
                       setAnswers((prev) => ({ ...prev, [member.id]: a.choice }));
@@ -321,6 +333,7 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
                   itemType="decision"
                   itemId={member.id}
                   itemName={member.title}
+                  onAgentMessage={loadMembers}
                   label={`Message about ${member.title}`}
                   emptyText="No messages yet."
                 />

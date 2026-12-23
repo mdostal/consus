@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { LinkedChange, upsert, type Thread, type ThreadMessage } from "../threads/ThreadsPanel";
+import { LinkedChange, upsert, waitingText, type Thread, type ThreadMessage } from "../threads/ThreadsPanel";
 import { RecordingMessage } from "../recording/RecordingMessage";
 import { dismissRecorderError, isBusy, startRecording, useRecorder } from "../recording/recorder";
 import {
@@ -38,6 +38,24 @@ export interface ItemConversationProps {
   emptyText?: string;
   /** The item's name, shown in the recording bar (PANT-3299). */
   itemName?: string;
+  /** PANT-3301: called when an agent message arrives live, so the item can reload (it may now be done). */
+  onAgentMessage?: () => void;
+}
+
+/** PANT-3301: whether an operator message reached the agent, in a few words. */
+function deliveryLabel(status: string | undefined): string | null {
+  switch (status) {
+    case "delivered":
+      return "Delivered";
+    case "pending":
+      return "Sending…";
+    case "waiting":
+      return "Sends when the text is ready";
+    case "failed":
+      return "Not delivered";
+    default:
+      return null;
+  }
 }
 
 export interface ItemConversationHandle {
@@ -62,7 +80,7 @@ export interface ItemConversationHandle {
  * to the message. Images show inline and open full size.
  */
 export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversationProps>(function ItemConversation(
-  { itemType, itemId, label, emptyText = "No messages yet.", itemName },
+  { itemType, itemId, label, emptyText = "No messages yet.", itemName, onAgentMessage },
   ref,
 ) {
   const [threads, setThreads] = useState<Thread[] | null>(null);
@@ -84,6 +102,10 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
   // finishes late can never overwrite newer text or a newer status.
   const generation = useRef(0);
   const touched = useRef(false);
+  // Agent message ids already shown, so only a new one calls onAgentMessage.
+  const seenAgent = useRef<Set<string> | null>(null);
+  const onAgentMessageRef = useRef(onAgentMessage);
+  onAgentMessageRef.current = onAgentMessage;
 
   useImperativeHandle(ref, () => ({ focus: () => textareaRef.current?.focus() }), []);
 
@@ -93,7 +115,11 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
   const load = useCallback(async () => {
     try {
       const res = await fetch(`/api/threads?${query}`);
-      setThreads(res.ok ? ((await res.json()) as Thread[]) : []);
+      const loaded = res.ok ? ((await res.json()) as Thread[]) : [];
+      seenAgent.current = new Set(
+        loaded.flatMap((t) => t.messages.filter((m) => m.role === "agent").map((m) => `${t.id}:${m.id}`)),
+      );
+      setThreads(loaded);
     } catch {
       setThreads([]);
     }
@@ -101,12 +127,19 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
 
   useEffect(() => {
     setThreads(null);
+    seenAgent.current = null;
     void load();
     if (typeof EventSource === "undefined") return;
     const source = new EventSource(`/api/threads/stream?${query}`);
     source.addEventListener("thread", (e) => {
       const thread = JSON.parse((e as MessageEvent).data) as Thread;
       setThreads((prev) => upsert(prev ?? [], thread));
+      const seen = seenAgent.current;
+      if (seen) {
+        const fresh = thread.messages.filter((m) => m.role === "agent" && !seen.has(`${thread.id}:${m.id}`));
+        for (const m of fresh) seen.add(`${thread.id}:${m.id}`);
+        if (fresh.length) onAgentMessageRef.current?.();
+      }
     });
     return () => source.close();
   }, [load, query]);
@@ -289,13 +322,13 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
     }
   }
 
-  async function retry(thread: Thread) {
+  async function retry(thread: Thread, messageId?: number) {
     setSendError(null);
     try {
       const res = await fetch(`/api/threads/${encodeURIComponent(thread.id)}/redeliver`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: "{}",
+        body: messageId === undefined ? "{}" : JSON.stringify({ messageId }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const next = (await res.json()) as Thread;
@@ -333,13 +366,36 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
         <p className="item-conversation__empty">{emptyText}</p>
       ) : (
         <ul className="comment-thread__list item-conversation__list" aria-label="Messages">
-          {messages.map((m) => (
-            <li key={`${m.threadId}:${m.id}`} className={`comment-thread__item agent-thread__msg agent-thread__msg--${m.role}`}>
+          {messages.map((m) => {
+            const status = m.role === "operator" ? m.delivery?.status : undefined;
+            const delivery = deliveryLabel(status);
+            const owner = conversation.find((t) => t.id === m.threadId);
+            // The last failed message already has the Retry banner below.
+            const inlineRetry =
+              status === "failed" && owner && owner.messages[owner.messages.length - 1]?.id !== m.id;
+            return (
+            <li
+              key={`${m.threadId}:${m.id}`}
+              className={`comment-thread__item agent-thread__msg agent-thread__msg--${m.role}${m.answer ? " conv__msg--answer" : ""}`}
+            >
               <span className="comment-thread__author">{m.author}</span>
               {m.role === "agent" ? <span className="agent-thread__badge">agent</span> : null}
               <time className="comment-thread__time" dateTime={m.createdAt}>
                 {new Date(m.createdAt).toLocaleString()}
               </time>
+              {delivery ? (
+                <span
+                  className={`conv__delivery${status === "failed" ? " conv__delivery--failed" : ""}`}
+                  title={status === "failed" ? (m.delivery?.error ?? undefined) : undefined}
+                >
+                  {delivery}
+                  {inlineRetry && owner ? (
+                    <button type="button" onClick={() => void retry(owner, m.id)}>
+                      Resend
+                    </button>
+                  ) : null}
+                </span>
+              ) : null}
               {m.recording ? (
                 <RecordingMessage message={m} onSent={(t) => setThreads((prev) => upsert(prev ?? [], t))} />
               ) : null}
@@ -347,13 +403,14 @@ export const ItemConversation = forwardRef<ItemConversationHandle, ItemConversat
               <MessageAttachments attachments={m.attachments} />
               {m.proposalId || m.proposalUrl ? <LinkedChange message={m} /> : null}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 
       {waiting ? (
         <p className="agent-thread__waiting" role="status">
-          {waiting.messages[waiting.messages.length - 1]?.delivery?.status === "pending" ? "Sending to agent…" : "Waiting for agent…"}
+          {waitingText(waiting.messages[waiting.messages.length - 1]?.delivery?.status)}
         </p>
       ) : null}
       {failedThread ? (
