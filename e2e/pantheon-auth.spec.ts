@@ -132,6 +132,8 @@ test("the web UI signs in once, then answers, records a verdict, decides, closes
 
   // Answer: the imported question, in its survey. No second sign-in.
   await page.goto(`/?survey=${surveyId}`);
+  // Fill only once the survey itself is up, not a decision shown before it (PANT-3327).
+  await expect(page.getByRole("progressbar", { name: "Survey progress" })).toBeVisible();
   await page.getByLabel("What should the fictional newsletter be called?", { exact: true }).fill("The Quarterly Lantern");
   await page.getByRole("button", { name: "Submit" }).click();
   await expect(page.getByText(/Recorded/).first()).toBeVisible();
