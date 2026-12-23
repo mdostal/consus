@@ -25,6 +25,7 @@ import { registerQuestionRoutes } from "./routes/questions.js";
 import { registerMetricsRoutes } from "./routes/metrics.js";
 import { registerThreadRoutes } from "./routes/threads.js";
 import { registerRecordingRoutes } from "./routes/recordings.js";
+import { registerArtifactSyncRoutes } from "./routes/artifact-sync.js";
 import { threadIdOf } from "./recordings/store.js";
 import { getThread } from "./threads/store.js";
 import { HeldRecordingSender } from "./threads/held.js";
@@ -289,6 +290,8 @@ export function buildServer({
     held.sweep(Boolean(transcriptionEngine));
   });
   registerRecordingRoutes(app, { db, storageAdapter, notifier, bus: threadBus, publicUrl, transcription });
+  // PANT-3302: a decision or survey on a Claude decide-together page, in step.
+  registerArtifactSyncRoutes(app, { db, storageAdapter, notifier, bus: threadBus, publicUrl, transcription });
   const eventsWebhook = Boolean(eventsWebhookUrl);
   registerMetricsRoutes(app, { db, repos, transport: activeTransport, eventsWebhook, now });
 

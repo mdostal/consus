@@ -501,6 +501,38 @@ export function runMigration(db: Database.Database): void {
   addColumnIfMissing(db, "items", "outcome", "TEXT");
   addColumnIfMissing(db, "items", "done_at", "TEXT");
   addColumnIfMissing(db, "items", "done_by", "TEXT");
+
+  // PANT-3302 (consus#235): the same item on a Claude decide-together page
+  // and in Consus. Consus can't reach claude.ai, so an agent carries a
+  // snapshot of the page's db to POST /api/artifact-sync/import.
+  //  - artifact_syncs: one row per (page, Consus item it shows); the page URL
+  //    stays here, private to Consus, plus the last error reported for it
+  //  - artifact_sync_records: (page, kind, the page's record id) -> the Consus
+  //    record it became, so importing the same snapshot twice adds nothing
+  //    twice and a Consus record exported to the page keeps one id
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS artifact_syncs (
+      artifact       TEXT NOT NULL,
+      item_type      TEXT NOT NULL,
+      item_id        TEXT NOT NULL,
+      created_at     TEXT NOT NULL,
+      last_synced_at TEXT,
+      last_error     TEXT,
+      last_error_at  TEXT,
+      PRIMARY KEY (artifact, item_type, item_id)
+    );
+    CREATE TABLE IF NOT EXISTS artifact_sync_records (
+      artifact   TEXT NOT NULL,
+      kind       TEXT NOT NULL,
+      remote_id  TEXT NOT NULL,
+      consus_id  TEXT NOT NULL,
+      item_id    TEXT NOT NULL,
+      remote_at  TEXT,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (artifact, kind, remote_id)
+    );
+    CREATE INDEX IF NOT EXISTS idx_artifact_sync_records_consus ON artifact_sync_records(kind, consus_id);
+  `);
 }
 
 /**

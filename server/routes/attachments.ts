@@ -39,7 +39,7 @@ interface AttachmentRow {
 // server-side from the (already-allowlisted) extension, never trusted from
 // the request. ALLOWED_EXTENSIONS is derived from this map's keys so the
 // two can never drift apart.
-const EXTENSION_MIME_TYPES: Record<string, string> = {
+export const EXTENSION_MIME_TYPES: Readonly<Record<string, string>> = {
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
@@ -61,7 +61,7 @@ const ALLOWED_EXTENSIONS = Object.keys(EXTENSION_MIME_TYPES);
 // already a safe, server-derived value — defense in depth.
 const INLINE_SAFE_TYPES = new Set(["image/png", "image/jpeg", "image/gif", "image/webp", "application/pdf"]);
 
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 function getFieldValue(fields: MultipartFile["fields"], name: string): string | undefined {
   const field = fields[name];

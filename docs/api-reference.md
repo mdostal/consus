@@ -1437,6 +1437,58 @@ The operator's correction. Body: `{ "text", "author"? }` (at most 100,000 charac
 **409** while the recording is still running. Works with no engine too (the operator types what
 was said; `original` stays `null`).
 
+## Artifact sync (a decision or survey on a Claude decide-together page)
+
+PANT-3302 (consus#235). The same item can be answered and talked about on the operator's own
+Claude `decide-together` page and in Consus, and both stay in step. Consus cannot reach the
+page's storage (it lives on claude.ai), so an agent working for the operator moves the records
+both ways: it writes the export below to the page, then reads the page back and posts it to the
+import. The full procedure is in [agent-integration/artifact-sync.md](agent-integration/artifact-sync.md).
+
+- **Stable ids:** page records are keyed by the Consus item id (`items/<id>`, `answers/<id>`).
+  A message keeps the page's id when it came from the page, and is exported as `consus-<n>` when
+  it came from Consus; Consus remembers every page record it imported, so syncing the same
+  snapshot twice adds nothing twice, and `consus-*` messages are never imported back.
+- **Newer answer wins:** a page answer is applied only when it is newer than Consus's latest
+  answer for the item. The losing answer is kept in the item's audit log
+  (`answer_artifact_older`, or `answer_artifact_refused` when the item is done or locked).
+  Agree on the page approves only what the item says will happen, the same as in Consus.
+- **Files and recordings are copied:** files become Consus attachments and recordings become
+  Consus recordings (with their text, when speech to text is on), so a deleted page loses nothing.
+- **Problems are reported on the item:** a page that cannot be read, a record that cannot be
+  read, a file Consus does not take, or an answer that was not applied is written to the item's
+  conversation thread (author `artifact-sync`) and its audit log (`artifact_sync_error`), once
+  per distinct problem.
+- **Private:** the page URL is stored only in Consus's sync tables. Nothing is shared, published
+  or linked on the item by the sync.
+
+### `GET /api/artifact-sync/:type/:id?artifact=<page url>`
+`type` is `decision` or `survey`. Returns `{ "target", "artifact", "docs" }`, where `docs` maps a
+page path to its record: `items/<id>` (`title`, `why`, `then`, `group`, `order`, `links`,
+`kind: "chat"`, `done`, `closed`), `answers/<id>` (only when answered), and `messages/<mid>`
+(`item`, `from: "me" | "claude"`, `at`, `text`, `files[{id,type,name,url}]`, `audio{mime,seconds,parts,state,url}`).
+A survey exports one item per question. `artifact` (optional) is the page's `https://` URL, used
+to give messages that came from that page their page id back.
+
+**400** for an unknown `type` or a non-`https` `artifact`. **404** for an unknown item or survey.
+
+### `POST /api/artifact-sync/import`
+Operator route. Body: `{ "artifact", "itemType", "itemId", "docs"?, "assets"?, "error"? }`.
+`docs` is the page's records by path (what `db_list` returns), `assets` maps a file id to its
+bytes in base64 (a `data:` prefix is accepted), and `error` reports that the page could not be
+read (`docs` is then not needed). Body limit 160 MiB.
+
+Answers and messages for items outside the target are skipped. A message whose file or recording
+part is not in the snapshot, or that is still recording on the page, is left for the next sync.
+Operator messages are sent to the agent like any message; Claude's messages are added as agent
+replies.
+
+**Response 200:** `{ "artifact", "target", "answers": { "applied", "kept", "unchanged" },
+"messages": { "added", "already", "fromConsus", "pending" }, "skipped", "problems" }`.
+**400** for a missing or non-`https` `artifact`, a bad `itemType`, a missing `itemId`, or neither
+`docs` nor `error`. **404** for an unknown item. **422** when `docs` is not an object of records
+(reported on the item too).
+
 ## Harness transports
 
 Selected once at server startup from env (`selectHarnessTransport` in `server/index.ts`).

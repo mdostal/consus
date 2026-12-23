@@ -46,6 +46,38 @@ function nonEmpty(value: unknown): value is string {
 }
 
 /**
+ * PANT-3301: a changed answer rides the item's conversation as an operator
+ * message, so the agent hears it like any other. Not awaited by callers: the
+ * answer is saved whatever the agent's endpoint does; the message shows
+ * sending, delivered or Retry live. PANT-3302 reuses it for an answer that
+ * came from a Claude decide-together page.
+ */
+export function sendAnswerMessage(
+  db: Database.Database,
+  { notifier, bus }: { notifier: ThreadNotifier; bus?: ThreadBus },
+  itemId: string,
+  answer: MessageAnswer,
+  who: string,
+  baseUrl: string,
+): void {
+  const message = { role: "operator" as const, author: who, body: ANSWER_TEXT[answer], answer };
+  let threadId = conversationThreadId(db, "decision", itemId);
+  let messageId: number;
+  if (threadId) {
+    messageId = addMessage(db, threadId, message);
+  } else {
+    ({ threadId, messageId } = createThread(db, { itemType: "decision", itemId, anchor: null, ...message }));
+  }
+  const target = threadId;
+  const publish = () => {
+    const thread = getThread(db, target);
+    if (thread) bus?.publish(thread);
+  };
+  publish();
+  void deliverMessage(db, notifier, target, messageId, baseUrl).then(publish, publish);
+}
+
+/**
  * PANT-3297 (consus#230): Agree / Disagree / Talk about it on a decision, and
  * server-side drafts for an item's conversation. An answer is not a verdict:
  * it never changes the item's status and never fires
@@ -75,27 +107,7 @@ export function registerAnswerRoutes(app: FastifyInstance, { db, notifier, bus, 
       if (result.changed) {
         markInboxSeen(db, id, new Date().toISOString());
         if (notifier) {
-          const answer: MessageAnswer = choice ?? "cleared";
-          const message = { role: "operator" as const, author: who, body: ANSWER_TEXT[answer], answer };
-          let threadId = conversationThreadId(db, "decision", id);
-          let messageId: number;
-          if (threadId) {
-            messageId = addMessage(db, threadId, message);
-          } else {
-            ({ threadId, messageId } = createThread(db, { itemType: "decision", itemId: id, anchor: null, ...message }));
-          }
-          const target = threadId;
-          const publish = () => {
-            const thread = getThread(db, target);
-            if (thread) bus?.publish(thread);
-          };
-          publish();
-          // Not awaited: the answer is saved whatever the agent's endpoint
-          // does; the message shows sending, delivered or Retry live.
-          void deliverMessage(db, notifier, target, messageId, publicUrl ?? `${request.protocol}://${request.host}`).then(
-            publish,
-            publish,
-          );
+          sendAnswerMessage(db, { notifier, bus }, id, choice ?? "cleared", who, publicUrl ?? `${request.protocol}://${request.host}`);
         }
       }
       return result.answer;

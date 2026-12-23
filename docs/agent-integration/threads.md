@@ -226,3 +226,4 @@ CONSUS_HANDOFF_DIR=.pHive/handoffs CONSUS_AGENT_NAME=claude \
 3. To change content, open a proposal (`POST /api/proposals` or your own change pipeline). Never write the repo from the thread handler.
 4. `POST` the answer to `replyUrl` with `author`, `body`, `eventId` and, if you opened one, `proposalId` and/or `proposalUrl`.
 5. On a decision, send `situation` when things changed, and `done: true` with `outcome` once it is finished.
+6. To keep an item in step with the operator's Claude decide-together page, follow [artifact-sync.md](artifact-sync.md).

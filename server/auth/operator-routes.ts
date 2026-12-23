@@ -53,6 +53,7 @@ export const OPERATOR_ROUTES: readonly OperatorRoute[] = [
   { method: "POST", url: "/api/recordings/:messageId/finish", why: "relays the operator's voice message to core-api" },
   { method: "POST", url: "/api/recordings/:messageId/transcript/retry", why: "runs the operator's speech-to-text engine again (PANT-3300)" },
   { method: "PUT", url: "/api/recordings/:messageId/transcript", why: "corrects what the operator said in a voice message" },
+  { method: "POST", url: "/api/artifact-sync/import", why: "records answers and relays messages from the operator's Claude decide-together page (PANT-3302)" },
   // t1e-consus-project-guard.
   { method: "POST", url: "/api/projects", why: "registers a directory whose files Consus then serves" },
 ];
