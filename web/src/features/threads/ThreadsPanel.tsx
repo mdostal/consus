@@ -48,12 +48,22 @@ export interface ThreadMessage {
   proposalId: string | null;
   proposalUrl: string | null;
   proposal: { id: string; status: string; description: string; targetType: string } | null;
-  delivery: { status: "pending" | "delivered" | "failed"; error: string | null; target: string | null; attemptedAt: string | null } | null;
+  /** "waiting" (PANT-3301): a recording held until its text is ready. */
+  delivery: { status: "pending" | "waiting" | "delivered" | "failed"; error: string | null; target: string | null; attemptedAt: string | null } | null;
+  /** PANT-3301: set when the message records an Agree / Disagree / Talk about it answer. */
+  answer?: "agree" | "disagree" | "talk" | "cleared" | null;
   /** PANT-3299: set when the message is a voice recording. */
   recording?: RecordingSummary | null;
   /** PANT-3298: files on the message. Absent from older servers. */
   attachments?: MessageAttachment[];
   createdAt: string;
+}
+
+/** What the waiting banner says about the last operator message (PANT-3301). */
+export function waitingText(status: string | undefined): string {
+  if (status === "pending") return "Sending to agent…";
+  if (status === "waiting") return "Sends to the agent when the text is ready";
+  return "Waiting for agent…";
 }
 
 export interface Thread {
@@ -254,7 +264,7 @@ function ThreadView({
 
       {thread.state === "awaiting_agent" ? (
         <p className="agent-thread__waiting" role="status">
-          {last?.delivery?.status === "pending" ? "Sending to agent…" : "Waiting for agent…"}
+          {waitingText(last?.delivery?.status)}
         </p>
       ) : null}
       {thread.state === "delivery_failed" ? (

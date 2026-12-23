@@ -27,6 +27,18 @@ export interface ProposalAnswerProps {
   onTalk?: () => void;
   /** Called after any answer change lands, so lists can refresh. */
   onChanged?: (answer: ItemAnswer) => void;
+  /** PANT-3301: set when the agent marked the item done. A done item asks nothing. */
+  done?: { outcome: string; at: string | null; by?: string | null } | null;
+}
+
+/** PANT-3301: what the agent did, shown in place of the choices once an item is done. */
+export function DoneNote({ outcome, at, by }: { outcome: string; at: string | null; by?: string | null }) {
+  return (
+    <div className="item-done" role="status">
+      <p className="item-done__title">Done{at ? ` · ${new Date(at).toLocaleString()}` : ""}{by ? ` · ${by}` : ""}</p>
+      <p className="item-done__outcome">{outcome}</p>
+    </div>
+  );
 }
 
 /**
@@ -35,7 +47,7 @@ export interface ProposalAnswerProps {
  * verdict. It can change until the agent marks it acted on; after that the
  * server answers 409 and this control shows the answer as locked.
  */
-export function ProposalAnswer({ itemId, then, onTalk, onChanged }: ProposalAnswerProps) {
+export function ProposalAnswer({ itemId, then, onTalk, onChanged, done }: ProposalAnswerProps) {
   const [answer, setAnswer] = useState<ItemAnswer | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -94,6 +106,23 @@ export function ProposalAnswer({ itemId, then, onTalk, onChanged }: ProposalAnsw
   }
 
   const locked = answer?.locked ?? false;
+
+  if (done) {
+    return (
+      <div className="proposal-answer proposal-answer--done">
+        <div className="proposal-answer__then">
+          <h4 className="proposal-answer__then-title">If you agree</h4>
+          <p>{then}</p>
+        </div>
+        {answer?.choice ? (
+          <p className="proposal-answer__state">
+            You answered: {CHOICES.find((c) => c.value === answer.choice)?.label}
+          </p>
+        ) : null}
+        <DoneNote outcome={done.outcome} at={done.at} by={done.by} />
+      </div>
+    );
+  }
 
   return (
     <div className="proposal-answer">

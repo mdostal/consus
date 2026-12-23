@@ -105,3 +105,26 @@ describe("ProposalAnswer (PANT-3297)", () => {
     expect(screen.getByRole("radio", { name: /^Agree/ })).not.toBeChecked();
   });
 });
+
+describe("ProposalAnswer on a done item (PANT-3301)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("asks nothing and shows what the agent did", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => json(200, { ...NONE, choice: "agree", locked: true })),
+    );
+    render(
+      <ProposalAnswer
+        itemId="p-1"
+        then="Move the launch to 3 March."
+        done={{ outcome: "Moved the launch to 3 March.", at: "2026-12-22T10:00:00.000Z", by: "pantheon:auriga" }}
+      />,
+    );
+    expect(screen.getByText("Move the launch to 3 March.")).toBeInTheDocument();
+    expect(screen.getByText("Moved the launch to 3 March.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/Done.*pantheon:auriga/);
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(await screen.findByText("You answered: Agree")).toBeInTheDocument();
+  });
+});

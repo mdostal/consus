@@ -573,7 +573,8 @@ Every route below returns a **thread**:
     {
       "id": 1, "threadId": "<uuid>", "role": "operator" | "agent", "author": "operator", "body": "…",
       "proposalId": null, "proposalUrl": null, "proposal": null,
-      "delivery": { "status": "pending" | "delivered" | "failed", "error": null, "target": "webhook", "attemptedAt": "<iso>" } | null,
+      "delivery": { "status": "pending" | "waiting" | "delivered" | "failed", "error": null, "target": "webhook", "attemptedAt": "<iso>" } | null,
+      "answer": "agree" | "disagree" | "talk" | "cleared" | null,
       "attachments": [
         { "id": "<id>.png", "fileName": "screenshot.png", "mimeType": "image/png", "size": 48213,
           "createdAt": "<iso>", "path": "/api/attachments/<id>.png", "url": "https://consus.example/api/attachments/<id>.png" }
@@ -587,6 +588,11 @@ Every route below returns a **thread**:
 `attachments` (PANT-3298) lists the files a message carries, oldest first (`[]` when none). `path`
 is same-origin; `url` is absolute (base `CONSUS_PUBLIC_URL`, else the request's host) so an agent can
 fetch the file with `GET /api/attachments/:id`.
+
+`delivery.status: "waiting"` (PANT-3301) is a recording held until its text is ready; it is sent
+once the text is done or failed. `answer` is set on the message an answer change adds to the
+item's conversation (Agree, Disagree, Talk about it, or `cleared` when taken back); each one is sent
+to the agent like any other message.
 
 ### `GET /api/threads?itemType=<type>&itemId=<id>`
 Threads for an item, oldest first, each with its messages. Both filters are optional.
@@ -621,19 +627,32 @@ body with no files or an invalid `attachmentIds`, **409** when a file was sent o
 ### `POST /api/threads/:id/replies`
 The inbound side: an agent appends its reply. The `replyUrl` in every outbound event points here.
 
-**Request body:** `{ "author": string, "body": string, "proposalId"?: string, "proposalUrl"?: string }`.
+**Request body:** `{ "author": string, "body": string, "proposalId"?: string, "proposalUrl"?: string, "eventId"?: string, "situation"?: string, "done"?: boolean, "outcome"?: string }`.
+`eventId` (max 200) is the outbound event's id; a second reply with the same one is not applied
+again. `situation` (max 8000) records where a decision stands now. `done: true` with `outcome` (max
+4000) marks the decision done: `status: "done"`, `decided_at` set, answer locked, and its fields
+`situation`, `situation_at`, `outcome`, `done_at`, `done_by` show on `GET /api/decisions?all=1`.
+Each change writes an `audit_log` row (`field` `situation` / `done`); the message and the changes
+are one transaction.
 `proposalId` links a proposal the agent opened; when it names a proposal in this Consus, the
 message's `proposal` field carries `{ id, status, description, targetType }` and the UI shows the
 diff inline. `proposalUrl` (absolute URL) is shown as an external link.
 
-**Response 201:** the thread (`state: "answered"`). **404** for an unknown thread, **400** when
-`author` or `body` is missing, `proposalId` is empty, or `proposalUrl` is not absolute.
+**Response 201:** the thread (`state: "answered"`). **200** with the thread unchanged for a repeated
+`eventId`. **404** for an unknown thread or decision, **400** when `author` or `body` is missing,
+`proposalId` is empty, `proposalUrl` is not absolute, `eventId`/`situation`/`outcome` is invalid,
+`done` comes without `outcome` (or the reverse), or `situation`/`done` is sent on a thread that is not
+on a decision.
 
 ### `POST /api/threads/:id/redeliver`
-Manual retry when the thread's latest operator message failed to deliver. One attempt, no timer.
+Manual retry when an operator message failed to deliver. One attempt, no timer. The resent event
+keeps its `eventId`.
 
-**Response 200:** the thread after the attempt. **404** for an unknown thread, **409** when there is
-nothing to redeliver.
+**Request body (optional):** `{ "messageId"?: integer }`. Without it, the thread's latest operator
+message is retried; with it, that message, which must be a failed operator message in this thread.
+
+**Response 200:** the thread after the attempt. **400** for a `messageId` that is not an integer,
+**404** for an unknown thread, **409** when there is nothing to redeliver.
 
 ## Answers and drafts (PANT-3297)
 
@@ -653,8 +672,10 @@ Records, changes or (with `choice: null`) clears the operator's answer. Every ch
 An [operator route](#operator-routes-under-pantheon).
 
 **Request body:** `{ "choice": "agree"|"disagree"|"talk"|null, "actor"?: string }`.
-**Response 200:** the answer. **400** for any other `choice`, **404** for an unknown item, **409**
-once the agent has acted on the answer (`locked: true`; the body carries the current answer).
+**Response 200:** the answer. A change also adds a message to the item's conversation (`answer` set)
+and sends it to the agent as a `consus.thread.message` event (PANT-3301). **400** for any other
+`choice`, **404** for an unknown item, **409** once the agent has acted on the answer (`locked: true`;
+the body carries the current answer) or the item is done.
 
 ### `POST /api/decisions/:id/answer/acted`
 The agent side: it acted on the current answer, which locks it. A repeat call is a no-op.
