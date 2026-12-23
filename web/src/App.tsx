@@ -507,6 +507,10 @@ function DecisionsSection({
     : null;
 
   const showSurveyView = selectedSurveyId !== null && selectedSurvey !== null;
+  // PANT-3327: until /api/surveys answers, `?survey=` can't be resolved. Showing
+  // the fallback decision meanwhile let the operator type into it (often the
+  // survey's own newest question), then SurveyView replaced it and the text was lost.
+  const surveyLoading = selectedSurveyId !== null && surveys === null;
 
   return (
     <div>
@@ -565,6 +569,8 @@ function DecisionsSection({
                 loadSurveys();
               }}
             />
+          ) : surveyLoading ? (
+            <p className="state">Loading survey…</p>
           ) : selected ? (
             <DecisionView key={selected.id} item={selected} onDecided={reload} />
           ) : (
