@@ -16,9 +16,12 @@ interface Handoff {
   description: string;
 }
 
+// One proposal per .json file; thread messages from other specs land in a threads/ subdirectory.
 function handoffs(): Handoff[] {
   if (!existsSync(HANDOFFS_DIR)) return [];
-  return readdirSync(HANDOFFS_DIR).map((f) => JSON.parse(readFileSync(join(HANDOFFS_DIR, f), "utf8")) as Handoff);
+  return readdirSync(HANDOFFS_DIR)
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => JSON.parse(readFileSync(join(HANDOFFS_DIR, f), "utf8")) as Handoff);
 }
 
 async function openProjectDocs(page: Page) {
@@ -69,15 +72,16 @@ test("edits a .mmd diagram, sees the preview update, and saves it as a proposal"
   await expect(preview.locator("svg")).toContainText("Cache");
   await expect(preview.getByRole("alert")).toHaveCount(0);
 
+  // Every browser project proposes on the same e2e server, so the description picks out this run's proposal.
+  const description = `put a cache in front of the database (${test.info().project.name})`;
   const editor = page.getByTestId("mermaid-editor");
-  await editor.getByLabel("Description", { exact: true }).fill("put a cache in front of the database");
+  await editor.getByLabel("Description", { exact: true }).fill(description);
   await editor.getByRole("button", { name: "Save as proposal" }).click();
   await expect(page.getByText("change proposed…")).toBeVisible();
 
-  const proposal = handoffs().find((h) => h.itemId === "doc:demo:docs/diagrams/system.mmd");
+  const proposal = handoffs().find((h) => h.itemId === "doc:demo:docs/diagrams/system.mmd" && h.description === description);
   expect(proposal).toBeDefined();
   expect(proposal!.targetType).toBe("doc");
-  expect(proposal!.description).toBe("put a cache in front of the database");
   expect(proposal!.diff).toContain("+   api --> cache[Cache]");
   expect(proposal!.diff).toContain("-   api --> db[(Database)]");
 
@@ -86,19 +90,21 @@ test("edits a .mmd diagram, sees the preview update, and saves it as a proposal"
 });
 
 test("creates a new diagram as a new-file proposal", async ({ page }) => {
+  // A pending proposal blocks a second one for the same new file, so each browser project uses its own path.
+  const path = `docs/diagrams/login-${test.info().project.name}`;
   await openProjectDocs(page);
   await page.getByRole("button", { name: "New diagram" }).click();
 
   const form = page.getByRole("form", { name: "New diagram" });
-  await form.getByLabel("File path").fill("docs/diagrams/login");
+  await form.getByLabel("File path").fill(path);
   await form.getByLabel("Template").selectOption({ label: "Sequence diagram (.mmd)" });
   await expect(form.getByTestId("new-doc-preview").locator("svg")).toContainText("Client");
 
   await form.getByRole("button", { name: "Propose new file" }).click();
-  await expect(page.getByTestId("new-doc-created")).toContainText("Proposed new file docs/diagrams/login.mmd");
+  await expect(page.getByTestId("new-doc-created")).toContainText(`Proposed new file ${path}.mmd`);
 
-  const proposal = handoffs().find((h) => h.itemId === "doc:demo:docs/diagrams/login.mmd");
+  const proposal = handoffs().find((h) => h.itemId === `doc:demo:${path}.mmd`);
   expect(proposal).toBeDefined();
-  expect(proposal!.diff.split("\n").slice(0, 3)).toEqual(["--- /dev/null", "+++ b/docs/diagrams/login.mmd", "+ sequenceDiagram"]);
-  expect(existsSync(join(REPO_DIR, "docs", "diagrams", "login.mmd"))).toBe(false);
+  expect(proposal!.diff.split("\n").slice(0, 3)).toEqual(["--- /dev/null", `+++ b/${path}.mmd`, "+ sequenceDiagram"]);
+  expect(existsSync(join(REPO_DIR, `${path}.mmd`))).toBe(false);
 });
