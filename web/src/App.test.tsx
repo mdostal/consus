@@ -1709,6 +1709,33 @@ describe("App — operator question surveys: pinned, ?survey= and ?selected= dee
     expect(screen.getByTestId("survey-row-sq")).toHaveAttribute("aria-selected", "true");
   });
 
+  it("shows no fallback decision while ?survey= waits on /api/surveys (PANT-3327)", async () => {
+    // Typing into the fallback (here the newest question, which the survey shows too)
+    // was lost when the survey view replaced it.
+    window.history.pushState({}, "", "/?survey=sq");
+    let releaseSurveys: () => void = () => {};
+    const surveysHeld = new Promise<void>((resolve) => {
+      releaseSurveys = resolve;
+    });
+    const { fn: decisionsFetch } = buildDecisionsFetchMock([QUESTION_B, QUESTION_A, DECISION_ONE, DECISION_TWO]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = typeof input === "string" ? input : input.toString();
+        if (url === "/api/surveys") return surveysHeld.then(() => jsonOk([OTHER_SURVEY, QUESTION_SURVEY]));
+        if (url.startsWith("/api/decisions?survey=sq")) return jsonOk([QUESTION_A, QUESTION_B]);
+        return decisionsFetch(input, init);
+      }),
+    );
+    render(<App />);
+
+    expect(await screen.findByText("Loading survey…")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Which Gemini key?" })).not.toBeInTheDocument();
+
+    releaseSurveys();
+    expect(await screen.findByRole("heading", { name: "Questions: PANT-1032" })).toBeInTheDocument();
+  });
+
   it("opens the question named by ?selected= even though it sits in a survey", async () => {
     window.history.pushState({}, "", "/?selected=q-b");
     stubFetch();
