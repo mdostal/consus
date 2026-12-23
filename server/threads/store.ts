@@ -259,6 +259,7 @@ export function createThread(
     body: string;
     holdDelivery?: boolean;
     attachmentIds?: readonly string[];
+    answer?: MessageAnswer | null;
   },
 ): { threadId: string; messageId: number } {
   const threadId = randomUUID();
@@ -279,6 +280,7 @@ export function createThread(
       body: input.body,
       holdDelivery: input.holdDelivery,
       attachmentIds: input.attachmentIds,
+      answer: input.answer,
     });
   })();
   return { threadId, messageId };
