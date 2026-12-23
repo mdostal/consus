@@ -128,7 +128,7 @@ describe("thread notifiers", () => {
     threadId: "t1",
     item: { type: "doc", id: "x" },
     anchor: null,
-    message: { id: 1, role: "operator" as const, author: "M", body: "hi", createdAt: "now" },
+    message: { id: 1, role: "operator" as const, author: "M", body: "hi", attachments: [], createdAt: "now" },
     context: [],
     replyUrl: "http://h/api/threads/t1/replies",
   };

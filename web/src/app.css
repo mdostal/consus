@@ -3745,6 +3745,74 @@ button:focus-visible {
 .recording-message__audio {
   max-width: 100%;
 }
+/* PANT-3298: files dropped, pasted or picked into a conversation. */
+.item-conversation--dragging {
+  outline: 2px dashed var(--consus-accent);
+  outline-offset: 4px;
+  border-radius: calc(6px * var(--consus-radius-scale, 1));
+}
+.item-conversation__files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pending-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--consus-line);
+  border-radius: calc(6px * var(--consus-radius-scale, 1));
+  background: var(--consus-bg-subtle);
+  font-size: 12px;
+}
+.pending-file--failed {
+  border-color: var(--consus-bad);
+}
+.pending-file__thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: calc(4px * var(--consus-radius-scale, 1));
+}
+.pending-file__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 14rem;
+}
+.pending-file__size,
+.pending-file__state,
+.message-files__size {
+  color: var(--consus-ink-muted);
+}
+.pending-file__error {
+  color: var(--consus-bad);
+}
+.message-files {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.message-files__image img {
+  display: block;
+  max-width: min(100%, 320px);
+  max-height: 240px;
+  border: 1px solid var(--consus-line);
+  border-radius: calc(6px * var(--consus-radius-scale, 1));
+  cursor: zoom-in;
+}
+.message-files__file {
+  flex-basis: 100%;
+}
 .proposal-answer__then {
   padding: 10px 12px;
   border-left: 3px solid var(--consus-accent);

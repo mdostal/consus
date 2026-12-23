@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { RecordingMessage } from "../recording/RecordingMessage";
+import { MessageAttachments, type MessageAttachment } from "../conversation/attachments";
 
 // Same single local operator every other write path uses (no auth layer).
 const ACTOR = "operator";
@@ -33,6 +34,8 @@ export interface ThreadMessage {
   delivery: { status: "pending" | "delivered" | "failed"; error: string | null; target: string | null; attemptedAt: string | null } | null;
   /** PANT-3299: set when the message is a voice recording. */
   recording?: RecordingSummary | null;
+  /** PANT-3298: files on the message. Absent from older servers. */
+  attachments?: MessageAttachment[];
   createdAt: string;
 }
 
@@ -224,9 +227,9 @@ function ThreadView({
             </time>
             {m.recording ? (
               <RecordingMessage message={m} onSent={onChange} />
-            ) : (
-              <p className="comment-thread__body">{m.body}</p>
-            )}
+            ) : null}
+            {m.body ? <p className="comment-thread__body">{m.body}</p> : null}
+            <MessageAttachments attachments={m.attachments} />
             {m.proposalId || m.proposalUrl ? <LinkedChange message={m} /> : null}
           </li>
         ))}

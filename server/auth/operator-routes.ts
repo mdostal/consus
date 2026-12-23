@@ -69,6 +69,7 @@ export const OPEN_WRITE_ROUTES: Readonly<Record<string, string>> = {
   "POST /api/decisions/:id/answer/acted": "core-api records that an agent acted on the operator's answer; it only locks the answer",
   "PUT /api/drafts/:itemType/:itemId": "unsent text in the web UI; nothing leaves Consus",
   "DELETE /api/drafts/:itemType/:itemId": "unsent text in the web UI; nothing leaves Consus",
+  "POST /api/drafts/:itemType/:itemId/attachments": "a file waiting in the web UI's compose box; nothing leaves Consus until the guarded send",
   "POST /api/surveys": "groups decisions; answers nothing",
   "POST /api/inbox/seen": "read state",
   "PATCH /api/events/:id/status": "read state of a change event",

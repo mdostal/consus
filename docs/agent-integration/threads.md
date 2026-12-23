@@ -45,6 +45,17 @@ Sent once for every operator message, to:
     "role": "operator",
     "author": "operator",
     "body": "Can you tighten this section?",
+    "attachments": [
+      {
+        "id": "9a2e….png",
+        "fileName": "screenshot.png",
+        "mimeType": "image/png",
+        "size": 48213,
+        "createdAt": "2026-10-10T21:39:52.000Z",
+        "path": "/api/attachments/9a2e….png",
+        "url": "http://127.0.0.1:8722/api/attachments/9a2e….png"
+      }
+    ],
     "createdAt": "2026-10-10T21:40:00.000Z"
   },
   "context": [
@@ -63,7 +74,8 @@ Sent once for every operator message, to:
 | `item.id` | The Consus item id. For docs it is `itemId` from `GET /api/docs/content`, for diagrams `diagram:<repo>`, for decisions the decision id, for proposals the proposal id. |
 | `anchor` | Where in the item, or `null` for the whole item. Free-form JSON object (max 2 KB). The UI writes `section` (heading text) + `line` (1-based start line) for doc sections and `nodeId` for diagram nodes; other callers may also use `lineEnd` and `quote` (selected text), which the UI displays. |
 | `message` | The operator message that triggered this event. |
-| `context` | Up to 10 earlier messages in the thread, oldest first, including earlier agent replies. |
+| `message.attachments` | Files on the message (PANT-3298), oldest first; `[]` when none. `body` may be empty when there are files. `url` is absolute (same base as `replyUrl`): `GET` it for the bytes, with the server-decided `Content-Type`. Images (PNG, JPEG, GIF, WebP) and PDFs come back `inline`, other files as a download. |
+| `context` | Up to 10 earlier messages in the thread, oldest first, including earlier agent replies. Each carries its `attachments` the same way. |
 | `replyUrl` | Where to POST the answer. Built from `CONSUS_PUBLIC_URL` when set, else from the host the operator's request came in on. |
 
 ### Voice messages (`message.recording`)

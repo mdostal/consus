@@ -136,7 +136,20 @@ describe("runMigration", () => {
       .map((c) => (c as { name: string }).name);
 
     expect(columns.sort()).toEqual(
-      ["id", "item_id", "file_name", "mime_type", "size", "actor", "created_at", "deleted_at"].sort(),
+      [
+        "id",
+        "item_id",
+        "file_name",
+        "mime_type",
+        "size",
+        "actor",
+        "created_at",
+        "deleted_at",
+        // PANT-3298: a file can belong to a conversation message.
+        "thread_item_type",
+        "thread_item_id",
+        "thread_message_id",
+      ].sort(),
     );
 
     const notNull = db
@@ -145,6 +158,55 @@ describe("runMigration", () => {
       .find((c) => (c as { name: string }).name === "actor") as { notnull: number };
     expect(notNull.notnull).toBe(1);
 
+    db.close();
+  });
+
+  it("PANT-3298: rebuilds an old attachments table so item_id is nullable, keeping every existing row", () => {
+    dbPath = join(mkdtempSync(join(tmpdir(), "consus-test-")), "consus.sqlite");
+    const db = new Database(dbPath);
+    // The shape every install had before consus#231.
+    db.exec(`
+      CREATE TABLE items (id TEXT PRIMARY KEY, type TEXT NOT NULL, title TEXT NOT NULL, status TEXT NOT NULL, source_repo TEXT, source_ref TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, decided_at TEXT);
+      INSERT INTO items (id, type, title, status, created_at, updated_at) VALUES ('item-1', 'decision', 'D', 'open', 'now', 'now');
+      CREATE TABLE attachments (
+        id TEXT PRIMARY KEY,
+        item_id TEXT NOT NULL REFERENCES items(id),
+        file_name TEXT NOT NULL,
+        mime_type TEXT NOT NULL,
+        size INTEGER NOT NULL,
+        actor TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        deleted_at TEXT
+      );
+      INSERT INTO attachments VALUES ('a1', 'item-1', 'shot.png', 'image/png', 12, 'operator', '2026-12-01T00:00:00Z', NULL);
+      INSERT INTO attachments VALUES ('a2', 'item-1', 'old.pdf', 'application/pdf', 34, 'operator', '2026-12-01T00:00:01Z', '2026-12-02T00:00:00Z');
+    `);
+
+    runMigration(db);
+    runMigration(db);
+
+    const rows = db.prepare("SELECT * FROM attachments ORDER BY id").all();
+    expect(rows).toEqual([
+      expect.objectContaining({ id: "a1", item_id: "item-1", file_name: "shot.png", deleted_at: null, thread_message_id: null }),
+      expect.objectContaining({ id: "a2", item_id: "item-1", deleted_at: "2026-12-02T00:00:00Z", thread_item_type: null }),
+    ]);
+    const itemId = (db.prepare("PRAGMA table_info(attachments)").all() as Array<{ name: string; notnull: number }>).find(
+      (c) => c.name === "item_id",
+    );
+    expect(itemId?.notnull).toBe(0);
+
+    // A conversation file needs no item row; a row with neither owner is refused.
+    db.prepare(
+      `INSERT INTO attachments (id, item_id, file_name, mime_type, size, actor, created_at, thread_item_type, thread_item_id)
+       VALUES ('a3', NULL, 'x.png', 'image/png', 1, 'operator', 'now', 'general', 'anything-else')`,
+    ).run();
+    expect(() =>
+      db
+        .prepare(
+          `INSERT INTO attachments (id, item_id, file_name, mime_type, size, actor, created_at) VALUES ('a4', NULL, 'x', 'image/png', 1, 'o', 'now')`,
+        )
+        .run(),
+    ).toThrow(/CHECK/);
     db.close();
   });
 
