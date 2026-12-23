@@ -80,8 +80,8 @@ Sent once for every operator message, to:
 
 ### Voice messages (`message.recording`)
 
-A message the operator recorded (PANT-3299) carries a `recording` object, and its `body` is empty
-until speech to text fills it in (consus#233):
+A message the operator recorded (PANT-3299) carries a `recording` object. Its `body` stays
+empty; what was said is in `recording.text` (consus#233):
 
 ```json
 "message": {
@@ -90,7 +90,11 @@ until speech to text fills it in (consus#233):
     "url": "http://127.0.0.1:8722/api/recordings/21/audio",
     "mime": "audio/webm",
     "seconds": 42,
-    "cutShort": false
+    "cutShort": false,
+    "text": "ship it on monday",
+    "originalText": "ship it on friday",
+    "corrected": true,
+    "transcriptState": "done"
   }
 }
 ```
@@ -98,6 +102,14 @@ until speech to text fills it in (consus#233):
 `url` plays the whole recording (open `GET`, like attachments). `cutShort: true` means the tab
 closed before Stop and send, and the operator sent what was saved; it may stop mid-sentence.
 The event is sent once, when the operator presses Stop and send, never while recording.
+
+`text` is what was said: the operator's correction when there is one, else what the speech-to-text
+engine heard (`originalText`). `corrected: true` means the operator changed it; trust `text`, and
+use `originalText` only to see what the machine heard. `transcriptState` is where writing it out
+stood when the event was built: `off` (no engine set up on the operator's machine; `text` is
+`null`, listen to `url`), `pending` / `working` (not ready yet; `text` is `null`), `done` or
+`failed`. Writing out runs on the operator's machine after Stop and send, so today the event
+usually goes out before the text is ready; holding the event for the text is consus#234.
 
 Delivery is one attempt. The outcome is stored on the message (`delivery.status` `delivered` / `failed`, `delivery.error`). A failed message is retried only by hand: **Retry** in the UI or `POST /api/threads/:id/redeliver`. Consus runs no retry timer, so a receiver that wants at-least-once handling should accept quickly and do the work asynchronously.
 

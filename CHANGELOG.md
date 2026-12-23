@@ -53,6 +53,16 @@
 
 ### Added
 
+- **Recordings are written out on the operator's machine** (consus#233, PANT-3300). Set
+  `CONSUS_TRANSCRIBE_COMMAND` (a local program, e.g. whisper.cpp) or `CONSUS_TRANSCRIBE_URL` (a
+  local HTTP service) and every voice message that ended, finished or cut short, gets its text
+  under the recording. No sound leaves the machine unless `CONSUS_TRANSCRIBE_ALLOW_REMOTE=1`. With
+  neither set, recordings are sent and play as before and say they were not written out. A failure
+  shows with Retry and keeps the sound. The operator can correct the text; what the engine heard
+  and every correction are kept. The agent's `message.recording` now carries `text`,
+  `originalText`, `corrected` and `transcriptState`. New operator routes:
+  `POST /api/recordings/:id/transcript/retry`, `PUT /api/recordings/:id/transcript`.
+
 - **Decision notifications** (PANT-2953, consus#143). Set `CONSUS_DECISION_NOTIFY_WEBHOOK_URL`
   and every decision created through `POST /api/decisions` sends one `consus.decision.created`
   POST, and every newly imported question ticket one `consus.questions.imported`, each with a link
