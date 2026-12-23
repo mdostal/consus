@@ -27,8 +27,9 @@ test("a proposal is answered and talked about by keyboard at 390 px, and a draft
   await expect(page.getByRole("heading", { name: "Rename the fictional newsletter" })).toBeVisible();
   await expect(page.getByText("The agent renames it to The Quarterly Lantern in the fictional docs only.")).toBeVisible();
 
-  // Nothing scrolls sideways at 390 px.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  // Nothing scrolls sideways at 390 px. Polled: Firefox can still be laid out at its default 1280 px width
+  // for a moment after the first paint.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
   // Keyboard: Space picks Agree, an arrow key moves to Disagree, then to Talk about it.
   const agree = page.getByRole("radio", { name: /^Agree/ });
@@ -70,6 +71,9 @@ test("a pasted screenshot and a picked file survive a reload and show in the sen
   // A 1x1 PNG, made up for the test.
   const PNG_BASE64 =
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+  // The "anything else" thread is shared by every browser project on the one e2e server, so this
+  // run's message gets its own text and the checks below look only at it.
+  const body = `Here is what I see (${test.info().project.name} ${Date.now()})`;
   await page.goto("/");
   const box = page.getByLabel("Message: anything else");
   await expect(box).toBeVisible();
@@ -81,7 +85,10 @@ test("a pasted screenshot and a picked file survive a reload and show in the sen
     const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const dt = new DataTransfer();
     dt.items.add(new File([bytes], "image.png", { type: "image/png" }));
-    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+    const paste = new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true });
+    // Firefox copies clipboardData for an untrusted event and drops the files, so hand it the DataTransfer as-is.
+    Object.defineProperty(paste, "clipboardData", { value: dt });
+    el.dispatchEvent(paste);
   }, PNG_BASE64);
   // Picker: a PDF.
   await conversation.getByLabel("Choose files to attach").setInputFiles({
@@ -94,23 +101,23 @@ test("a pasted screenshot and a picked file survive a reload and show in the sen
   await expect(waiting.getByRole("listitem")).toHaveCount(2);
   await expect(waiting.getByText("fictional-notes.pdf")).toBeVisible();
   await expect(waiting.getByText(/^pasted-.*\.png$/)).toBeVisible();
-  await box.fill("Here is what I see");
+  await box.fill(body);
   await expect(conversation.getByText("Draft saved")).toBeVisible();
 
   // Closing the tab keeps text and files.
   await page.reload();
   const box2 = page.getByLabel("Message: anything else");
   const conversation2 = page.locator(".item-conversation", { has: box2 });
-  await expect(box2).toHaveValue("Here is what I see");
+  await expect(box2).toHaveValue(body);
   await expect(conversation2.getByRole("list", { name: "Files to send" }).getByRole("listitem")).toHaveCount(2);
 
   await conversation2.getByRole("button", { name: "Send" }).click();
-  const messages = conversation2.getByRole("list", { name: "Messages" });
-  await expect(messages.getByText("Here is what I see")).toBeVisible();
+  const message = conversation2.getByRole("list", { name: "Messages" }).getByRole("listitem").filter({ hasText: body });
+  await expect(message).toHaveCount(1);
   await expect(conversation2.getByRole("list", { name: "Files to send" })).toHaveCount(0);
 
   // The image is inline, really loaded, and links to the full-size file.
-  const img = messages.getByRole("img", { name: /^pasted-.*\.png$/ });
+  const img = message.getByRole("img", { name: /^pasted-.*\.png$/ });
   await expect(img).toBeVisible();
   expect(await img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(1);
   const href = await img.locator("xpath=ancestor::a[1]").getAttribute("href");
@@ -118,12 +125,12 @@ test("a pasted screenshot and a picked file survive a reload and show in the sen
   const full = await request.get(href!);
   expect(full.headers()["content-type"]).toBe("image/png");
   expect(full.headers()["content-disposition"]).toMatch(/^inline/);
-  await expect(messages.getByRole("link", { name: "fictional-notes.pdf" })).toBeVisible();
+  await expect(message.getByRole("link", { name: "fictional-notes.pdf" })).toBeVisible();
 
   // An agent reading the thread gets an absolute URL per file.
   const threads = (await (await request.get("/api/threads?itemType=general&itemId=anything-else")).json()) as Array<{
     messages: Array<{ body: string; attachments: Array<{ url: string }> }>;
   }>;
-  const sent = threads.flatMap((t) => t.messages).find((m) => m.body === "Here is what I see")!;
+  const sent = threads.flatMap((t) => t.messages).find((m) => m.body === body)!;
   expect(sent.attachments.map((a) => a.url)).toEqual([expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/api\/attachments\//), expect.stringMatching(/^http:\/\//)]);
 });
