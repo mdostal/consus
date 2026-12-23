@@ -27,8 +27,9 @@ test("a proposal is answered and talked about by keyboard at 390 px, and a draft
   await expect(page.getByRole("heading", { name: "Rename the fictional newsletter" })).toBeVisible();
   await expect(page.getByText("The agent renames it to The Quarterly Lantern in the fictional docs only.")).toBeVisible();
 
-  // Nothing scrolls sideways at 390 px.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  // Nothing scrolls sideways at 390 px. Polled: Firefox can still be laid out at its default 1280 px width
+  // for a moment after the first paint.
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 
   // Keyboard: Space picks Agree, an arrow key moves to Disagree, then to Talk about it.
   const agree = page.getByRole("radio", { name: /^Agree/ });
