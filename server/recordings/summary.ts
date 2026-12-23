@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { getTranscriptSummary, type TranscriptSummary } from "../transcription/summary.js";
 
 /**
  * PANT-3299 (consus#232): the read side of a voice message — what a thread
@@ -56,6 +57,10 @@ export interface RecordingSummary {
   startedAt: string;
   lastPartAt: string | null;
   finishedAt: string | null;
+  /** PANT-3300: the recording written out as text. Null while it is still
+   *  recording; once it has ended, always present (state "off" when no
+   *  speech-to-text engine is set up). */
+  transcript: TranscriptSummary | null;
 }
 
 export interface RecordingRow {
@@ -86,7 +91,11 @@ export function isStale(row: RecordingRow, now: number = Date.now()): boolean {
   return now - last > CUT_SHORT_AFTER_MS;
 }
 
-export function summarize(row: RecordingRow, now: number = Date.now()): RecordingSummary {
+export function summarize(
+  row: RecordingRow,
+  now: number = Date.now(),
+  transcript: TranscriptSummary | null = null,
+): RecordingSummary {
   const stale = isStale(row, now);
   return {
     state: row.state === "done" ? (row.cut_short ? "cut_short" : "done") : stale ? "cut_short" : "recording",
@@ -99,10 +108,13 @@ export function summarize(row: RecordingRow, now: number = Date.now()): Recordin
     startedAt: row.started_at,
     lastPartAt: row.last_part_at,
     finishedAt: row.finished_at,
+    transcript,
   };
 }
 
 export function getRecordingSummary(db: Database.Database, messageId: number, now?: number): RecordingSummary | null {
   const row = getRecordingRow(db, messageId);
-  return row ? summarize(row, now) : null;
+  if (!row) return null;
+  const ended = row.state === "done" || isStale(row, now);
+  return summarize(row, now, row.parts > 0 ? getTranscriptSummary(db, messageId, ended) : null);
 }

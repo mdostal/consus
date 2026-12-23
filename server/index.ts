@@ -25,6 +25,11 @@ import { registerQuestionRoutes } from "./routes/questions.js";
 import { registerMetricsRoutes } from "./routes/metrics.js";
 import { registerThreadRoutes } from "./routes/threads.js";
 import { registerRecordingRoutes } from "./routes/recordings.js";
+import { threadIdOf } from "./recordings/store.js";
+import { getThread } from "./threads/store.js";
+import { engineFromEnv, type TranscriptionEngine } from "./transcription/engine.js";
+import { TranscriptionQueue } from "./transcription/queue.js";
+import { setTranscriptionAvailable } from "./transcription/summary.js";
 import { ThreadBus } from "./threads/bus.js";
 import { HarnessThreadNotifier, selectThreadNotifier, type ThreadNotifier } from "./threads/notifier.js";
 import { registerSendOutRoutes } from "./routes/send-out.js";
@@ -187,6 +192,14 @@ export interface BuildServerOptions {
    *  /pantheon-secrets); one that doesn't exist is ignored. A persisted project that touches one is dropped at
    *  startup. */
   protectedDirs?: string[];
+  /** PANT-3300 (consus#233): the speech-to-text engine recordings are
+   *  written out with. The isMain block resolves it from
+   *  CONSUS_TRANSCRIBE_COMMAND / CONSUS_TRANSCRIBE_URL; unset (the default,
+   *  and every test that doesn't pass one), recordings are kept and played
+   *  but not written out. */
+  transcriptionEngine?: TranscriptionEngine | null;
+  /** How often the speech-to-text worker looks for ended recordings. */
+  transcriptionSweepMs?: number;
 }
 
 export function buildServer({
@@ -204,6 +217,8 @@ export function buildServer({
   operatorToken,
   operatorSessionHours = DEFAULT_SESSION_LIFETIME_HOURS,
   protectedDirs = secretsDirsFromEnv(process.env),
+  transcriptionEngine = null,
+  transcriptionSweepMs,
 }: BuildServerOptions): FastifyInstance {
   const app = Fastify({ logger: false });
   // Before any route is registered: the hook only sees routes added after it.
@@ -239,7 +254,23 @@ export function buildServer({
   const threadBus = new ThreadBus();
   const notifier = threadNotifier ?? new HarnessThreadNotifier(transport, activeTransport);
   registerThreadRoutes(app, { db, notifier, publicUrl, bus: threadBus });
-  registerRecordingRoutes(app, { db, storageAdapter, notifier, bus: threadBus, publicUrl });
+  setTranscriptionAvailable(Boolean(transcriptionEngine));
+  const transcription = transcriptionEngine
+    ? new TranscriptionQueue({
+        db,
+        storage: storageAdapter,
+        engine: transcriptionEngine,
+        sweepMs: transcriptionSweepMs,
+        // The text shows up under the recording live, on the same stream.
+        onChange: (messageId) => {
+          const threadId = threadIdOf(db, messageId);
+          const thread = threadId ? getThread(db, threadId) : null;
+          if (thread) threadBus.publish(thread);
+        },
+      })
+    : null;
+  transcription?.start();
+  registerRecordingRoutes(app, { db, storageAdapter, notifier, bus: threadBus, publicUrl, transcription });
   const eventsWebhook = Boolean(eventsWebhookUrl);
   registerMetricsRoutes(app, { db, repos, transport: activeTransport, eventsWebhook, now });
 
@@ -282,6 +313,11 @@ export function buildServer({
   });
 
   app.addHook("onClose", async () => {
+    // Let a recording being written out finish before the database goes.
+    if (transcription) {
+      transcription.stop();
+      await transcription.idle();
+    }
     db.close();
   });
 
@@ -328,10 +364,15 @@ if (isMain) {
   const threadNotifier = selectThreadNotifier(process.env, transport, transportName(transport));
   const publicUrl = process.env.CONSUS_PUBLIC_URL?.trim() || undefined;
 
+  // PANT-3300: speech-to-text on this machine. A setting that is present but
+  // wrong stops start-up here instead of every recording failing later.
+  const transcriptionEngine = engineFromEnv(process.env);
+
   const app = buildServer({
     dbPath,
     repos,
     transport,
+    transcriptionEngine,
     attachmentsDir,
     projectsConfigPath,
     discoveryRoots,

@@ -447,6 +447,37 @@ export function runMigration(db: Database.Database): void {
       PRIMARY KEY (message_id, n)
     );
   `);
+
+  // PANT-3300 (consus#233): a recording's text, written out on the operator's
+  // machine. `text` is what the engine heard and is never overwritten by a
+  // correction; corrections are appended to recording_transcript_corrections
+  // (the latest one is what is shown). `parts` is how many recording parts
+  // the text covers, so a recording that grows after being cut short is
+  // written out again.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS recording_transcripts (
+      message_id  INTEGER PRIMARY KEY REFERENCES recordings(message_id),
+      state       TEXT NOT NULL CHECK(state IN ('pending', 'working', 'done', 'failed')),
+      engine      TEXT,
+      text        TEXT,
+      error       TEXT,
+      parts       INTEGER NOT NULL DEFAULT 0,
+      attempts    INTEGER NOT NULL DEFAULT 0,
+      requested_at TEXT NOT NULL,
+      started_at  TEXT,
+      finished_at TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS recording_transcript_corrections (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      message_id INTEGER NOT NULL REFERENCES recordings(message_id),
+      text       TEXT NOT NULL,
+      author     TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_recording_transcript_corrections_message
+      ON recording_transcript_corrections(message_id);
+  `);
   migrateMessageAttachments(db);
 }
 
