@@ -632,7 +632,7 @@ The inbound side: an agent appends its reply. The `replyUrl` in every outbound e
 again. `situation` (max 8000) records where a decision stands now. `done: true` with `outcome` (max
 4000) marks the decision done: `status: "done"`, `decided_at` set, answer locked, and its fields
 `situation`, `situation_at`, `outcome`, `done_at`, `done_by` show on `GET /api/decisions?all=1`.
-Each change writes an `audit_log` row (`field` `situation` / `done`); the message and the changes
+Each change writes `audit_log` rows (`field` `situation`, and `status` / `done` / `outcome` / `answer_acted` on close-out); the message and the changes
 are one transaction.
 `proposalId` links a proposal the agent opened; when it names a proposal in this Consus, the
 message's `proposal` field carries `{ id, status, description, targetType }` and the UI shows the
