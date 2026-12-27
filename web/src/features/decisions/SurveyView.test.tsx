@@ -206,6 +206,43 @@ describe("SurveyView", () => {
     expect(screen.getByText(/could not record decision/i)).toBeInTheDocument();
   });
 
+  it("sends the member's revision, and replace: true only when revising a decided member (PANT-3683)", async () => {
+    const { fn } = buildSurveyFetchMock([
+      { ...MEMBER_OPEN, revision: "rev-open" },
+      { ...MEMBER_DECIDED, revision: "rev-decided" },
+    ]);
+    globalThis.fetch = fn;
+    render(<SurveyView surveyId="s-1" surveyTitle="Revision Test" />);
+    await waitFor(() => expect(screen.getAllByRole("button", { name: /accept/i })).toHaveLength(2));
+
+    fireEvent.click(within(screen.getByTestId("survey-member-m-1")).getByRole("button", { name: /accept/i }));
+    fireEvent.click(within(screen.getByTestId("survey-member-m-3")).getByRole("button", { name: /accept/i }));
+
+    await waitFor(() => expect(fn.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(2));
+    const bodies = Object.fromEntries(
+      fn.mock.calls
+        .filter(([, init]) => init?.method === "POST")
+        .map(([input, init]) => [String(input), JSON.parse(init?.body as string)]),
+    );
+    expect(bodies["/api/decisions/m-1/verdict"]).toEqual({ verdict: { kind: "accepted" }, actor: "operator", expected_revision: "rev-open" });
+    expect(bodies["/api/decisions/m-3/verdict"]).toEqual({
+      verdict: { kind: "accepted" },
+      actor: "operator",
+      expected_revision: "rev-decided",
+      replace: true,
+    });
+  });
+
+  it("says the member changed elsewhere when the verdict is refused with 409 (PANT-3683)", async () => {
+    globalThis.fetch = buildSurveyFetchMock([MEMBER_OPEN], { verdict: { ok: false, status: 409 } }).fn;
+    render(<SurveyView surveyId="s-1" surveyTitle="Conflict Test" />);
+    await waitFor(() => screen.getByRole("button", { name: /accept/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: /accept/i }));
+
+    await waitFor(() => expect(screen.getByTestId("submit-error-m-1")).toHaveTextContent(/answered or changed elsewhere/i));
+  });
+
   it("scopes supporting-material panels to each member -- no cross-member bleed (s3)", async () => {
     const { fn } = (() => {
       const base = buildSurveyFetchMock([MEMBER_OPEN, MEMBER_OPEN_2]);
