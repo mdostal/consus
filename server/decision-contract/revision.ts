@@ -6,7 +6,8 @@ import type Database from "better-sqlite3";
  * answering it is shown, plus its state. It changes whenever the content
  * (title, body, payload, the agent's situation, survey, supporting material)
  * or the state (status, decided_at, done/outcome, the Agree/Disagree answer)
- * changes, and `updated_at` folds in any other write that bumps it. A caller
+ * changes, and `updated_at` and the newest audit_log row fold in any other
+ * write that bumps or records it. A caller
  * that read the decision passes it back as `expected_revision` on a verdict
  * and gets 409 if someone else got there first.
  *
@@ -28,6 +29,7 @@ export interface RevisionFields {
   done_by?: string | null;
   updated_at: string;
   answer_choice?: string | null;
+  last_audit_id: number | null;
   supporting_material_count: number;
 }
 
@@ -40,10 +42,18 @@ export const SUPPORTING_MATERIAL_COUNT_SQL =
   "((SELECT COUNT(*) FROM attachments a WHERE a.item_id = items.id AND a.deleted_at IS NULL) + " +
   "(SELECT COUNT(*) FROM artifact_links l WHERE l.item_id = items.id)) AS supporting_material_count";
 
+/**
+ * The item's newest audit_log row. Every verdict writes one, so two verdicts
+ * recorded in the same millisecond (same decided_at and updated_at) still
+ * give different revisions.
+ */
+export const LAST_AUDIT_ID_SQL = "(SELECT MAX(id) FROM audit_log g WHERE g.item_id = items.id) AS last_audit_id";
+
 /** The SQL columns `RevisionFields` needs from `items`, besides SUPPORTING_MATERIAL_COUNT_SQL. */
 export const REVISION_COLUMNS_SQL =
   "id, title, status, source_body, decided_at, decision_payload, survey_id, situation, outcome, done_at, done_by, updated_at, " +
-  "(SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice";
+  "(SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice, " +
+  LAST_AUDIT_ID_SQL;
 
 export function decisionRevision(row: RevisionFields): string {
   const parts = [
@@ -60,6 +70,7 @@ export function decisionRevision(row: RevisionFields): string {
     row.done_by ?? null,
     row.updated_at,
     row.answer_choice ?? null,
+    row.last_audit_id,
     row.supporting_material_count,
   ];
   return createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 16);
