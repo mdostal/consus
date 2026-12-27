@@ -40,7 +40,8 @@ the operator answers in Janus. See "Operator routes" in `docs/api-reference.md`.
 
 ```
 POST /api/decisions/:id/verdict
-Body: { "verdict": <Verdict>, "actor": "<your agent/harness identity>" }
+Body: { "verdict": <Verdict>, "actor": "<your agent/harness identity>",
+        "expected_revision"?: "<revision from GET /api/decisions>", "replace"?: true }
 ```
 
 This is the endpoint Consus's own web UI uses. `Verdict` is one of:
@@ -59,7 +60,11 @@ This is the endpoint Consus's own web UI uses. `Verdict` is one of:
 
 Pick the kind that matches the item's `decision_payload.version`. Consus records the verdict in the
 append-only audit log, adds a summary comment, and returns
-`{ "ok": true, "status": "done"|"in_progress", "decided_at": string|null }`.
+`{ "ok": true, "status": "done"|"in_progress", "decided_at": string|null, "revision": string }`.
+
+A second verdict never replaces the first unnoticed: on an item that is already decided it is a
+409 (with the current state and recorded verdict) unless you send `replace: true`, and with
+`expected_revision` it is a 409 if the item changed after you read it. Read again before retrying.
 
 There is also a lower-level `POST /api/items/:id/decide` (`{ "actor", "newStatus" }`) that writes a
 raw status to the audit log without a verdict shape. Prefer `/verdict`: it's the only path that

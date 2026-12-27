@@ -13,6 +13,7 @@ import { envEventsWebhookUrl, postEvent } from "../webhooks/events.js";
 import { recordSyncFailure, recordSyncSuccess, safeRecord } from "../webhooks/sync-status.js";
 import { markInboxSeen } from "../inbox/query.js";
 import { DEFAULT_ACTOR } from "../lib/actor.js";
+import { currentDecisionState } from "../decision-contract/revision.js";
 
 export interface InteractionRoutesOptions {
   db: Database.Database;
@@ -62,12 +63,31 @@ export function registerInteractionRoutes(
   );
 
   // Record a verdict on a decision item.
-  app.post<{ Params: { id: string }; Body: { verdict: Verdict; actor?: string } }>(
+  //
+  // PANT-3683: two surfaces (the web shell, a call, an agent) must not
+  // overwrite each other unnoticed. A verdict may name the `expected_revision`
+  // it was given by GET /api/decisions; a decided item takes a new verdict only
+  // with `replace: true`. Either refusal is a 409 carrying the current state.
+  app.post<{
+    Params: { id: string };
+    Body: { verdict: Verdict; actor?: string; expected_revision?: string; replace?: boolean };
+  }>(
     "/api/decisions/:id/verdict",
     async (request, reply) => {
       const { id } = request.params;
-      const { verdict, actor } = request.body ?? ({} as { verdict: Verdict; actor?: string });
+      const {
+        verdict,
+        actor,
+        expected_revision: expectedRevision,
+        replace,
+      } = request.body ?? ({} as { verdict: Verdict; actor?: string; expected_revision?: string; replace?: boolean });
       if (!verdict || !verdict.kind) return reply.code(400).send({ error: "verdict required" });
+      if (expectedRevision !== undefined && typeof expectedRevision !== "string") {
+        return reply.code(400).send({ error: "expected_revision must be a string" });
+      }
+      if (replace !== undefined && typeof replace !== "boolean") {
+        return reply.code(400).send({ error: "replace must be a boolean" });
+      }
 
       const item = db
         .prepare("SELECT id, title, status, source_body, created_at AS createdAt FROM items WHERE id = ?")
@@ -93,7 +113,20 @@ export function registerInteractionRoutes(
       const doFetch = fetchImpl ?? globalThis.fetch;
       let deliveryIds: number[] = [];
 
+      // The look and the write share one synchronous transaction, so no other
+      // verdict can land between them.
+      let conflict: { error: string; current: NonNullable<ReturnType<typeof currentDecisionState>> } | null = null;
       const tx = db.transaction(() => {
+        const current = currentDecisionState(db, id);
+        if (!current) return;
+        if (expectedRevision !== undefined && expectedRevision !== current.revision) {
+          conflict = { error: "decision has changed since it was read", current };
+          return;
+        }
+        if (current.decided_at !== null && replace !== true) {
+          conflict = { error: "decision is already decided; send replace: true to replace the verdict", current };
+          return;
+        }
         db.prepare("UPDATE items SET status = ?, decided_at = ?, updated_at = ? WHERE id = ?").run(
           nextStatus,
           decidedAt,
@@ -117,6 +150,7 @@ export function registerInteractionRoutes(
         }
       });
       tx();
+      if (conflict) return reply.code(409).send(conflict);
 
       // Question-linked items go through the answer outbox; any other decision
       // fires one `consus.decision.decided` event. Neither delays the response:
@@ -148,7 +182,9 @@ export function registerInteractionRoutes(
         }
       }
 
-      return reply.code(200).send({ ok: true, status: nextStatus, decided_at: decidedAt });
+      return reply
+        .code(200)
+        .send({ ok: true, status: nextStatus, decided_at: decidedAt, revision: currentDecisionState(db, id)?.revision });
     },
   );
 

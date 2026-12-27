@@ -325,9 +325,16 @@ mechanism — there is no background or on-read sync from any external system.
   "triage_bucket": "open_question",
   "survey_id": null,
   "supporting_material_count": 0,
-  "needs_context_requested_at": "2026-10-08T05:00:00.000Z"
+  "needs_context_requested_at": "2026-10-08T05:00:00.000Z",
+  "revision": "3f9a1c0e7b2d4a61"
 }
 ```
+`revision` (PANT-3683) is an opaque string that changes whenever the decision's content (title,
+body, payload, situation, survey, supporting material) or state (status, `decided_at`, done,
+answer, any new audit entry) changes. Pass it back as `expected_revision` on
+`POST /api/decisions/:id/verdict` so a verdict never lands on something other than what was read.
+`POST /api/decisions`, `PATCH /api/decisions/:id/context` and the verdict response return the new
+one.
 `supporting_material_count` is live attachments + artifact links + research sections that cite at
 least one source + a `doc` pointer (1). The web shell shows a "No context attached" warning when
 it is `0`. `needs_context_requested_at` is when Consus sent `decision:needs-context` for the item
@@ -452,7 +459,8 @@ An [operator route](#operator-routes-under-pantheon): under Pantheon it needs th
 (401 without, 503 when Consus can't resolve it), since a question-linked verdict is relayed to
 core-api as the operator's answer.
 
-**Request body:** `{ "verdict": Verdict, "actor"?: string }` (`actor` defaults to `"operator"`) where `Verdict` is one of:
+**Request body:** `{ "verdict": Verdict, "actor"?: string, "expected_revision"?: string, "replace"?: boolean }`
+(`actor` defaults to `"operator"`) where `Verdict` is one of:
 ```json
 { "kind": "accepted" }
 { "kind": "option_chosen", "optionId": "A" }
@@ -465,11 +473,32 @@ core-api as the operator's answer.
 { "kind": "concept_selected", "conceptId": "concept-a" }
 ```
 
-**Response 200:** `{ "ok": true, "status": "done"|"in_progress", "decided_at": string|null }`.
-**400** if `verdict`/`verdict.kind` is missing, or if the item is question-linked and the verdict
+**A second verdict does not replace the first unnoticed** (PANT-3683). With `expected_revision`
+(the `revision` from `GET /api/decisions`), a verdict on a decision that has changed since is
+refused. A verdict on an already-decided item (`decided_at` set) is refused unless it sends
+`replace: true`; a reject reopens the item, so the next verdict needs no `replace`. The check and
+the write share one transaction. Either refusal is a **409** that writes nothing and carries the
+current state:
+```json
+{
+  "error": "decision is already decided; send replace: true to replace the verdict",
+  "current": {
+    "id": "consus:my-decision", "status": "done", "decided_at": "2026-12-27T18:00:00.000Z",
+    "revision": "3f9a1c0e7b2d4a61", "verdict": { "kind": "option_chosen", "optionId": "A" }
+  }
+}
+```
+(`error` is `"decision has changed since it was read"` for a stale `expected_revision`;
+`current.verdict` is the recorded verdict while the item is decided, else `null`.) The web UI sends
+the revision it rendered and, when you revise a decided item there, `replace: true`.
+
+**Response 200:** `{ "ok": true, "status": "done"|"in_progress", "decided_at": string|null, "revision": string }`.
+**400** if `verdict`/`verdict.kind` is missing, if `expected_revision` is not a string or `replace`
+not a boolean, or if the item is question-linked and the verdict
 has no meaningful answer for it (`accepted` on anything other than a decision-request with a
 `recommended` option, e.g. a feature-selection or free-text question). **404** if the item doesn't
-exist.
+exist. **409** if the item is closed, decided (without `replace: true`), or changed since
+`expected_revision`.
 
 **Verdict events (only when `CONSUS_EVENTS_WEBHOOK_URL` is set).** After a verdict that decides the
 item (anything except `rejected_iteration_requested`), Consus sends an event to the

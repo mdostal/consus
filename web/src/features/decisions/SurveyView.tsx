@@ -36,6 +36,8 @@ export interface SurveyDecisionItem {
   outcome?: string | null;
   done_at?: string | null;
   done_by?: string | null;
+  /** PANT-3683: changes with the decision's content and state; absent on older servers. */
+  revision?: string;
 }
 
 export interface SurveyViewProps {
@@ -64,12 +66,25 @@ function verdictLabel(v: Verdict): string {
   }
 }
 
-async function postVerdict(itemId: string, verdict: Verdict): Promise<void> {
+/** PANT-3683: send the revision this view was rendered from, and say so
+ *  outright when revising a decided item, so a verdict never silently
+ *  replaces one recorded elsewhere (another tab, a call, an agent). */
+async function postVerdict(
+  itemId: string,
+  verdict: Verdict,
+  guard: { revision?: string; decided: boolean },
+): Promise<void> {
   const res = await fetch(`/api/decisions/${encodeURIComponent(itemId)}/verdict`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ verdict, actor: "operator" }),
+    body: JSON.stringify({
+      verdict,
+      actor: "operator",
+      ...(guard.revision ? { expected_revision: guard.revision } : {}),
+      ...(guard.decided ? { replace: true } : {}),
+    }),
   });
+  if (res.status === 409) throw new Error("it was answered or changed elsewhere since this page loaded. Reload to see it");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
@@ -121,7 +136,8 @@ export function SurveyView({ surveyId, surveyTitle, onVerdictRecorded, focusHead
       return next;
     });
     try {
-      await postVerdict(memberId, verdict);
+      const member = members?.find((m) => m.id === memberId);
+      await postVerdict(memberId, verdict, { revision: member?.revision, decided: Boolean(member?.decided_at) });
       focusRecordedFor.current = memberId;
       setRecorded((prev) => ({ ...prev, [memberId]: verdict }));
       onVerdictRecorded?.();

@@ -4,6 +4,12 @@
 
 ### Added
 
+- **A second verdict does not replace the first unnoticed** (PANT-3683). Each decision in
+  `GET /api/decisions` carries a `revision` that changes with its content and state. A verdict may
+  send `expected_revision` and gets 409 with the current state when the decision has changed since.
+  A verdict on a decided item is 409 unless it sends `replace: true`; the web UI sends both when you
+  revise a decided item.
+
 - **Agents hear about answers and recordings, reply on the item and close it out** (PANT-3301,
   consus#234). An answer change (Agree, Disagree, Talk about it, taken back) adds a message to the
   item's conversation and sends one `consus.thread.message` event. A recording's event waits for its

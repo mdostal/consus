@@ -145,6 +145,8 @@ interface DecisionItem {
   outcome?: string | null;
   done_at?: string | null;
   done_by?: string | null;
+  /** PANT-3683: changes with the decision's content and state; absent on older servers. */
+  revision?: string;
 }
 
 /** PANT-3301: the agent's latest note on where an item stands. */
@@ -170,12 +172,25 @@ function verdictLabel(v: Verdict): string {
   }
 }
 
-async function postVerdict(itemId: string, verdict: Verdict): Promise<void> {
+/** PANT-3683: send the revision this view was rendered from, and say so
+ *  outright when revising a decided item, so a verdict never silently
+ *  replaces one recorded elsewhere (another tab, a call, an agent). */
+async function postVerdict(
+  itemId: string,
+  verdict: Verdict,
+  guard: { revision?: string; decided: boolean },
+): Promise<void> {
   const res = await fetch(`/api/decisions/${encodeURIComponent(itemId)}/verdict`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ verdict, actor: "operator" }),
+    body: JSON.stringify({
+      verdict,
+      actor: "operator",
+      ...(guard.revision ? { expected_revision: guard.revision } : {}),
+      ...(guard.decided ? { replace: true } : {}),
+    }),
   });
+  if (res.status === 409) throw new Error("it was answered or changed elsewhere since this page loaded. Reload to see it");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
@@ -248,7 +263,7 @@ function DecisionView({ item, onDecided }: { item: DecisionItem; onDecided: () =
   async function submitVerdict(verdict: Verdict) {
     setErr(null);
     try {
-      await postVerdict(item.id, verdict);
+      await postVerdict(item.id, verdict, { revision: item.revision, decided: isDecided });
       setRecorded(verdict);
       loadAuditTrail();
       onDecided();
