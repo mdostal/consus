@@ -17,6 +17,7 @@ import { nativeContextCount } from "../decision-contract/supporting-material.js"
 import { envEventsWebhookUrl } from "../webhooks/events.js";
 import { requestNeedsContext } from "../webhooks/needs-context.js";
 import { decisionCreatedNotification, envDecisionNotifyUrl, notifyDecision } from "../webhooks/decision-notify.js";
+import { SUPPORTING_MATERIAL_COUNT_SQL, currentDecisionState, decisionRevision } from "../decision-contract/revision.js";
 
 export interface DecisionRoutesOptions {
   db: Database.Database;
@@ -59,21 +60,17 @@ interface ItemRow {
   supporting_material_count: number;
   /** PANT-3297: the operator's Agree / Disagree / Talk about it, if any. */
   answer_choice: "agree" | "disagree" | "talk" | null;
+  /** Selected only to compute `revision` (PANT-3683); not returned. */
+  updated_at?: string;
 }
 
 /**
- * PANT-919: how much supporting material (live attachments + artifact links)
- * an item carries, computed in the list query so the web shell can flag a
- * decision or survey member that was shipped with no context at all, without
- * an extra per-item round trip. Soft-deleted attachments don't count. No
- * ORDER BY inside, so the " ORDER BY" splice points below stay unambiguous.
- * Native context in the payload (sourced research, a doc pointer) is added on
- * top by nativeContextCount — see supportingMaterialCount.
+ * PANT-919: supporting material is counted in the list query (see
+ * SUPPORTING_MATERIAL_COUNT_SQL) so the web shell can flag a decision or survey
+ * member that was shipped with no context at all, without an extra per-item
+ * round trip. Native context in the payload (sourced research, a doc pointer)
+ * is added on top by nativeContextCount — see supportingMaterialCount.
  */
-const SUPPORTING_MATERIAL_COUNT_SQL =
-  "((SELECT COUNT(*) FROM attachments a WHERE a.item_id = items.id AND a.deleted_at IS NULL) + " +
-  "(SELECT COUNT(*) FROM artifact_links l WHERE l.item_id = items.id)) AS supporting_material_count";
-
 /** Attachments + artifact links (SQL) plus sourced research and a doc pointer (payload). */
 function supportingMaterialCount(sqlCount: number, payload: unknown): number {
   return sqlCount + nativeContextCount(payload);
@@ -262,8 +259,8 @@ export function registerDecisionRoutes(
     const survey = request.query?.survey;
 
     const baseSql = includeDecided
-      ? `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, situation, situation_at, outcome, done_at, done_by, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL ORDER BY (decided_at IS NULL) DESC, updated_at DESC, created_at ASC`
-      : `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, situation, situation_at, outcome, done_at, done_by, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL AND decided_at IS NULL AND status != 'closed' ORDER BY created_at ASC`;
+      ? `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, situation, situation_at, outcome, done_at, done_by, updated_at, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL ORDER BY (decided_at IS NULL) DESC, updated_at DESC, created_at ASC`
+      : `SELECT id, type, title, status, source_repo, source_body, created_at, decided_at, decision_payload, decision_type, triage_bucket, source_branch, survey_id, needs_context_requested_at, situation, situation_at, outcome, done_at, done_by, updated_at, ${SUPPORTING_MATERIAL_COUNT_SQL}, (SELECT choice FROM item_answers a WHERE a.item_id = items.id) AS answer_choice FROM items WHERE decision_payload IS NOT NULL AND decided_at IS NULL AND status != 'closed' ORDER BY created_at ASC`;
 
     let sql = baseSql;
     const params: unknown[] = [];
@@ -296,8 +293,12 @@ export function registerDecisionRoutes(
       }
 
       const payload = row.decision_payload ? JSON.parse(row.decision_payload) : null;
+      // PANT-3683: hashed over the raw row, before the payload is parsed.
+      const { updated_at: updatedAt, ...rest } = row;
+      const revision = decisionRevision({ ...row, updated_at: updatedAt as string });
       return {
-        ...row,
+        ...rest,
+        revision,
         decision_type: decisionType,
         triage_bucket: triageBucket,
         decision_payload: payload,
@@ -385,6 +386,7 @@ export function registerDecisionRoutes(
 
     return reply.code(201).send({
       ...row,
+      revision: currentDecisionState(db, id)?.revision,
       decision_payload: row.decision_payload ? JSON.parse(row.decision_payload) : null,
       supporting_material_count: materialCount,
     });
@@ -464,6 +466,7 @@ export function registerDecisionRoutes(
         .get(id) as ItemRow;
       return reply.code(200).send({
         ...row,
+        revision: currentDecisionState(db, id)?.revision,
         decision_payload: payload,
         supporting_material_count: supportingMaterialCount(row.supporting_material_count, payload),
       });
