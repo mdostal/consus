@@ -116,9 +116,9 @@
         },
         {
           "path": "",
-          "name": "Command palette",
+          "name": "Command palette (its button is on wide screens only)",
           "click": [
-            "button.command-palette-trigger"
+            "button.command-palette-trigger:visible, article.dv h2:visible"
           ],
           "waitFor": "article.dv"
         },

@@ -11,6 +11,7 @@ exclude_docs: |
 
 theme:
   name: material
+  custom_dir: scripts/mkdocs_overrides
   logo: assets/logo.svg
   favicon: assets/favicon.svg
   # Fonts are self-hosted (docs/assets/fonts, wired in stylesheets/extra.css): no request to Google Fonts.

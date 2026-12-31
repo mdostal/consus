@@ -9,6 +9,7 @@ on:
       - 'docs/**'
       - 'mkdocs.yml'
       - 'scripts/mkdocs_hooks/**'
+      - 'scripts/mkdocs_overrides/**'
       - '.pHive/planning/**'
       - '.pHive/brand/**'
   workflow_dispatch:

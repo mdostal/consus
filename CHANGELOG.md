@@ -4,6 +4,10 @@
 
 ### Added
 
+- **Every page and screen is measured** (PANT-4780). `docs/ariadne/pages.json` lists the site, the
+  docs pages and every app screen with its first-run, sign-in and failure states, on made-up sample
+  data. The report in `docs/ariadne/2026-12-31-pages/` holds contrast, page-load and motion figures
+  measured in the browser.
 - **Agents hear about answers and recordings, reply on the item and close it out** (PANT-3301,
   consus#234). An answer change (Agree, Disagree, Talk about it, taken back) adds a message to the
   item's conversation and sends one `consus.thread.message` event. A recording's event waits for its
@@ -211,6 +215,11 @@
 
 ### Fixed
 
+- **Text that was too faint, and docs pages that jumped while loading** (PANT-4780). Artifact links
+  had the browser's own blue (1.71:1 in dark) and now use the accent colour. The "No context
+  attached" note, the green "done" label on a selected row, the dots in the diagram line and the
+  small labels in the brand guide reach 4.5:1. Docs pages load their fonts first and keep still, the
+  repository facts no longer slide in with reduced motion, and the brand guide fits a phone.
 - **Native crash loop on startup under Node 24** (#193, PANT-922). better-sqlite3 11.x wraps
   statements in `node::ObjectWrap`, whose Node 24 destructor aborts with
   `RemoveEnvironmentCleanupHook … Assertion failed: (env) != nullptr` when V8 finalizes a dropped
