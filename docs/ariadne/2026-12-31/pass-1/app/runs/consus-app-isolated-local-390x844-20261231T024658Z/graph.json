@@ -1,0 +1,322 @@
+{
+  "snapshot": {
+    "id": "consus-app-isolated-local-390x844-20261231T024658Z",
+    "schemaVersion": 2,
+    "target": "consus-app",
+    "startUrl": "http://127.0.0.1:43912/",
+    "appVersion": null,
+    "role": "isolated-local",
+    "usedStorageState": false,
+    "viewport": {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "class": "custom"
+    },
+    "crawlSet": "consus-app-isolated-local-set-20261231T024658Z",
+    "mode": "bounded",
+    "theme": "default",
+    "configHash": "fc8ff3a2bd9fd4595a0f7e6eb9c8ae85174c28c99a3ba9291d2df6dcc3053613",
+    "measureConfigHash": null,
+    "exemplar": null,
+    "robots": {
+      "fetched": true,
+      "status": 200,
+      "optOut": false,
+      "optOutReason": null,
+      "crawlDelaySec": null,
+      "disallowedHits": 0
+    },
+    "startedAt": "2026-12-31T02:46:58.305Z",
+    "finishedAt": "2026-12-31T02:47:01.492Z",
+    "status": "complete",
+    "stopReason": null,
+    "ariadneVersion": "0.3.1",
+    "budget": {
+      "maxStates": 1,
+      "maxDepth": 0,
+      "timeLimitSec": 60,
+      "perRouteCap": 8,
+      "maxActionsPerState": 60,
+      "maxSelectOptions": 3,
+      "replayChainLimit": 10,
+      "hardMaxStates": 5000
+    },
+    "stats": {
+      "actionsPerformed": 0,
+      "actionsFailed": 0,
+      "replays": 0,
+      "unreachableStates": 0,
+      "blockedRequests": 3,
+      "nearDuplicateMerges": 0,
+      "budgetSkips": 0,
+      "elapsedSec": 3,
+      "screenshotSec": 0.225831,
+      "auditSec": 0.071394,
+      "styleSec": 0.0021,
+      "checkpointSec": 0.001385
+    }
+  },
+  "states": [
+    {
+      "id": "e2a49d8f25c5f138",
+      "url": "http://127.0.0.1:43912/",
+      "route": "/",
+      "title": "Decisions · Consus",
+      "headings": [
+        "Consus",
+        "Point Consus at a repo",
+        "Install into harness",
+        "Interact with plugin-hive"
+      ],
+      "dialogs": [],
+      "selectedTabs": [],
+      "depth": 0,
+      "entryUrl": "http://127.0.0.1:43912/",
+      "parent": null,
+      "via": null,
+      "textLength": 1279,
+      "wordCount": 195,
+      "sectionCount": 4,
+      "pageHeight": 1598,
+      "controls": [
+        {
+          "key": "textbox|Name|0",
+          "role": "textbox",
+          "name": "Name",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Name",
+            "nth": 0,
+            "testId": null,
+            "css": "#root > div > div > section:nth-of-type(1) > form > label:nth-of-type(1) > input"
+          },
+          "box": {
+            "x": 70,
+            "y": 586,
+            "width": 250,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        },
+        {
+          "key": "textbox|Repo path|0",
+          "role": "textbox",
+          "name": "Repo path",
+          "tag": "input",
+          "selector": {
+            "role": "textbox",
+            "name": "Repo path",
+            "nth": 0,
+            "testId": null,
+            "css": "#root > div > div > section:nth-of-type(1) > form > label:nth-of-type(2) > input"
+          },
+          "box": {
+            "x": 70,
+            "y": 663,
+            "width": 250,
+            "height": 40
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        },
+        {
+          "key": "combobox|Discovered repos|0",
+          "role": "combobox",
+          "name": "Discovered repos",
+          "tag": "select",
+          "selector": {
+            "role": "combobox",
+            "name": "Discovered repos",
+            "nth": 0,
+            "testId": null,
+            "css": "#root > div > div > section:nth-of-type(1) > form > label:nth-of-type(3) > select"
+          },
+          "box": {
+            "x": 70,
+            "y": 739,
+            "width": 250,
+            "height": 37
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": false,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Browse…|0",
+          "role": "button",
+          "name": "Browse…",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Browse…",
+            "nth": 0,
+            "testId": null,
+            "css": "#root > div > div > section:nth-of-type(1) > form > button:nth-of-type(1)"
+          },
+          "box": {
+            "x": 70,
+            "y": 788,
+            "width": 88,
+            "height": 34
+          },
+          "visibility": "visible",
+          "disabled": false,
+          "inDialog": false,
+          "href": null,
+          "risk": null,
+          "riskReason": null,
+          "required": null,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        },
+        {
+          "key": "button|Add project|0",
+          "role": "button",
+          "name": "Add project",
+          "tag": "button",
+          "selector": {
+            "role": "button",
+            "name": "Add project",
+            "nth": 0,
+            "testId": null,
+            "css": "#root > div > div > section:nth-of-type(1) > form > button:nth-of-type(2)"
+          },
+          "box": {
+            "x": 170,
+            "y": 788,
+            "width": 102,
+            "height": 34
+          },
+          "visibility": "visible",
+          "disabled": true,
+          "inDialog": false,
+          "href": null,
+          "risk": "form-submit",
+          "riskReason": "submit control inside a form",
+          "required": null,
+          "groupId": null,
+          "landmark": null,
+          "navLandmark": null
+        }
+      ],
+      "discoveredAt": "2026-12-31T02:47:00.026Z",
+      "explored": true,
+      "actionsCapped": 0,
+      "depthCapped": true,
+      "screenshot": {
+        "path": "screens/e2a49d8f25c5f138.webp",
+        "kind": "full-page",
+        "format": "webp",
+        "width": 390,
+        "height": 1598,
+        "scrollX": 0,
+        "scrollY": 0
+      },
+      "landmarks": [],
+      "stepMarkers": {
+        "ariaCurrentStep": false,
+        "text": null,
+        "current": null,
+        "total": null,
+        "progressbar": false,
+        "stepList": false
+      },
+      "styles": {
+        "sampled": 35,
+        "fontSizes": {
+          "32px": 1,
+          "16px": 4,
+          "14px": 11,
+          "13px": 6,
+          "13.5px": 2
+        },
+        "fontFamilies": {
+          "\"IBM Plex Sans Variable\", \"IBM Plex Sans\", system-ui, sans-serif": 16,
+          "ui-monospace, SFMono-Regular, \"IBM Plex Mono\", Menlo, Consolas, monospace": 8
+        },
+        "textColors": {
+          "rgb(63, 57, 72)": 10,
+          "rgb(86, 79, 99)": 4,
+          "rgb(250, 247, 240)": 2,
+          "rgb(54, 43, 107)": 8
+        },
+        "spacing": {
+          "101.28px": 1,
+          "24px": 8,
+          "48px": 1,
+          "8px": 14,
+          "12px": 6,
+          "40px": 1,
+          "16px": 9,
+          "20px": 9,
+          "4px": 6,
+          "10px": 4,
+          "1px": 16,
+          "6px": 16
+        }
+      },
+      "contrastSamples": [],
+      "audits": {
+        "engines": {
+          "axe": {
+            "engine": "axe",
+            "version": "4.14.1",
+            "sec": 0.071394,
+            "violations": [],
+            "rawPath": null,
+            "error": null
+          },
+          "ibm": null
+        },
+        "contrast": {
+          "wcag2Failures": 0,
+          "apcaFailures": 0,
+          "failing": []
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "e2a49d8f25c5f138",
+      "to": null,
+      "action": {
+        "type": "click",
+        "controlKey": "button|Add project|0",
+        "value": null
+      },
+      "label": "click button \"Add project\"",
+      "activated": false,
+      "risk": "form-submit",
+      "targetUrl": null,
+      "note": "submit control inside a form"
+    }
+  ]
+}

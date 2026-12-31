@@ -1,0 +1,377 @@
+{
+  "contrastVersion": 2,
+  "snapshotId": "consus-page-isolated-local-390x844-20261231T030350Z",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "rules": [
+    "color-contrast"
+  ],
+  "startedAt": "2026-12-31T03:04:03.273Z",
+  "finishedAt": "2026-12-31T03:04:06.672Z",
+  "skipped": {
+    "no-entry-url": 0,
+    "off-origin": 0,
+    "excluded-route": 0,
+    "robots": 0,
+    "blocked": 0
+  },
+  "blockedRequests": 0,
+  "states": {
+    "e4dc5a489105ba07": {
+      "light": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 34,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T03:04:03.274Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "colours": [
+            {
+              "hex": "#faf7f0",
+              "share": 0.8673,
+              "chroma": 0.01
+            },
+            {
+              "hex": "#362b6b",
+              "share": 0.0419,
+              "chroma": 0.107
+            },
+            {
+              "hex": "#241d4d",
+              "share": 0.0198,
+              "chroma": 0.085
+            },
+            {
+              "hex": "#e5ded8",
+              "share": 0.0116,
+              "chroma": 0.011
+            },
+            {
+              "hex": "#99949a",
+              "share": 0.0114,
+              "chroma": 0.01
+            },
+            {
+              "hex": "#5c5664",
+              "share": 0.0107,
+              "chroma": 0.024
+            },
+            {
+              "hex": "#c9c5c7",
+              "share": 0.0106,
+              "chroma": 0.005
+            },
+            {
+              "hex": "#3f3948",
+              "share": 0.008,
+              "chroma": 0.027
+            },
+            {
+              "hex": "#817a8b",
+              "share": 0.0067,
+              "chroma": 0.027
+            }
+          ],
+          "actions": [
+            {
+              "name": "Consus, back to top",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 10,
+                "width": 117,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.77,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Menu",
+              "tag": "button",
+              "box": {
+                "x": 171,
+                "y": 10,
+                "width": 69,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.89,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Consus on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 278,
+                "y": 10,
+                "width": 44,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.9,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Switch to dark theme",
+              "tag": "button",
+              "box": {
+                "x": 330,
+                "y": 10,
+                "width": 44,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.94,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart in 60 seconds",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 647,
+                "width": 229,
+                "height": 48
+              },
+              "fill": "#362b6b",
+              "fillShare": 0.87,
+              "surround": "#faf7f0",
+              "ratio": 11.45,
+              "apca": 93
+            },
+            {
+              "name": "View on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 709,
+                "width": 161,
+                "height": 48
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.88,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Read the docs",
+              "tag": "a",
+              "box": {
+                "x": 191,
+                "y": 711,
+                "width": 127,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.82,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 7
+        },
+        "uiLawsError": null
+      },
+      "dark": {
+        "status": "ok",
+        "skip": null,
+        "match": "route",
+        "failures": 0,
+        "needsReview": 34,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T03:04:05.014Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "colours": [
+            {
+              "hex": "#1a1530",
+              "share": 0.7862,
+              "chroma": 0.052
+            },
+            {
+              "hex": "#33293a",
+              "share": 0.0903,
+              "chroma": 0.033
+            },
+            {
+              "hex": "#aba1e6",
+              "share": 0.0335,
+              "chroma": 0.099
+            },
+            {
+              "hex": "#fffaf0",
+              "share": 0.0287,
+              "chroma": 0.014
+            },
+            {
+              "hex": "#5a5465",
+              "share": 0.0127,
+              "chroma": 0.028
+            },
+            {
+              "hex": "#9a9599",
+              "share": 0.0094,
+              "chroma": 0.008
+            },
+            {
+              "hex": "#bbb6b5",
+              "share": 0.0078,
+              "chroma": 0.006
+            },
+            {
+              "hex": "#eae5da",
+              "share": 0.0074,
+              "chroma": 0.016
+            }
+          ],
+          "actions": [
+            {
+              "name": "Consus, back to top",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 10,
+                "width": 117,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.78,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Menu",
+              "tag": "button",
+              "box": {
+                "x": 171,
+                "y": 10,
+                "width": 69,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.9,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Consus on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 278,
+                "y": 10,
+                "width": 44,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.9,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Switch to light theme",
+              "tag": "button",
+              "box": {
+                "x": 330,
+                "y": 10,
+                "width": 44,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.94,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart in 60 seconds",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 647,
+                "width": 229,
+                "height": 48
+              },
+              "fill": "#aba1e6",
+              "fillShare": 0.87,
+              "surround": "#1a1530",
+              "ratio": 7.52,
+              "apca": -54.7
+            },
+            {
+              "name": "View on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 16,
+                "y": 709,
+                "width": 161,
+                "height": 48
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.89,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Read the docs",
+              "tag": "a",
+              "box": {
+                "x": 191,
+                "y": 711,
+                "width": 127,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.82,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 7
+        },
+        "uiLawsError": null
+      }
+    }
+  },
+  "coverage": {
+    "states": 1,
+    "themes": {
+      "light": {
+        "audited": 1,
+        "failures": 0
+      },
+      "dark": {
+        "audited": 1,
+        "failures": 0
+      }
+    }
+  }
+}

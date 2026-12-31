@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "consus-app-isolated-local-390x844-20261231T025737Z",
+  "target": "consus-app",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-6fb8763c0300",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 511,
+          "width": 258,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "textbox|Name|0"
+      ],
+      "evidence": "textbox \"Name\" 258x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-94025c76a27f",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 588,
+          "width": 258,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "textbox|Repo path|0"
+      ],
+      "evidence": "textbox \"Repo path\" 258x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-a07de8771199",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "text-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 511,
+          "width": 258,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "textbox|Name|0"
+      ],
+      "evidence": "textbox \"Name\" has 13.5 px text, under the 16 px a text field needs on touch"
+    },
+    {
+      "id": "q-66240ad27193",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "text-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 588,
+          "width": 258,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "textbox|Repo path|0"
+      ],
+      "evidence": "textbox \"Repo path\" has 13.5 px text, under the 16 px a text field needs on touch"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": []
+}

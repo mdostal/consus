@@ -1,0 +1,42 @@
+{
+  "setVersion": 1,
+  "id": "consus-app-isolated-local-set-20261231T025737Z",
+  "target": "consus-app",
+  "role": "isolated-local",
+  "mode": "bounded",
+  "configPath": "/Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-2/app/config.json",
+  "configHash": "fc8ff3a2bd9fd4595a0f7e6eb9c8ae85174c28c99a3ba9291d2df6dcc3053613",
+  "createdAt": "2026-12-31T02:57:37.787Z",
+  "viewports": [
+    {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "class": "custom",
+      "source": "custom"
+    },
+    {
+      "name": "1280x900",
+      "width": 1280,
+      "height": 900,
+      "class": "custom",
+      "source": "custom"
+    }
+  ],
+  "members": [
+    {
+      "viewportName": "390x844",
+      "snapshotId": "consus-app-isolated-local-390x844-20261231T025737Z",
+      "runDir": "/Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-2/app/runs/consus-app-isolated-local-390x844-20261231T025737Z",
+      "status": "complete"
+    },
+    {
+      "viewportName": "1280x900",
+      "snapshotId": "consus-app-isolated-local-1280x900-20261231T025741Z",
+      "runDir": "/Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-2/app/runs/consus-app-isolated-local-1280x900-20261231T025741Z",
+      "status": "complete"
+    }
+  ],
+  "status": "complete",
+  "breakpoints": null
+}

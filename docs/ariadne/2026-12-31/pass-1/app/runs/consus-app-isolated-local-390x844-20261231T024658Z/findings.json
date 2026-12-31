@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "consus-app-isolated-local-390x844-20261231T024658Z",
+  "target": "consus-app",
+  "member": {
+    "name": "390x844",
+    "width": 390,
+    "height": 844
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-0e87371e6bc2",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "missing-main",
+      "class": "decisive",
+      "severity": "info",
+      "boxes": [],
+      "tiles": [],
+      "controls": [],
+      "evidence": "no main landmark"
+    },
+    {
+      "id": "q-604c596b88f0",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 788,
+          "width": 88,
+          "height": 34
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "button|Browse…|0"
+      ],
+      "evidence": "button \"Browse…\" 88x34 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-ecec08718dd7",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 739,
+          "width": 250,
+          "height": 37
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "combobox|Discovered repos|0"
+      ],
+      "evidence": "combobox \"Discovered repos\" 250x37 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-687a693383f0",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 586,
+          "width": 250,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "textbox|Name|0"
+      ],
+      "evidence": "textbox \"Name\" 250x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-8f88588f3c9d",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "target-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 663,
+          "width": 250,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "textbox|Repo path|0"
+      ],
+      "evidence": "textbox \"Repo path\" 250x40 px, under the 44 px touch target"
+    },
+    {
+      "id": "q-d05c2e92cc70",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "text-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 739,
+          "width": 250,
+          "height": 37
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "combobox|Discovered repos|0"
+      ],
+      "evidence": "combobox \"Discovered repos\" has 13 px text, under the 16 px a text field needs on touch"
+    },
+    {
+      "id": "q-91a8ecb8d6f4",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "text-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 586,
+          "width": 250,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "textbox|Name|0"
+      ],
+      "evidence": "textbox \"Name\" has 13.5 px text, under the 16 px a text field needs on touch"
+    },
+    {
+      "id": "q-3dba74efbd4e",
+      "state": "e2a49d8f25c5f138",
+      "path": "/",
+      "check": "text-size",
+      "class": "decisive",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 70,
+          "y": 663,
+          "width": 250,
+          "height": 40
+        }
+      ],
+      "tiles": [
+        0
+      ],
+      "controls": [
+        "textbox|Repo path|0"
+      ],
+      "evidence": "textbox \"Repo path\" has 13.5 px text, under the 16 px a text field needs on touch"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": []
+}

@@ -1,0 +1,487 @@
+{
+  "contrastVersion": 2,
+  "snapshotId": "consus-page-isolated-local-1280x900-20261231T024737Z",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "rules": [
+    "color-contrast"
+  ],
+  "startedAt": "2026-12-31T02:47:41.064Z",
+  "finishedAt": "2026-12-31T02:47:44.856Z",
+  "skipped": {
+    "no-entry-url": 0,
+    "off-origin": 0,
+    "excluded-route": 0,
+    "robots": 0,
+    "blocked": 0
+  },
+  "blockedRequests": 0,
+  "states": {
+    "891cddf25a5e7eed": {
+      "light": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 38,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T02:47:41.065Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "colours": [
+            {
+              "hex": "#faf7f0",
+              "share": 0.9342,
+              "chroma": 0.01
+            },
+            {
+              "hex": "#241d4d",
+              "share": 0.0171,
+              "chroma": 0.085
+            },
+            {
+              "hex": "#362b6b",
+              "share": 0.0166,
+              "chroma": 0.107
+            },
+            {
+              "hex": "#dad6d6",
+              "share": 0.0057,
+              "chroma": 0.004
+            }
+          ],
+          "actions": [
+            {
+              "name": "Consus, back to top",
+              "tag": "a",
+              "box": {
+                "x": 60,
+                "y": 15,
+                "width": 117,
+                "height": 34
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.71,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Preview",
+              "tag": "a",
+              "box": {
+                "x": 512,
+                "y": 10,
+                "width": 82,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.88,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Features",
+              "tag": "a",
+              "box": {
+                "x": 597,
+                "y": 10,
+                "width": 87,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.87,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "How it works",
+              "tag": "a",
+              "box": {
+                "x": 688,
+                "y": 10,
+                "width": 117,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.86,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Trust",
+              "tag": "a",
+              "box": {
+                "x": 809,
+                "y": 10,
+                "width": 61,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.89,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart",
+              "tag": "a",
+              "box": {
+                "x": 874,
+                "y": 10,
+                "width": 99,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.85,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Docs",
+              "tag": "a",
+              "box": {
+                "x": 977,
+                "y": 10,
+                "width": 59,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.89,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Consus on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 1060,
+                "y": 10,
+                "width": 108,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.87,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Switch to dark theme",
+              "tag": "button",
+              "box": {
+                "x": 1176,
+                "y": 10,
+                "width": 44,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.94,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart in 60 seconds",
+              "tag": "a",
+              "box": {
+                "x": 60,
+                "y": 676,
+                "width": 229,
+                "height": 48
+              },
+              "fill": "#362b6b",
+              "fillShare": 0.87,
+              "surround": "#faf7f0",
+              "ratio": 11.45,
+              "apca": 93
+            },
+            {
+              "name": "View on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 303,
+                "y": 676,
+                "width": 161,
+                "height": 48
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.88,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Read the docs",
+              "tag": "a",
+              "box": {
+                "x": 478,
+                "y": 678,
+                "width": 127,
+                "height": 44
+              },
+              "fill": "#faf7f0",
+              "fillShare": 0.81,
+              "surround": "#faf7f0",
+              "ratio": 1,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 12
+        },
+        "uiLawsError": null
+      },
+      "dark": {
+        "status": "ok",
+        "skip": null,
+        "match": "route",
+        "failures": 0,
+        "needsReview": 38,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T02:47:42.994Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 1280,
+            "height": 900
+          },
+          "colours": [
+            {
+              "hex": "#1a1530",
+              "share": 0.9298,
+              "chroma": 0.052
+            },
+            {
+              "hex": "#fffaf0",
+              "share": 0.0211,
+              "chroma": 0.014
+            },
+            {
+              "hex": "#aba1e6",
+              "share": 0.0097,
+              "chroma": 0.099
+            },
+            {
+              "hex": "#312632",
+              "share": 0.0059,
+              "chroma": 0.027
+            },
+            {
+              "hex": "#c9beff",
+              "share": 0.0058,
+              "chroma": 0.091
+            }
+          ],
+          "actions": [
+            {
+              "name": "Consus, back to top",
+              "tag": "a",
+              "box": {
+                "x": 60,
+                "y": 15,
+                "width": 117,
+                "height": 34
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.72,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Preview",
+              "tag": "a",
+              "box": {
+                "x": 512,
+                "y": 10,
+                "width": 82,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.88,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Features",
+              "tag": "a",
+              "box": {
+                "x": 597,
+                "y": 10,
+                "width": 87,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.87,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "How it works",
+              "tag": "a",
+              "box": {
+                "x": 688,
+                "y": 10,
+                "width": 117,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.87,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Trust",
+              "tag": "a",
+              "box": {
+                "x": 809,
+                "y": 10,
+                "width": 61,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.9,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart",
+              "tag": "a",
+              "box": {
+                "x": 874,
+                "y": 10,
+                "width": 99,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.86,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Docs",
+              "tag": "a",
+              "box": {
+                "x": 977,
+                "y": 10,
+                "width": 59,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.9,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Consus on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 1060,
+                "y": 10,
+                "width": 108,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.87,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Switch to light theme",
+              "tag": "button",
+              "box": {
+                "x": 1176,
+                "y": 10,
+                "width": 44,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.94,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Quickstart in 60 seconds",
+              "tag": "a",
+              "box": {
+                "x": 60,
+                "y": 676,
+                "width": 229,
+                "height": 48
+              },
+              "fill": "#aba1e6",
+              "fillShare": 0.87,
+              "surround": "#1a1530",
+              "ratio": 7.52,
+              "apca": -54.7
+            },
+            {
+              "name": "View on GitHub",
+              "tag": "a",
+              "box": {
+                "x": 303,
+                "y": 676,
+                "width": 161,
+                "height": 48
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.89,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            },
+            {
+              "name": "Read the docs",
+              "tag": "a",
+              "box": {
+                "x": 478,
+                "y": 678,
+                "width": 127,
+                "height": 44
+              },
+              "fill": "#1a1530",
+              "fillShare": 0.82,
+              "surround": "#1a1530",
+              "ratio": 1,
+              "apca": 0
+            }
+          ],
+          "actionsSeen": 12
+        },
+        "uiLawsError": null
+      }
+    }
+  },
+  "coverage": {
+    "states": 1,
+    "themes": {
+      "light": {
+        "audited": 1,
+        "failures": 0
+      },
+      "dark": {
+        "audited": 1,
+        "failures": 0
+      }
+    }
+  }
+}
