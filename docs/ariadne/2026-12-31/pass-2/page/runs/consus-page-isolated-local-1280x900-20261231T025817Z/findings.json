@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "kind": "ariadne-quality-findings",
+  "rules_version": "1.1.0",
+  "run": "consus-page-isolated-local-1280x900-20261231T025817Z",
+  "target": "consus-page",
+  "member": {
+    "name": "1280x900",
+    "width": 1280,
+    "height": 900
+  },
+  "signed_in": false,
+  "facts": "stored+live",
+  "findings": [
+    {
+      "id": "q-af62dd361c9c",
+      "state": "891cddf25a5e7eed",
+      "path": "/",
+      "check": "contrast-review",
+      "class": "judge-confirms",
+      "severity": "minor",
+      "boxes": [
+        {
+          "x": 60,
+          "y": 217,
+          "width": 666,
+          "height": 14
+        },
+        {
+          "x": 60,
+          "y": 246,
+          "width": 666,
+          "height": 176
+        },
+        {
+          "x": 60,
+          "y": 445,
+          "width": 666,
+          "height": 131
+        },
+        {
+          "x": 60,
+          "y": 596,
+          "width": 527,
+          "height": 52
+        },
+        {
+          "x": 303,
+          "y": 676,
+          "width": 161,
+          "height": 48
+        },
+        {
+          "x": 478,
+          "y": 678,
+          "width": 127,
+          "height": 44
+        }
+      ],
+      "tiles": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "controls": [],
+      "evidence": "axe could not settle the contrast of 6 text elements (text over an image, a gradient or another element)"
+    }
+  ],
+  "undecided": {
+    "dead-end": {
+      "coverage": 1
+    }
+  },
+  "excluded": []
+}

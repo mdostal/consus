@@ -1,0 +1,37 @@
+{
+  "suggestionsVersion": 1,
+  "snapshotId": "consus-app-isolated-local-390x844-20261231T024658Z",
+  "crawlSet": "consus-app-isolated-local-set-20261231T024658Z",
+  "suggestions": [
+    {
+      "id": "d5db33c28c888ea0",
+      "routePrefix": "/",
+      "name": "Add project",
+      "from": {
+        "route": "/"
+      },
+      "to": {
+        "control": {
+          "role": "button",
+          "name": "Add project"
+        }
+      },
+      "evidence": [
+        {
+          "rule": "verb",
+          "stateId": "e2a49d8f25c5f138",
+          "detail": "button \"Add project\" (verb \"add\")"
+        },
+        {
+          "rule": "form-submit",
+          "stateId": "e2a49d8f25c5f138",
+          "detail": "submit button \"Add project\" in a form"
+        }
+      ],
+      "featureId": "/|",
+      "score": 7,
+      "firstSeenAt": "2026-12-31T02:47:00.026Z",
+      "snapshotId": "consus-app-isolated-local-390x844-20261231T024658Z"
+    }
+  ]
+}

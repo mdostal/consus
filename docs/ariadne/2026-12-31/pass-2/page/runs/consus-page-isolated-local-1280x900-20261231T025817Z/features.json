@@ -1,0 +1,25 @@
+{
+  "featuresVersion": 1,
+  "snapshotId": "consus-page-isolated-local-1280x900-20261231T025817Z",
+  "graphHash": "858d853585b2acc75a7e8aca54be45ca784fc50ea5d23e2d253542b406828ccb",
+  "derivedAt": "2026-12-31T02:58:20.416Z",
+  "features": [
+    {
+      "id": "/|preview",
+      "name": "Preview",
+      "routePrefix": "/",
+      "navLabel": "Preview",
+      "states": [
+        "891cddf25a5e7eed"
+      ],
+      "flows": [],
+      "coverage": {
+        "complete": 0,
+        "partial": 1,
+        "unexplored": 0,
+        "ratio": 0
+      }
+    }
+  ],
+  "unassigned": []
+}

@@ -1,0 +1,57 @@
+{
+  "suggestionsVersion": 1,
+  "snapshotId": "consus-page-isolated-local-390x844-20261231T030350Z",
+  "crawlSet": "consus-page-isolated-local-set-20261231T030350Z",
+  "suggestions": [
+    {
+      "id": "957afe690983f8b0",
+      "routePrefix": "/",
+      "name": "A. A Postgres table ✓ Recommended No new service to run. Retries survive restarts and show up in your normal backups.",
+      "from": {
+        "route": "/"
+      },
+      "to": {
+        "control": {
+          "role": "radio",
+          "name": "A. A Postgres table ✓ Recommended No new service to run. Retries survive restarts and show up in your normal backups."
+        }
+      },
+      "evidence": [
+        {
+          "rule": "verb",
+          "stateId": "e4dc5a489105ba07",
+          "detail": "radio \"A. A Postgres table ✓ Recommended No new service to run. Retries survive restarts and show up in your normal backups.\" (verb \"new\")"
+        }
+      ],
+      "featureId": "/|",
+      "score": 3,
+      "firstSeenAt": "2026-12-31T03:03:52.774Z",
+      "snapshotId": "consus-page-isolated-local-390x844-20261231T030350Z"
+    },
+    {
+      "id": "8721743f5b14862e",
+      "routePrefix": "/",
+      "name": "Submit answer",
+      "from": {
+        "route": "/"
+      },
+      "to": {
+        "control": {
+          "role": "button",
+          "name": "Submit answer"
+        }
+      },
+      "evidence": [
+        {
+          "rule": "form-submit",
+          "stateId": "e4dc5a489105ba07",
+          "detail": "submit button \"Submit answer\" in a form"
+        }
+      ],
+      "featureId": "/|",
+      "score": 3,
+      "firstSeenAt": "2026-12-31T03:03:52.774Z",
+      "snapshotId": "consus-page-isolated-local-390x844-20261231T030350Z"
+    }
+  ]
+}

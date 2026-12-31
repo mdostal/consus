@@ -1,0 +1,359 @@
+{
+  "kind": "supplementary-browser-probes",
+  "notAnAriadneScore": true,
+  "source": "heimdall PR #196; adapted",
+  "rows": [
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43912/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "filter",
+              "state": "running",
+              "duration": 100,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "filter",
+              "state": "running",
+              "duration": 100,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Decisions · Consus",
+      "background": "rgb(250, 247, 240)",
+      "htmlTheme": "light",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Consus"
+      ],
+      "smallControls": [],
+      "overflow": [
+        {
+          "tag": "MAIN",
+          "cls": "onboarding",
+          "text": "ConsusA knowledgebase, graph, and file editor for any repo's"
+        }
+      ],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43912/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Decisions · Consus",
+      "background": "rgb(250, 247, 240)",
+      "htmlTheme": "light",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Consus"
+      ],
+      "smallControls": [],
+      "overflow": [
+        {
+          "tag": "MAIN",
+          "cls": "onboarding",
+          "text": "ConsusA knowledgebase, graph, and file editor for any repo's"
+        }
+      ],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43912/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "filter",
+              "state": "running",
+              "duration": 100,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "filter",
+              "state": "running",
+              "duration": 100,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Decisions · Consus",
+      "background": "rgb(26, 21, 48)",
+      "htmlTheme": "dark",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Consus"
+      ],
+      "smallControls": [],
+      "overflow": [
+        {
+          "tag": "MAIN",
+          "cls": "onboarding",
+          "text": "ConsusA knowledgebase, graph, and file editor for any repo's"
+        }
+      ],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43912/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Decisions · Consus",
+      "background": "rgb(26, 21, 48)",
+      "htmlTheme": "dark",
+      "scrollWidth": 390,
+      "viewport": 390,
+      "headings": [
+        "Consus"
+      ],
+      "smallControls": [],
+      "overflow": [
+        {
+          "tag": "MAIN",
+          "cls": "onboarding",
+          "text": "ConsusA knowledgebase, graph, and file editor for any repo's"
+        }
+      ],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43912/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "filter",
+              "state": "running",
+              "duration": 100,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "filter",
+              "state": "running",
+              "duration": 100,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Decisions · Consus",
+      "background": "rgb(250, 247, 240)",
+      "htmlTheme": "light",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Consus"
+      ],
+      "smallControls": [],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43912/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Decisions · Consus",
+      "background": "rgb(250, 247, 240)",
+      "htmlTheme": "light",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Consus"
+      ],
+      "smallControls": [],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "status": 200,
+      "url": "http://127.0.0.1:43912/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "filter",
+              "state": "running",
+              "duration": 100,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "filter",
+              "state": "running",
+              "duration": 100,
+              "iterations": 1
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Decisions · Consus",
+      "background": "rgb(26, 21, 48)",
+      "htmlTheme": "dark",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Consus"
+      ],
+      "smallControls": [],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "status": 200,
+      "url": "http://127.0.0.1:43912/",
+      "before": [],
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "title": "Decisions · Consus",
+      "background": "rgb(26, 21, 48)",
+      "htmlTheme": "dark",
+      "scrollWidth": 1280,
+      "viewport": 1280,
+      "headings": [
+        "Consus"
+      ],
+      "smallControls": [],
+      "overflow": [],
+      "focusVisible": true,
+      "errors": []
+    }
+  ]
+}

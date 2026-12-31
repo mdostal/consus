@@ -1,0 +1,286 @@
+{
+  "kind": "supplementary-interaction-probes",
+  "notAnAriadneScore": true,
+  "rows": [
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "action": "Fill project name without submitting",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43912/",
+        "title": "Decisions · Consus",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Consus",
+          "Point Consus at a repo",
+          "Install into harness",
+          "Interact with plugin-hive"
+        ],
+        "dialogs": [],
+        "focus": "<input type=\"text\" placeholder=\"my-repo\" value=\"sample-project\">"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "action": "Fill project name without submitting",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43912/",
+        "title": "Decisions · Consus",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Consus",
+          "Point Consus at a repo",
+          "Install into harness",
+          "Interact with plugin-hive"
+        ],
+        "dialogs": [],
+        "focus": "<input type=\"text\" placeholder=\"my-repo\" value=\"sample-project\">"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "action": "Fill project name without submitting",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43912/",
+        "title": "Decisions · Consus",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Consus",
+          "Point Consus at a repo",
+          "Install into harness",
+          "Interact with plugin-hive"
+        ],
+        "dialogs": [],
+        "focus": "<input type=\"text\" placeholder=\"my-repo\" value=\"sample-project\">"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "action": "Fill project name without submitting",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43912/",
+        "title": "Decisions · Consus",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Consus",
+          "Point Consus at a repo",
+          "Install into harness",
+          "Interact with plugin-hive"
+        ],
+        "dialogs": [],
+        "focus": "<input type=\"text\" placeholder=\"my-repo\" value=\"sample-project\">"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "action": "Fill project name without submitting",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43912/",
+        "title": "Decisions · Consus",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Consus",
+          "Point Consus at a repo",
+          "Install into harness",
+          "Interact with plugin-hive"
+        ],
+        "dialogs": [],
+        "focus": "<input type=\"text\" placeholder=\"my-repo\" value=\"sample-project\">"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "action": "Fill project name without submitting",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43912/",
+        "title": "Decisions · Consus",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Consus",
+          "Point Consus at a repo",
+          "Install into harness",
+          "Interact with plugin-hive"
+        ],
+        "dialogs": [],
+        "focus": "<input type=\"text\" placeholder=\"my-repo\" value=\"sample-project\">"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "action": "Fill project name without submitting",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43912/",
+        "title": "Decisions · Consus",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Consus",
+          "Point Consus at a repo",
+          "Install into harness",
+          "Interact with plugin-hive"
+        ],
+        "dialogs": [],
+        "focus": "<input type=\"text\" placeholder=\"my-repo\" value=\"sample-project\">"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "action": "Fill project name without submitting",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43912/",
+        "title": "Decisions · Consus",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Consus",
+          "Point Consus at a repo",
+          "Install into harness",
+          "Interact with plugin-hive"
+        ],
+        "dialogs": [],
+        "focus": "<input type=\"text\" placeholder=\"my-repo\" value=\"sample-project\">"
+      },
+      "errors": []
+    }
+  ]
+}

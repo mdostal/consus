@@ -1,0 +1,182 @@
+{
+  "contrastVersion": 2,
+  "snapshotId": "consus-app-isolated-local-390x844-20261231T024658Z",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "rules": [
+    "color-contrast"
+  ],
+  "startedAt": "2026-12-31T02:47:10.749Z",
+  "finishedAt": "2026-12-31T02:47:14.249Z",
+  "skipped": {
+    "no-entry-url": 0,
+    "off-origin": 0,
+    "excluded-route": 0,
+    "robots": 0,
+    "blocked": 0
+  },
+  "blockedRequests": 2,
+  "states": {
+    "e2a49d8f25c5f138": {
+      "light": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 0,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T02:47:10.750Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "colours": [
+            {
+              "hex": "#faf7f0",
+              "share": 0.917,
+              "chroma": 0.01
+            },
+            {
+              "hex": "#9c93a7",
+              "share": 0.0189,
+              "chroma": 0.031
+            },
+            {
+              "hex": "#d9cfb6",
+              "share": 0.0179,
+              "chroma": 0.035
+            },
+            {
+              "hex": "#81798d",
+              "share": 0.0112,
+              "chroma": 0.031
+            },
+            {
+              "hex": "#362b6b",
+              "share": 0.0088,
+              "chroma": 0.107
+            },
+            {
+              "hex": "#6b6474",
+              "share": 0.0083,
+              "chroma": 0.026
+            },
+            {
+              "hex": "#bab5b6",
+              "share": 0.0064,
+              "chroma": 0.006
+            }
+          ],
+          "actions": [
+            {
+              "name": "Browse…",
+              "tag": "button",
+              "box": {
+                "x": 70,
+                "y": 788,
+                "width": 88,
+                "height": 34
+              },
+              "fill": "#362b6b",
+              "fillShare": 0.88,
+              "surround": "#f1ead9",
+              "ratio": 10.21,
+              "apca": 85.4
+            }
+          ],
+          "actionsSeen": 1
+        },
+        "uiLawsError": null
+      },
+      "dark": {
+        "status": "ok",
+        "skip": null,
+        "match": "exact",
+        "failures": 0,
+        "needsReview": 0,
+        "nodes": [],
+        "error": null,
+        "checkedAt": "2026-12-31T02:47:12.517Z",
+        "uiLaws": {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "colours": [
+            {
+              "hex": "#1a1530",
+              "share": 0.9172,
+              "chroma": 0.052
+            },
+            {
+              "hex": "#3e3562",
+              "share": 0.0185,
+              "chroma": 0.076
+            },
+            {
+              "hex": "#605889",
+              "share": 0.0177,
+              "chroma": 0.078
+            },
+            {
+              "hex": "#b4abc6",
+              "share": 0.0119,
+              "chroma": 0.039
+            },
+            {
+              "hex": "#aba1e6",
+              "share": 0.0094,
+              "chroma": 0.099
+            },
+            {
+              "hex": "#7a70a0",
+              "share": 0.0091,
+              "chroma": 0.074
+            },
+            {
+              "hex": "#948ba8",
+              "share": 0.0058,
+              "chroma": 0.044
+            }
+          ],
+          "actions": [
+            {
+              "name": "Browse…",
+              "tag": "button",
+              "box": {
+                "x": 70,
+                "y": 788,
+                "width": 88,
+                "height": 34
+              },
+              "fill": "#aba1e6",
+              "fillShare": 0.88,
+              "surround": "#221c3d",
+              "ratio": 6.89,
+              "apca": -53.6
+            }
+          ],
+          "actionsSeen": 1
+        },
+        "uiLawsError": null
+      }
+    }
+  },
+  "coverage": {
+    "states": 1,
+    "themes": {
+      "light": {
+        "audited": 1,
+        "failures": 0
+      },
+      "dark": {
+        "audited": 1,
+        "failures": 0
+      }
+    }
+  }
+}

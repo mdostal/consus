@@ -1,0 +1,127 @@
+{
+  "passes": {
+    "1": [
+      {
+        "surface": "app",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      },
+      {
+        "surface": "page",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      }
+    ],
+    "2": [
+      {
+        "surface": "app",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      },
+      {
+        "surface": "page",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      }
+    ],
+    "3": [
+      {
+        "surface": "app",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      },
+      {
+        "surface": "page",
+        "rows": 8,
+        "httpFailures": [],
+        "overflowPixels": 0,
+        "pageErrors": []
+      }
+    ]
+  },
+  "interactions": {
+    "app": {
+      "rows": 8,
+      "pageErrors": [],
+      "overflowPixels": 0,
+      "reducedMotionRunningSamples": 0,
+      "maxReducedDurationMs": 0
+    },
+    "page": {
+      "rows": 8,
+      "pageErrors": [],
+      "overflowPixels": 0,
+      "reducedMotionRunningSamples": 0,
+      "maxReducedDurationMs": 0
+    }
+  },
+  "logoAssetsChanged": false,
+  "finalContrast": [
+    {
+      "run": "consus-page-isolated-local-1280x900-20261231T030354Z",
+      "theme": "light",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 38
+    },
+    {
+      "run": "consus-page-isolated-local-1280x900-20261231T030354Z",
+      "theme": "dark",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 38
+    },
+    {
+      "run": "consus-page-isolated-local-390x844-20261231T030350Z",
+      "theme": "light",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 34
+    },
+    {
+      "run": "consus-page-isolated-local-390x844-20261231T030350Z",
+      "theme": "dark",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 34
+    },
+    {
+      "run": "consus-app-isolated-local-1280x900-20261231T030318Z",
+      "theme": "light",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 0
+    },
+    {
+      "run": "consus-app-isolated-local-1280x900-20261231T030318Z",
+      "theme": "dark",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 0
+    },
+    {
+      "run": "consus-app-isolated-local-390x844-20261231T030315Z",
+      "theme": "light",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 0
+    },
+    {
+      "run": "consus-app-isolated-local-390x844-20261231T030315Z",
+      "theme": "dark",
+      "status": "ok",
+      "failures": 0,
+      "needsReview": 0
+    }
+  ]
+}

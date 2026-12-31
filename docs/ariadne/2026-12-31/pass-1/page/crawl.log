@@ -1,0 +1,51 @@
+crawl set consus-page-isolated-local-set-20261231T024733Z: 390x844 390x844, 1280x900 1280x900
+snapshot consus-page-isolated-local-390x844-20261231T024734Z
+robots http://127.0.0.1:43902: robots.txt answered 404: allow all
+  + state e4dc5a489105ba07 d0 / (79 controls)
+  suggest 957afe690983f8b0 A. A Postgres table ✓ Recommended No new service to run. Retries survive restarts and show up in your normal backups.
+  suggest 8721743f5b14862e Submit answer
+explore e4dc5a489105ba07 d0 / (1 states, 1 queued, 2s, wall 2s, paused 0s)
+  depth cap 0: not expanding
+  sent: 35 requests let out of the browser, 0 not GET/HEAD/OPTIONS (by method, host and path; ids as :id, no query):
+    GET 127.0.0.1:43902/fonts/:id 6
+    GET 127.0.0.1:43902/ 3
+    GET 127.0.0.1:43902/assets/logo-dark.svg 3
+    GET 127.0.0.1:43902/assets/logo-mark-dark.svg 3
+    GET 127.0.0.1:43902/assets/logo-mark.svg 3
+    GET 127.0.0.1:43902/assets/logo.svg 3
+    GET 127.0.0.1:43902/motion-kit.css 3
+    GET 127.0.0.1:43902/motion.js 3
+    GET 127.0.0.1:43902/script.js 3
+    GET 127.0.0.1:43902/style.css 3
+    GET 127.0.0.1:43902/motion-kit.js 2
+  refused: 0 this session (requests, sockets, frames; by why, method, host and path):
+suggest: 2 suggestions (2 new this session); suggester 1.7 ms: rules 1.7 ms, betweenness 0 passes 0.0 ms
+  captures: 1 state: 0 without an image, 0 with a viewport-height image only; 0 page timeouts; paused 0 s this session
+done: complete; 1 states, 18 edges -> /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-1/page/runs/consus-page-isolated-local-390x844-20261231T024734Z
+graph: /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-1/page/runs/consus-page-isolated-local-390x844-20261231T024734Z/graph.json, /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-1/page/runs/consus-page-isolated-local-390x844-20261231T024734Z/graph.sqlite (complete)
+snapshot consus-page-isolated-local-1280x900-20261231T024737Z
+robots http://127.0.0.1:43902: robots.txt answered 404: allow all
+  + state 891cddf25a5e7eed d0 / (79 controls)
+  suggest 957afe690983f8b0 A. A Postgres table ✓ Recommended No new service to run. Retries survive restarts and show up in your normal backups.
+  suggest 8721743f5b14862e Submit answer
+explore 891cddf25a5e7eed d0 / (1 states, 1 queued, 2s, wall 2s, paused 0s)
+  depth cap 0: not expanding
+  sent: 36 requests let out of the browser, 0 not GET/HEAD/OPTIONS (by method, host and path; ids as :id, no query):
+    GET 127.0.0.1:43902/fonts/:id 6
+    GET 127.0.0.1:43902/ 3
+    GET 127.0.0.1:43902/assets/logo-dark.svg 3
+    GET 127.0.0.1:43902/assets/logo-mark-dark.svg 3
+    GET 127.0.0.1:43902/assets/logo-mark.svg 3
+    GET 127.0.0.1:43902/assets/logo.svg 3
+    GET 127.0.0.1:43902/motion-kit.css 3
+    GET 127.0.0.1:43902/motion-kit.js 3
+    GET 127.0.0.1:43902/motion.js 3
+    GET 127.0.0.1:43902/script.js 3
+    GET 127.0.0.1:43902/style.css 3
+  refused: 0 this session (requests, sockets, frames; by why, method, host and path):
+suggest: 2 suggestions (2 new this session); suggester 0.6 ms: rules 0.6 ms, betweenness 0 passes 0.0 ms
+  captures: 1 state: 0 without an image, 0 with a viewport-height image only; 0 page timeouts; paused 0 s this session
+done: complete; 1 states, 19 edges -> /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-1/page/runs/consus-page-isolated-local-1280x900-20261231T024737Z
+graph: /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-1/page/runs/consus-page-isolated-local-1280x900-20261231T024737Z/graph.json, /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-1/page/runs/consus-page-isolated-local-1280x900-20261231T024737Z/graph.sqlite (complete)
+crawl set consus-page-isolated-local-set-20261231T024733Z: complete (390x844 complete, 1280x900 complete) -> /Users/dostal/multica_workspaces_dragon/pantheon-5b09125b12b4/pant-4655-e61b980de446/workdir/consus/docs/ariadne/2026-12-31/pass-1/page/runs/sets/consus-page-isolated-local-set-20261231T024733Z/set.json
+set: consus-page-isolated-local-set-20261231T024733Z (complete)

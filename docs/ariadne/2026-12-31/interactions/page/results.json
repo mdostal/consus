@@ -1,0 +1,1755 @@
+{
+  "kind": "supplementary-interaction-probes",
+  "notAnAriadneScore": true,
+  "rows": [
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43902/#tab-decisions",
+        "title": "Consus: the architect tool for any repo",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Answer your repo’s open decisions. Let your agent apply them.",
+          "Try the loop. This mock really works.",
+          "One local surface for a repo’s decisions, docs and diagrams",
+          "Index, open, interact, propose, remember",
+          "What Consus can touch, and what it sends",
+          "Running in 60 seconds",
+          "Project",
+          "More"
+        ],
+        "dialogs": [],
+        "focus": "<button role=\"tab\" id=\"tab-decisions\" aria-controls=\"panel-decisions\" aria-selected=\"true\" tabindex=\"0\">Decisions <span class=\"count\" id=\"count-decisions\" data-zero=\"false\">3</span></button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43902/#tab-decisions",
+        "title": "Consus: the architect tool for any repo",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Answer your repo’s open decisions. Let your agent apply them.",
+          "Try the loop. This mock really works.",
+          "One local surface for a repo’s decisions, docs and diagrams",
+          "Index, open, interact, propose, remember",
+          "What Consus can touch, and what it sends",
+          "Running in 60 seconds",
+          "Project",
+          "More"
+        ],
+        "dialogs": [],
+        "focus": "<button role=\"tab\" id=\"tab-decisions\" aria-controls=\"panel-decisions\" aria-selected=\"true\" tabindex=\"0\">Decisions <span class=\"count\" id=\"count-decisions\" data-zero=\"false\">3</span></button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "box-shadow",
+              "state": "running",
+              "duration": 200
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43902/#tab-decisions",
+        "title": "Consus: the architect tool for any repo",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Answer your repo’s open decisions. Let your agent apply them.",
+          "Try the loop. This mock really works.",
+          "One local surface for a repo’s decisions, docs and diagrams",
+          "Index, open, interact, propose, remember",
+          "What Consus can touch, and what it sends",
+          "Running in 60 seconds",
+          "Project",
+          "More"
+        ],
+        "dialogs": [],
+        "focus": "<button role=\"tab\" id=\"tab-decisions\" aria-controls=\"panel-decisions\" aria-selected=\"true\" tabindex=\"0\">Decisions <span class=\"count\" id=\"count-decisions\" data-zero=\"false\">3</span></button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 390,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43902/#tab-decisions",
+        "title": "Consus: the architect tool for any repo",
+        "scrollWidth": 390,
+        "viewport": 390,
+        "headings": [
+          "Answer your repo’s open decisions. Let your agent apply them.",
+          "Try the loop. This mock really works.",
+          "One local surface for a repo’s decisions, docs and diagrams",
+          "Index, open, interact, propose, remember",
+          "What Consus can touch, and what it sends",
+          "Running in 60 seconds",
+          "Project",
+          "More"
+        ],
+        "dialogs": [],
+        "focus": "<button role=\"tab\" id=\"tab-decisions\" aria-controls=\"panel-decisions\" aria-selected=\"true\" tabindex=\"0\">Decisions <span class=\"count\" id=\"count-decisions\" data-zero=\"false\">3</span></button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "no-preference",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "settle",
+              "state": "running",
+              "duration": 560
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "box-shadow",
+              "state": "running",
+              "duration": 200
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "settle",
+              "state": "finished",
+              "duration": 560
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "settle",
+              "state": "finished",
+              "duration": 560
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43902/#tab-decisions",
+        "title": "Consus: the architect tool for any repo",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Answer your repo’s open decisions. Let your agent apply them.",
+          "Try the loop. This mock really works.",
+          "One local surface for a repo’s decisions, docs and diagrams",
+          "Index, open, interact, propose, remember",
+          "What Consus can touch, and what it sends",
+          "Running in 60 seconds",
+          "Project",
+          "More"
+        ],
+        "dialogs": [],
+        "focus": "<button role=\"tab\" id=\"tab-decisions\" aria-controls=\"panel-decisions\" aria-selected=\"true\" tabindex=\"0\">Decisions <span class=\"count\" id=\"count-decisions\" data-zero=\"false\">3</span></button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "light",
+      "reducedMotion": "reduce",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43902/#tab-decisions",
+        "title": "Consus: the architect tool for any repo",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Answer your repo’s open decisions. Let your agent apply them.",
+          "Try the loop. This mock really works.",
+          "One local surface for a repo’s decisions, docs and diagrams",
+          "Index, open, interact, propose, remember",
+          "What Consus can touch, and what it sends",
+          "Running in 60 seconds",
+          "Project",
+          "More"
+        ],
+        "dialogs": [],
+        "focus": "<button role=\"tab\" id=\"tab-decisions\" aria-controls=\"panel-decisions\" aria-selected=\"true\" tabindex=\"0\">Decisions <span class=\"count\" id=\"count-decisions\" data-zero=\"false\">3</span></button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "no-preference",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": [
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "settle",
+              "state": "running",
+              "duration": 560
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": [
+            {
+              "name": "box-shadow",
+              "state": "running",
+              "duration": 200
+            },
+            {
+              "name": "color",
+              "state": "running",
+              "duration": 120
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "settle",
+              "state": "running",
+              "duration": 560
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": [
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "opacity",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "transform",
+              "state": "running",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "rise",
+              "state": "finished",
+              "duration": 360
+            },
+            {
+              "name": "settle",
+              "state": "finished",
+              "duration": 560
+            },
+            {
+              "name": "panel-in",
+              "state": "finished",
+              "duration": 200
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "dashflow",
+              "state": "paused",
+              "duration": 900
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            },
+            {
+              "name": "stepglow",
+              "state": "paused",
+              "duration": 10000
+            }
+          ]
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43902/#tab-decisions",
+        "title": "Consus: the architect tool for any repo",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Answer your repo’s open decisions. Let your agent apply them.",
+          "Try the loop. This mock really works.",
+          "One local surface for a repo’s decisions, docs and diagrams",
+          "Index, open, interact, propose, remember",
+          "What Consus can touch, and what it sends",
+          "Running in 60 seconds",
+          "Project",
+          "More"
+        ],
+        "dialogs": [],
+        "focus": "<button role=\"tab\" id=\"tab-decisions\" aria-controls=\"panel-decisions\" aria-selected=\"true\" tabindex=\"0\">Decisions <span class=\"count\" id=\"count-decisions\" data-zero=\"false\">3</span></button>"
+      },
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "colorScheme": "dark",
+      "reducedMotion": "reduce",
+      "action": "Select second demo tab",
+      "samples": [
+        {
+          "afterWaitMs": 0,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 80,
+          "animations": []
+        },
+        {
+          "afterWaitMs": 350,
+          "animations": []
+        }
+      ],
+      "state": {
+        "url": "http://127.0.0.1:43902/#tab-decisions",
+        "title": "Consus: the architect tool for any repo",
+        "scrollWidth": 1280,
+        "viewport": 1280,
+        "headings": [
+          "Answer your repo’s open decisions. Let your agent apply them.",
+          "Try the loop. This mock really works.",
+          "One local surface for a repo’s decisions, docs and diagrams",
+          "Index, open, interact, propose, remember",
+          "What Consus can touch, and what it sends",
+          "Running in 60 seconds",
+          "Project",
+          "More"
+        ],
+        "dialogs": [],
+        "focus": "<button role=\"tab\" id=\"tab-decisions\" aria-controls=\"panel-decisions\" aria-selected=\"true\" tabindex=\"0\">Decisions <span class=\"count\" id=\"count-decisions\" data-zero=\"false\">3</span></button>"
+      },
+      "errors": []
+    }
+  ]
+}
