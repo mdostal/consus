@@ -2112,7 +2112,7 @@ function OnboardingScreen({
   }
 
   return (
-    <div className="onboarding">
+    <main className="onboarding">
       <span className="onboarding__mark">
         <MastheadMark size={36} />
       </span>
@@ -2165,7 +2165,7 @@ function OnboardingScreen({
           roadmap — for now, Consus stands entirely on its own.
         </p>
       </section>
-    </div>
+    </main>
   );
 }
 

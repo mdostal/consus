@@ -571,3 +571,12 @@ html[data-motion="reduce"] { scroll-behavior: auto; }
 html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation: none !important; transition: none !important; }
 html[data-motion="reduce"] .js-reveal .reveal { opacity: 1; transform: none; }
 html[data-motion="reduce"] .tick { width: 28px; height: 28px; flex: none; fill: none; stroke: var(--good); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Mobile hit areas grow around the existing marks. */
+@media (max-width: 600px) {
+  .brand, .icon-link { min-height: 44px; min-width: 44px; }
+  .tabs [role="tab"] { min-width: 44px; }
+  .client-pick select { font-size: 16px; }
+  .count { font-size: .75rem; }
+  .trust-foot a, p a { display: inline-flex; align-items: center; min-height: 44px; }
+}

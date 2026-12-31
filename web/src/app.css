@@ -3965,3 +3965,11 @@ button:focus-visible {
   font-size: 12.5px;
   color: var(--consus-ink-muted);
 }
+
+/* Keep the first project action within reach on phones. */
+@media (max-width: 600px) {
+  .onboarding { margin-top: 5vh; }
+  .onboarding__lede { margin-bottom: 24px; }
+  .onboarding input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .onboarding :is(select, button) { min-height: 44px; }
+  .onboarding input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .onboarding select { font-size: 16px; }
+}
