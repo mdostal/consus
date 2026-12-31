@@ -1,0 +1,7 @@
+{
+  "repo": "consus",
+  "sites": [
+    { "name": "site", "static": "www", "mount": "/consus/", "themeKey": "consus-theme" },
+    { "name": "docs", "static": "docs_site", "mount": "/consus/docs/" }
+  ]
+}
