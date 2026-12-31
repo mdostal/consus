@@ -118,7 +118,7 @@
           "path": "",
           "name": "Command palette (its button is on wide screens only)",
           "click": [
-            "button.command-palette-trigger:visible, article.dv h2:visible"
+            "?button.command-palette-trigger"
           ],
           "waitFor": "article.dv"
         },
