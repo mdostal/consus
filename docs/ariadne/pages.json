@@ -1,0 +1,375 @@
+{
+  "repo": "consus",
+  "sites": [
+    {
+      "name": "site",
+      "static": "www",
+      "mount": "/consus/",
+      "themeKey": "consus-theme"
+    },
+    {
+      "name": "docs",
+      "static": "docs_site",
+      "mount": "/consus/docs/"
+    },
+    {
+      "name": "app",
+      "url": "http://127.0.0.1:43933/",
+      "themeKey": "consus:theme-preference",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "docs/ariadne/tools/serve.mjs",
+            "full",
+            "43933"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "name": "Decisions",
+          "waitFor": "article.dv"
+        },
+        {
+          "path": "?selected=signup-storage",
+          "name": "A choice between options",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=reminder-mail",
+          "name": "A proposal",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=welcome-text",
+          "name": "A question in words",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=form-length",
+          "name": "A rating",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=next-features",
+          "name": "A ranking",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=first-release",
+          "name": "A feature list",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=map-intro",
+          "name": "An edit to a text",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=paper-choice",
+          "name": "Costs and benefits",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=cover-mark",
+          "name": "A choice of designs",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=course-colors",
+          "name": "A finished decision",
+          "waitFor": "article.dv h2"
+        },
+        {
+          "path": "?selected=signup-storage",
+          "name": "Decision with notes, links and history open",
+          "click": [
+            ".dv__fold >> nth=0 >> summary",
+            ".dv__fold >> nth=1 >> summary",
+            ".dv__fold >> nth=2 >> summary",
+            ".dv__fold >> nth=3 >> summary"
+          ],
+          "waitFor": "article.dv"
+        },
+        {
+          "path": "?survey=club-survey",
+          "name": "A survey",
+          "waitFor": ".decisions-two-pane__detail"
+        },
+        {
+          "path": "",
+          "name": "New survey form",
+          "click": [
+            ".survey-create__trigger"
+          ],
+          "waitFor": ".survey-create__trigger"
+        },
+        {
+          "path": "",
+          "name": "View settings",
+          "click": [
+            "button.display-menu__button"
+          ],
+          "waitFor": "article.dv"
+        },
+        {
+          "path": "",
+          "name": "Command palette (its button is on wide screens only)",
+          "click": [
+            "?button.command-palette-trigger"
+          ],
+          "waitFor": "article.dv"
+        },
+        {
+          "path": "inbox",
+          "name": "Inbox",
+          "waitFor": ".inbox-item"
+        },
+        {
+          "path": "projects",
+          "name": "Projects",
+          "waitFor": ".project-cards"
+        },
+        {
+          "path": "projects",
+          "name": "Add a project",
+          "click": [
+            ".add-project-fold summary"
+          ],
+          "waitFor": ".project-cards"
+        },
+        {
+          "path": "projects",
+          "name": "One project",
+          "click": [
+            ".project-card >> nth=0"
+          ],
+          "waitFor": ".project-cards"
+        },
+        {
+          "path": "kb",
+          "name": "Knowledge base",
+          "waitFor": ".kb-layout"
+        },
+        {
+          "path": "kb",
+          "name": "A knowledge base entry",
+          "click": [
+            ".kb-layout button >> nth=0"
+          ],
+          "waitFor": ".kb-layout"
+        },
+        {
+          "path": "docs",
+          "name": "Docs",
+          "waitFor": ".feature-browser"
+        },
+        {
+          "path": "docs",
+          "name": "A feature and its docs",
+          "click": [
+            ".feature-browser__features button >> nth=0"
+          ],
+          "waitFor": ".feature-browser"
+        },
+        {
+          "path": "docs",
+          "name": "A document with a diagram",
+          "click": [
+            ".feature-browser__overview button:has-text('overview.md')"
+          ],
+          "waitFor": ".feature-browser"
+        },
+        {
+          "path": "docs",
+          "name": "Editing a document",
+          "click": [
+            ".feature-browser__overview button:has-text('overview.md')",
+            ".doc-renderer__edit-header button >> nth=0"
+          ],
+          "waitFor": ".feature-browser"
+        },
+        {
+          "path": "docs",
+          "name": "A diagram file",
+          "click": [
+            ".feature-browser__diagrams button >> nth=0"
+          ],
+          "waitFor": ".feature-browser"
+        },
+        {
+          "path": "docs",
+          "name": "A brand page",
+          "click": [
+            ".feature-browser__brand button >> nth=0"
+          ],
+          "waitFor": ".feature-browser"
+        },
+        {
+          "path": "events",
+          "name": "Events",
+          "waitFor": ".events-list"
+        },
+        {
+          "path": "events",
+          "name": "Archived events",
+          "click": [
+            ".consus__section-lead ~ .consus__nav button:has-text('Archived')"
+          ],
+          "waitFor": ".events-list"
+        },
+        {
+          "path": "events",
+          "name": "Propose a change",
+          "click": [
+            "button[aria-label^='Propose a change for'] >> nth=0"
+          ],
+          "waitFor": ".events-list"
+        }
+      ]
+    },
+    {
+      "name": "app-signed-out",
+      "url": "http://127.0.0.1:43934/",
+      "themeKey": "consus:theme-preference",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "docs/ariadne/tools/serve.mjs",
+            "sign-in",
+            "43934"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "name": "Decisions before signing in",
+          "waitFor": "button.operator-session"
+        },
+        {
+          "path": "",
+          "name": "Sign in",
+          "click": [
+            "button.operator-session"
+          ],
+          "waitFor": "button.operator-session"
+        }
+      ]
+    },
+    {
+      "name": "app-new",
+      "url": "http://127.0.0.1:43935/",
+      "themeKey": "consus:theme-preference",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "docs/ariadne/tools/serve.mjs",
+            "new",
+            "43935"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "name": "First run without a project",
+          "waitFor": "main.onboarding"
+        }
+      ]
+    },
+    {
+      "name": "app-first-project",
+      "url": "http://127.0.0.1:43939/",
+      "themeKey": "consus:theme-preference",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "docs/ariadne/tools/serve.mjs",
+            "project",
+            "43939"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "name": "First run with a project",
+          "waitFor": "main.onboarding"
+        }
+      ]
+    },
+    {
+      "name": "app-failing",
+      "url": "http://127.0.0.1:43930/",
+      "themeKey": "consus:theme-preference",
+      "servers": [
+        {
+          "command": [
+            "node",
+            "docs/ariadne/tools/serve.mjs",
+            "failing",
+            "43930"
+          ]
+        }
+      ],
+      "pages": [
+        {
+          "path": "",
+          "name": "Decisions when the server fails",
+          "waitFor": "[role=alert]"
+        },
+        {
+          "path": "inbox",
+          "name": "inbox when the server fails",
+          "waitFor": ".state--err, [role=alert]"
+        },
+        {
+          "path": "projects",
+          "name": "projects when the server fails",
+          "waitFor": ".state--err, [role=alert]"
+        },
+        {
+          "path": "kb",
+          "name": "kb when the server fails",
+          "waitFor": ".state--err, [role=alert]"
+        },
+        {
+          "path": "docs",
+          "name": "docs when the server fails",
+          "waitFor": ".state--err, [role=alert]"
+        },
+        {
+          "path": "events",
+          "name": "events when the server fails",
+          "waitFor": ".state--err, [role=alert]"
+        }
+      ]
+    }
+  ],
+  "reviewed": [
+    {
+      "page": "*",
+      "kind": "contrast-pixels",
+      "on": "md-ellipsis",
+      "why": "A sidebar entry scrolled out of its own list. The page header covers it, so nobody sees it there; the letters compared are the header's."
+    },
+    {
+      "page": "app-signed-out/Sign in",
+      "kind": "contrast-pixels",
+      "on": "consus__nav-label",
+      "why": "The page behind the open sign-in dialog is dimmed on purpose and can't be used until it closes."
+    },
+    {
+      "page": "app/Command palette (its button is on wide screens only)",
+      "kind": "contrast-pixels",
+      "on": "consus__nav-label",
+      "why": "The page behind the open command palette is dimmed on purpose and can't be used until it closes."
+    }
+  ]
+}

@@ -1,20 +1,22 @@
 /* Consus docs: Granary brand on Material for MkDocs.
    Tokens come from .pHive/brand/tokens.json (Granary light + dark). No third-party requests:
-   fonts are self-hosted from docs/assets/fonts (OFL texts sit beside them). */
+   fonts are self-hosted from docs/assets/fonts (OFL texts sit beside them).
+   scripts/mkdocs_overrides/main.html preloads them; "optional" keeps the fallback for that visit
+   when a font is late, so text never jumps. */
 
 @font-face {
   font-family: "Fraunces Variable";
   src: url("../assets/fonts/fraunces-variable.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 @font-face {
   font-family: "IBM Plex Sans Variable";
   src: url("../assets/fonts/ibm-plex-sans-variable.woff2") format("woff2");
   font-weight: 100 700;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 
 :root {
@@ -239,4 +241,7 @@
   .md-typeset .md-button,
   .md-nav__link { transition: none; }
   .md-typeset .md-button:active { transform: none; }
+  /* The theme slides the repository facts in without asking about motion. */
+  .md-source__facts,
+  .md-source__fact { animation: none; }
 }

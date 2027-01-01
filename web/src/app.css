@@ -305,6 +305,9 @@ button:focus-visible {
   font-size: 0.9em;
   font-family: var(--consus-font-mono);
 }
+.artifact-link {
+  color: var(--consus-accent);
+}
 .dv__context a {
   color: var(--consus-accent);
 }
@@ -448,7 +451,8 @@ button:focus-visible {
   font-family: var(--consus-font-ui);
 }
 .dv__warn {
-  color: var(--consus-warn);
+  /* Warn mixed with ink: plain warn is just under 4.5:1 on its own tint. */
+  color: color-mix(in srgb, var(--consus-warn) 82%, var(--consus-ink));
   font-size: 13px;
   font-family: var(--consus-font-ui);
 }
@@ -2954,7 +2958,7 @@ button:focus-visible {
   color: var(--consus-accent-secondary, var(--consus-accent));
 }
 .diagram-metadata-strip__granary-sep {
-  color: var(--consus-line);
+  color: var(--consus-ink-muted);
 }
 
 /* ================================================================ */

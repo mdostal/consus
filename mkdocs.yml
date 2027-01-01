@@ -5,9 +5,13 @@ repo_url: https://github.com/mdostal/consus
 repo_name: mdostal/consus
 docs_dir: docs
 site_dir: docs_site
+# Saved Ariadne reports are for people working on the repo. They are not pages of the site.
+exclude_docs: |
+  /ariadne/
 
 theme:
   name: material
+  custom_dir: scripts/mkdocs_overrides
   logo: assets/logo.svg
   favicon: assets/favicon.svg
   # Fonts are self-hosted (docs/assets/fonts, wired in stylesheets/extra.css): no request to Google Fonts.

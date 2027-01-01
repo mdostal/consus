@@ -898,6 +898,11 @@ kbd {
 .decision-list__row--survey .dv__pill:not(.dv__pill--done) {
   color: var(--consus-ink);
 }
+/* The green "done" text has the same problem there in light, so it takes a little ink. */
+.decision-list__row--selected .dv__pill--done,
+.decision-list__row--survey .dv__pill--done {
+  color: color-mix(in srgb, var(--consus-good) 78%, var(--consus-ink));
+}
 
 /* Phone: "Back to the list" sits above a decision; wide screens show both panes so it is not needed. */
 .decisions-two-pane__back { display: none; }
