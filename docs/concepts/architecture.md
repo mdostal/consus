@@ -41,7 +41,7 @@ The HTTP backbone. Binds to `127.0.0.1:8722` by default — override with `HOST`
 
 ### SQLite store (`server/db/`)
 
-A single local `.pHive/consus.sqlite` file, managed via `better-sqlite3`. The schema is idempotent: `migrate.ts` applies migrations in order and is safe to re-run.
+A single local `consus.sqlite` file, kept per checkout in your application data folder (see [Configuration](../configuration.md)) and managed via `better-sqlite3`. The schema is idempotent: `migrate.ts` applies migrations in order and is safe to re-run.
 
 **Tables:**
 

@@ -6,6 +6,5 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export PORT="${PORT:-8722}"
-export CONSUS_DB_PATH="${CONSUS_DB_PATH:-.pHive/consus.sqlite}"
 
 exec node dist-server/index.js

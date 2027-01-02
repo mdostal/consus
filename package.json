@@ -1,24 +1,22 @@
 {
-  "name": "consus",
+  "name": "@mdostal/consus",
   "version": "0.17.2",
   "private": true,
   "type": "module",
   "description": "Consus \u2014 a standalone knowledgebase, graph, and doc editor for any repo's decisions, docs, and architecture",
   "license": "MIT",
-  "author": {
-    "name": "Mathew Dostal",
-    "email": "mathew.dostal@gmail.com"
-  },
+  "author": "Mathew Dostal (https://mdostal.com)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mdostal/consus.git"
   },
-  "homepage": "https://github.com/mdostal/consus#readme",
+  "homepage": "https://tools.mdostal.com/consus/",
   "bugs": {
     "url": "https://github.com/mdostal/consus/issues"
   },
   "bin": {
-    "consus-handoff": "./bin/handoff.mjs"
+    "consus-handoff": "./bin/handoff.mjs",
+    "consus": "./bin/consus.mjs"
   },
   "scripts": {
     "dev:web": "vite",
@@ -36,7 +34,9 @@
     "agent:status": "node scripts/agent-init.mjs status",
     "handoff": "node bin/handoff.mjs",
     "tokens": "node scripts/sync-brand-tokens.mjs",
-    "tokens:check": "node scripts/sync-brand-tokens.mjs --check"
+    "tokens:check": "node scripts/sync-brand-tokens.mjs --check",
+    "package:stage": "npm run build:web -- --base / && npm run build:server && node scripts/stage-package.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fastify/multipart": "^10.1.1",
@@ -70,5 +70,8 @@
     "vite": "^5.4.10",
     "vitest": "^2.1.4",
     "vitest-axe": "^0.1.0"
+  },
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0"
   }
 }

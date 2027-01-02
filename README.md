@@ -22,6 +22,36 @@ Pick a visual skin (Granary — the default — Drafting Table, Case Board, or H
 
 Consus is standalone by default: out of the box it reads and writes only local SQLite and the local filesystem, and makes no outbound network calls. Outbound calls happen only when you configure them: a harness transport that calls out (`CONSUS_HARNESS=webhook`, see **Harness transports** below), the agent-thread webhook, the events webhook (`CONSUS_EVENTS_WEBHOOK_URL`) for answers, verdicts and needs-context requests, or the decision-notification webhook (`CONSUS_DECISION_NOTIFY_WEBHOOK_URL`) that tells the operator a decision is waiting. It binds to `127.0.0.1` by default — no network exposure unless you explicitly opt in via `HOST` (e.g. for a containerized deploy).
 
+## Run it with npx
+
+From a folder that has `.pHive`, with Node 22 or 24:
+
+```sh
+npx @mdostal/consus
+```
+
+The package includes the server and the built web page. The `consus` command indexes
+the current folder and opens the local Decisions page, with plans under Docs. It binds to `127.0.0.1` on a free port; use `--no-open`
+for a headless session or `--port 8722` for a fixed port. Ctrl-C stops it.
+
+SQLite, attachments and project settings default to per-checkout user application
+data, outside the inspected repository. See [package usage](docs/package-readme.md)
+for overrides and the existing-database migration note.
+
+Maintainers: run tests, lint, typecheck and build before creating a release PR.
+`npm run package:stage` builds into a fresh `build/package` directory and audits
+the shipped files for private identity strings. Review with
+`npm pack ./build/package --pack-destination ./build`; this creates a local
+archive only. To stage again, pass a fresh destination to
+`node scripts/stage-package.mjs <destination>` after building. The source manifest
+stays private to prevent accidental publication of the source tree. Only the
+staged package is published, after the owner approves the release. No install-time frontend compilation is needed.
+
+Test the archive in a clean Node 24 container: install the tarball into a fresh
+folder, then run `node scripts/smoke-package.mjs <install>/node_modules/<package>/bin/consus.mjs`.
+The smoke test checks the prebuilt UI, indexed plans, open decisions, elapsed
+startup time, and unchanged repository status and `.pHive` contents.
+
 ## Brand
 
 See [`branding/`](./branding/) for Consus's brand guide — colors, typography, and the
@@ -101,7 +131,7 @@ npm run build        # → dist-web/ + dist-server/
 npm start            # node dist-server/index.js on :8722  (or scripts/start.sh)
 ```
 
-Config via env: `PORT` (default `8722`), `HOST` (default `127.0.0.1` — set `0.0.0.0` for a containerized deploy, since `127.0.0.1` inside a container is unreachable from outside it), `CONSUS_DB_PATH` (default `.pHive/consus.sqlite`), `CONSUS_PROJECTS_CONFIG` (repos to scan for docs, default `.pHive/consus-projects.json`). Harness: see **Harness transports** below. Questions: an outside system pushes question tickets in (`POST /api/questions/import`, `POST /api/questions/:ticket/close`) and Consus creates one survey per ticket, with one decision item per question mapped to the appropriate answer shape. With `CONSUS_EVENTS_WEBHOOK_URL` set, answering a question-linked item sends a `consus.question.answered` event; once every question in the ticket is answered, it sends `consus.questions.submitted`. Question-linked items do **not** send `consus.decision.decided` — that event is for unlinked decisions only. `CONSUS_HARNESS_COMMAND=<cmd>` (optional `CONSUS_HARNESS_ARGS`) enables a custom stdio transport. Every env var is listed in [`docs/configuration.md`](docs/configuration.md); see also `.env.example`.
+Config via env: `PORT` (default `8722`), `HOST` (default `127.0.0.1` — set `0.0.0.0` for a containerized deploy, since `127.0.0.1` inside a container is unreachable from outside it), `CONSUS_DB_PATH` (default per-checkout application data outside the repository), `CONSUS_PROJECTS_CONFIG` (repos to scan for docs, default `<data-dir>/projects.json`). Harness: see **Harness transports** below. Questions: an outside system pushes question tickets in (`POST /api/questions/import`, `POST /api/questions/:ticket/close`) and Consus creates one survey per ticket, with one decision item per question mapped to the appropriate answer shape. With `CONSUS_EVENTS_WEBHOOK_URL` set, answering a question-linked item sends a `consus.question.answered` event; once every question in the ticket is answered, it sends `consus.questions.submitted`. Question-linked items do **not** send `consus.decision.decided` — that event is for unlinked decisions only. `CONSUS_HARNESS_COMMAND=<cmd>` (optional `CONSUS_HARNESS_ARGS`) enables a custom stdio transport. Every env var is listed in [`docs/configuration.md`](docs/configuration.md); see also `.env.example`.
 
 **Harness transports** (opt-in, mutually exclusive — only one is active at a time):
 

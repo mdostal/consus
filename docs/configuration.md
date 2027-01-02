@@ -10,9 +10,10 @@ Consus is configured via environment variables and a JSON config file for regist
 |---------|---------|-------------|
 | `PORT` | `8722` | Port the Fastify server binds to |
 | `HOST` | `127.0.0.1` | Interface the server binds to. Set `0.0.0.0` for a containerized deploy — `127.0.0.1` is unreachable from outside a container |
-| `CONSUS_DB_PATH` | `.pHive/consus.sqlite` | Absolute or relative path to the SQLite database file. Created on first run. |
-| `CONSUS_PROJECTS_CONFIG` | `.pHive/consus-projects.json` | Path to the JSON file mapping project names to repo paths |
-| `CONSUS_ATTACHMENTS_DIR` | `.pHive/attachments` | Where uploaded item attachments are stored |
+| `CONSUS_DATA_DIR` | Per-checkout user application data directory | Base directory for runtime state (outside the repo by default). |
+| `CONSUS_DB_PATH` | `<data-dir>/consus.sqlite` | Absolute or relative path to the SQLite database file. Created on first run. |
+| `CONSUS_PROJECTS_CONFIG` | `<data-dir>/projects.json` | Path to the JSON file mapping project names to repo paths |
+| `CONSUS_ATTACHMENTS_DIR` | `<data-dir>/attachments` | Where uploaded item attachments are stored |
 | `CONSUS_DISCOVERY_ROOTS` | _(none)_ | Comma-separated list of absolute directory paths that `GET /api/projects/discover` should scan for candidate repos. Under Pantheon (`PANTHEON_API_URL` or `PANTHEON_OPERATOR_TOKEN` set) it is also the only place a project may be registered and `GET /api/fs/list` may look; unset there, nothing can be registered. |
 | `CONSUS_HARNESS` | _(none)_ | Set to `webhook` to select the generic webhook transport (requires `CONSUS_HARNESS_WEBHOOK_URL`). `pantheon` was removed (PANT-969) and now fails at startup. See [Harness wiring](#harness-wiring). |
 | `CONSUS_HARNESS_WEBHOOK_URL` | _(none)_ | Where `CONSUS_HARNESS=webhook` POSTs each proposal. Required in webhook mode. |
@@ -51,7 +52,7 @@ The handoff CLI (`bin/handoff.mjs`) reads its own env: `CONSUS_HANDOFF_DIR` (def
 
 ## Projects config file
 
-`CONSUS_PROJECTS_CONFIG` (default `.pHive/consus-projects.json`) maps project names to absolute repo paths:
+`CONSUS_PROJECTS_CONFIG` (default `<data-dir>/projects.json`) maps project names to absolute repo paths:
 
 ```json
 {
