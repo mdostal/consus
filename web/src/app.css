@@ -3,7 +3,7 @@
  * Consus's OWN design system — warm / parchment, theme-aware (light + dark via
  * prefers-color-scheme), driven entirely by the semantic tokens in
  * theme/tokens.css (REQ-15). No hardcoded light-only or dark-only colors, and
- * NO CADEX brand red / red gradient anywhere. Every color below resolves from
+ * NO borrowed brand red / red gradient anywhere. Every color below resolves from
  * a --consus-* token so light and dark both stay coherent.
  */
 

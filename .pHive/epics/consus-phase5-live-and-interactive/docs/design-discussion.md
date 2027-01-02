@@ -130,7 +130,7 @@ old-value/new-value shape `audit_log` already models.
   execute alongside or just after this epic — same "send back" surface,
   already agent-ready, not touched by this epic's stories.
 - **External**: Multica CLI (profile `dostal`) reachable; SSH access to
-  `dostal@hive` for the one-time historical data pull.
+  `the old server` for the one-time historical data pull.
 - **Internal**: live ingest (2.1) and historical import (2.2) should land
   before diagram viewing / doc editing / audit UI — those are additive UI
   slices on top of real data, not blockers for each other.
