@@ -1,7 +1,9 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022"],
+    "lib": [
+      "ES2022"
+    ],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
@@ -11,8 +13,13 @@
     "resolveJsonModule": true,
     "outDir": "../dist-server",
     "rootDir": ".",
-    "declaration": false
+    "declaration": false,
+    "removeComments": true
   },
-  "include": ["."],
-  "exclude": ["**/*.test.ts"]
+  "include": [
+    "."
+  ],
+  "exclude": [
+    "**/*.test.ts"
+  ]
 }

@@ -108,7 +108,7 @@ describe("static web SPA serving (mdostal/consus#105)", () => {
 
 describe("attachments storage default location (mirrors CONSUS_DB_PATH's default-plus-override convention)", () => {
   const dbPath = join(mkdtempSync(join(tmpdir(), "consus-test-")), "consus.sqlite");
-  const defaultAttachmentsDir = join(process.cwd(), ".pHive", "attachments");
+  const defaultAttachmentsDir = join(dbPath, "..", "attachments");
   const preExisted = existsSync(defaultAttachmentsDir);
 
   afterAll(() => {
@@ -118,7 +118,7 @@ describe("attachments storage default location (mirrors CONSUS_DB_PATH's default
     }
   });
 
-  it("writes an uploaded attachment under .pHive/attachments/ (relative to cwd) when CONSUS_ATTACHMENTS_DIR / attachmentsDir is not supplied", async () => {
+  it("writes attachments beside the database when attachmentsDir is not supplied", async () => {
     const app = buildServer({ dbPath });
     const db = new Database(dbPath);
     const now = new Date().toISOString();
