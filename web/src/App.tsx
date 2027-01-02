@@ -181,7 +181,7 @@ async function postVerdict(itemId: string, verdict: Verdict): Promise<void> {
 
 /* ---------------------------------------------------------------- */
 /* Decision surface — the rich renderer (previews + context +       */
-/* verdict + discussion). This is the CADEX admin-layout decision's */
+/* verdict + discussion). This is the admin-layout decision's       */
 /* home, restyled entirely in Consus's own warm theme.              */
 /* ---------------------------------------------------------------- */
 

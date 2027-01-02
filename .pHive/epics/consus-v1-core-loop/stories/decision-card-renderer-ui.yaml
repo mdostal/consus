@@ -31,7 +31,7 @@ acceptance_criteria:
 
 steps:
   - id: research
-    description: Confirm the decision_payload/AnswerShape contract from decision-request-v1-contract and review the three hand-built precedent artifacts named in north-star.md's rendering-requirement addition (CADEX deep-dive, gig go/no-go, Consus/Heimdall setup) for the concrete visual bar.
+    description: Confirm the decision_payload/AnswerShape contract from decision-request-v1-contract and review the three hand-built precedent artifacts named in north-star.md's rendering-requirement addition (company deep-dive, go/no-go, Consus/Heimdall setup) for the concrete visual bar.
     agent: researcher
   - id: behavior-spec
     description: Write Given/When/Then specs for card rendering, theme-awareness, pills, collapsible sources, and scoped-scroll, derived from this story's acceptance criteria.

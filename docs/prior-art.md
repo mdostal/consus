@@ -55,8 +55,7 @@ Persistence today = flat files under `~/.multica/`: `delphi-audit.jsonl`,
 It was rebuilt from a one-button rubber-stamp ticket list into a **split-desk Human Decision
 Surface**: queue · artifact panel · attachments+audit rail. Core reframe (KEEP this): **every
 queue item IS the artifact** (a CBA / doc / options / diff), read + edited + decided in-panel —
-"open it, read it, decide it, send it back," not a ticket forwarder. Verified Playwright 13/13 at
-`https://hive.tail9a130d.ts.net/delphi`.
+"open it, read it, decide it, send it back," not a ticket forwarder. Verified Playwright 13/13.
 
 ### Two views
 - **`home` — the command dashboard:** status tiles (Needs you · In review · Decided · Throughput

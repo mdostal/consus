@@ -37,7 +37,7 @@ _Artifacts to seed the KB: CBA `403f7c30…` · Plan `00372e22…` · Kickoff br
 
 ## Rendering requirement — the artifact UI (Mathew 2026-07-25)
 
-Consus's document/decision rendering surface **should use the artifact-UI pattern prototyped in this session** — clean, **theme-aware** (light/dark), readable HTML surfaces that render generated docs, deep-dives, and go/no-go decisions. See the precedents built by hand tonight: the **CADEX deep-dive**, the **gig go/no-go**, and the **Consus/Heimdall setup** artifacts.
+Consus's document/decision rendering surface **should use the artifact-UI pattern prototyped in this session** — clean, **theme-aware** (light/dark), readable HTML surfaces that render generated docs, deep-dives, and go/no-go decisions. See the precedents built by hand tonight: a **company deep-dive**, a **go/no-go**, and the **Consus/Heimdall setup** artifacts.
 
 **Those artifacts ARE the manual Consus output** — hand-rendered only because Consus doesn't exist yet. Consus productizes exactly that: every generated artifact + every decision rendered as a **readable, navigable surface** (not a terminal, not raw markdown). Baseline UX requirements drawn from those precedents:
 - Real typographic hierarchy; theme-aware tokens (light + dark).
