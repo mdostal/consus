@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, realpathSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildServer } from "./index.js";
-import { runtimePaths } from "./config/runtime-paths.js";
+import { oldDatabaseNotice, runtimePaths } from "./config/runtime-paths.js";
 
 export function parseArgs(args: string[]) {
   let port = 0;
@@ -53,6 +53,8 @@ export async function run(
     throw new Error("The prebuilt web page is missing. Build the package before running Consus.");
   }
   const paths = runtimePaths(cwd);
+  const notice = oldDatabaseNotice(paths.dbPath, cwd);
+  if (notice) console.warn(notice);
   mkdirSync(dirname(paths.projectsConfigPath), { recursive: true });
   const app = buildServer({ ...paths, repos: { consus: cwd }, webRoot });
   const stop = async () => { await app.close(); };

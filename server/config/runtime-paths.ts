@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { realpathSync } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 
@@ -23,4 +23,12 @@ export function runtimePaths(
     projectsConfigPath: env.CONSUS_PROJECTS_CONFIG || join(dataDir, "projects.json"),
     attachmentsDir: env.CONSUS_ATTACHMENTS_DIR || join(dataDir, "attachments"),
   };
+}
+
+/** Before PANT-5019 the database lived in the repo. It isn't moved, so say where it is rather than start empty in silence. */
+export function oldDatabaseNotice(dbPath: string, cwd = process.cwd()): string | null {
+  const old = join(realpathSync(cwd), ".pHive", "consus.sqlite");
+  if (existsSync(dbPath) || !existsSync(old)) return null;
+  return `Starting with a new database at ${dbPath}. An older one is at ${old}; to keep using it, set CONSUS_DB_PATH to it, `
+    + "CONSUS_PROJECTS_CONFIG to .pHive/consus-projects.json and CONSUS_ATTACHMENTS_DIR to .pHive/attachments.";
 }

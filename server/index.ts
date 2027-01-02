@@ -55,7 +55,7 @@ import { DEFAULT_SESSION_LIFETIME_HOURS, sessionLifetimeHoursFromEnv } from "./a
 import { registerSessionRoutes } from "./routes/session.js";
 import { insideAnyRoot, protectedDirTouched, realOrResolved } from "./security/paths.js";
 import { createStorageAdapter } from "./storage/index.js";
-import { runtimePaths } from "./config/runtime-paths.js";
+import { oldDatabaseNotice, runtimePaths } from "./config/runtime-paths.js";
 
 /** The built web SPA (`vite.config.ts`'s `build.outDir: "../dist-web"`)
  *  always sits as a sibling of this module's own compiled location
@@ -355,6 +355,8 @@ if (isMain) {
   // HOST=0.0.0.0 explicitly — see mdostal/consus#100.
   const host = process.env.HOST ?? "127.0.0.1";
   const { dbPath, projectsConfigPath, attachmentsDir } = runtimePaths();
+  const notice = oldDatabaseNotice(dbPath);
+  if (notice) console.warn(notice);
   const repos = loadProjectRegistry(projectsConfigPath, process.cwd());
   // s3 (consus-phase25-project-registration-ux): comma-separated absolute
   // paths, same split convention as CONSUS_HARNESS_ARGS below. Feeds

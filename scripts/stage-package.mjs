@@ -1,4 +1,4 @@
-// Produce a reviewable npm package without publishing or registering a name.
+// Produce a reviewable npm package without publishing it.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,21 +18,24 @@ writeFileSync(join(dest, 'README.md'), readFileSync(join(root, 'docs/package-rea
 const runtime = ['@fastify/multipart', '@fastify/static', 'better-sqlite3', 'fastify', 'js-yaml', 'marked'];
 writeFileSync(join(dest, 'package.json'), JSON.stringify({
   name: source.name, version: source.version, description: source.description,
-  type: 'module', license: source.license, engines: source.engines,
+  type: 'module', license: source.license, author: source.author, engines: source.engines,
+  repository: source.repository, homepage: source.homepage, bugs: source.bugs,
+  publishConfig: { access: 'public' },
   bin: { consus: './bin/consus.mjs' },
   files: ['bin', 'dist-server', 'dist-web', 'LICENSE', 'README.md'],
   dependencies: Object.fromEntries(runtime.map(name => [name, source.dependencies[name]])),
 }, null, 2) + '\n');
-// Gate the actual shipped bytes, including bundled assets and metadata.
-const owner = new URL(source.repository.url.replace(/^git\+/, '')).pathname.split('/')[1].toLowerCase();
-const forbidden = /[\w.+-]+@(?:gmail|outlook)\.com|\/Users\/|\.tail[a-z0-9]+\.ts\.net|\.lan\b/i;
+// Gate the actual shipped bytes, including bundled assets and metadata. The author's name and the `mdostal` names
+// are public; personal email addresses, home folders and machine names are not.
+const forbidden = /[\w.+-]+@(?:gmail|outlook|mdostal)\.com|\/(?:Users|home)\/(?!you\b|node\b|user\b)\w|\.tail[a-z0-9]+\.ts\.net|\.lan\b/i;
 function audit(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) audit(path);
     else {
       const content = readFileSync(path).toString('utf8');
-      if (content.toLowerCase().includes(owner) || forbidden.test(content)) throw new Error(`Private identity in package: ${path}`);
+      const found = content.match(forbidden);
+      if (found) throw new Error(`Private identity in package: ${path}: ${found[0]}`);
     }
   }
 }

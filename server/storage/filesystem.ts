@@ -9,8 +9,8 @@ import type { StorageAdapter, Metadata } from "./adapter.js";
  * randomUUID-named file under `baseDir`, download/delete look it up by that
  * id). What changed for this port: `baseDir` no longer defaults to
  * `<cwd>/data/attachments` — Consus's local-state convention (see
- * CONSUS_DB_PATH/CONSUS_PROJECTS_CONFIG) keeps everything under `.pHive/`,
- * so callers (server/index.ts) resolve `.pHive/attachments` /
+ * CONSUS_DB_PATH/CONSUS_PROJECTS_CONFIG) keeps everything in per-checkout application data (server/config/runtime-paths.ts),
+ * so callers (server/index.ts) resolve the folder /
  * CONSUS_ATTACHMENTS_DIR themselves and always pass an explicit baseDir.
  */
 export class FilesystemStorage implements StorageAdapter {

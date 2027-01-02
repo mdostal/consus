@@ -2,16 +2,15 @@
 
 Browse a repository's `.pHive` plans and open decisions in a local web page.
 
-Requires Node.js 22 or 24 LTS and npm. After the owner approves and publishes
-the release, run this from the folder containing `.pHive`:
+Built by Mathew Dostal. More tools: [tools.mdostal.com](https://tools.mdostal.com).
+
+Requires Node.js 22 or 24 LTS and npm. Run this from the folder containing `.pHive`:
 
 ```sh
-npx --yes --package __PACKAGE_NAME__ consus
+npx __PACKAGE_NAME__
 ```
 
-Before publication, use an owner-provided local `.tgz` path in place of the
-package name. The package provides a `consus` executable. The release name is
-set in the source manifest; this package has not been approved for publication yet.
+Or install the `consus` command with `npm install -g __PACKAGE_NAME__`.
 
 Consus indexes the current folder, prints its URL, and opens your browser. The
 Decisions page shows open choices; Docs shows plans. The server binds only to

@@ -22,12 +22,16 @@ Pick a visual skin (Granary — the default — Drafting Table, Case Board, or H
 
 Consus is standalone by default: out of the box it reads and writes only local SQLite and the local filesystem, and makes no outbound network calls. Outbound calls happen only when you configure them: a harness transport that calls out (`CONSUS_HARNESS=webhook`, see **Harness transports** below), the agent-thread webhook, the events webhook (`CONSUS_EVENTS_WEBHOOK_URL`) for answers, verdicts and needs-context requests, or the decision-notification webhook (`CONSUS_DECISION_NOTIFY_WEBHOOK_URL`) that tells the operator a decision is waiting. It binds to `127.0.0.1` by default — no network exposure unless you explicitly opt in via `HOST` (e.g. for a containerized deploy).
 
-## Packaged launcher (awaiting owner publication)
+## Run it with npx
 
-The release package includes the server and built web page. Its name lives in
-`package.json`; no registry name has been registered by this change. The `consus`
-executable indexes the current folder and opens the local Decisions page, with
-plans available under Docs. It binds to `127.0.0.1` on a free port; use `--no-open`
+From a folder that has `.pHive`, with Node 22 or 24:
+
+```sh
+npx @mdostal/consus
+```
+
+The package includes the server and the built web page. The `consus` command indexes
+the current folder and opens the local Decisions page, with plans under Docs. It binds to `127.0.0.1` on a free port; use `--no-open`
 for a headless session or `--port 8722` for a fixed port. Ctrl-C stops it.
 
 SQLite, attachments and project settings default to per-checkout user application
@@ -41,8 +45,7 @@ the shipped files for private identity strings. Review with
 archive only. To stage again, pass a fresh destination to
 `node scripts/stage-package.mjs <destination>` after building. The source manifest
 stays private to prevent accidental publication of the source tree. Only the
-staged package is publishable, after the owner approves the release name and
-publication. No install-time frontend compilation is needed.
+staged package is published, after the owner approves the release. No install-time frontend compilation is needed.
 
 Test the archive in a clean Node 24 container: install the tarball into a fresh
 folder, then run `node scripts/smoke-package.mjs <install>/node_modules/<package>/bin/consus.mjs`.

@@ -6,12 +6,12 @@ Consus ships as a native macOS app (Tauri v2) — a menu-bar-resident window aro
 
 | | Dev server (`npm run dev`) | Desktop app |
 |---|---|---|
-| Data location | `.pHive/consus.sqlite` in the repo checkout | `~/Library/Application Support/com.mdostal.consus/` |
+| Data location | Your application data folder, one folder per checkout | `~/Library/Application Support/com.mdostal.consus/` |
 | Project list | Inherits from the checkout's config | Empty on first run — always |
 | Port | `8722` (fixed) | A freshly picked free port (auto) |
 | Menu bar | No | Yes — lives in the tray; close-to-tray, optional launch-at-login |
 
-The two modes share no data — the desktop app starts with an empty project list every time, by design, regardless of what `.pHive/consus.sqlite` holds.
+The two modes share no data — the desktop app starts with an empty project list every time, by design, regardless of what the dev server's database holds.
 
 ## Build the app
 

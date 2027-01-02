@@ -4,6 +4,8 @@
 
 ### Added
 
+- **`npx @mdostal/consus`** (PANT-5019): an npm package with the server and the built web page. Run
+  from a folder with `.pHive`, it indexes the folder, serves it on `127.0.0.1` and opens the browser.
 - **Agents hear about answers and recordings, reply on the item and close it out** (PANT-3301,
   consus#234). An answer change (Agree, Disagree, Talk about it, taken back) adds a message to the
   item's conversation and sends one `consus.thread.message` event. A recording's event waits for its
@@ -13,6 +15,13 @@
   twice), `situation`, and `done` + `outcome`, which marks the decision done: it asks nothing and stays
   readable. Each operator message shows whether it was delivered; an earlier failed one can be resent
   with `POST /api/threads/:id/redeliver {"messageId"}`.
+
+### Changed
+
+- **The database, attachments and project list now default to your application data folder**, one
+  folder per checkout, instead of `.pHive/` in the repo (PANT-5019). Nothing is moved: with an older
+  `.pHive/consus.sqlite` and no new database, startup says so and how to keep using it. Docker and the
+  desktop app set their own paths and are unchanged.
 
 ### Security
 
