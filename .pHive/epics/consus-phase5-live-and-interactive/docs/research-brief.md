@@ -12,8 +12,8 @@ standalone is solid.
 ## Grounding: the reconciliation survey
 
 Full detail: the "Consus Reunification Map" artifact produced this session
-(2026-08-12), built from direct SSH inspection of `dostal@hive` (host
-thes-mac-studio.lan) and this Mac. Summary of what's relevant to this epic:
+(2026-08-12), built from direct SSH inspection of `the old server` (host
+a Mac Studio) and this Mac. Summary of what's relevant to this epic:
 
 - **This Mac's build is the least feature-complete of the surviving copies.**
   Hive's `~/code/consus@dev` (PR #86) already proved live Multica ingestion

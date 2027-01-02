@@ -30,7 +30,7 @@ planning_team:
     Condensed single-pass planning (same approach as consus-phase2 and
     consus-phase4) — orchestrator-authored design discussion and vertical
     slice plan, grounded in direct SSH research across 9 repos/worktrees on
-    dostal@hive plus this build's own source, rather than a from-scratch
+    the old server plus this build's own source, rather than a from-scratch
     multi-persona dispatch. Scope and 3 open design questions were confirmed
     directly with the operator before story decomposition.
   matched_tags: [multi-system, data-migration, scoped-port, large]
